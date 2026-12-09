@@ -22,10 +22,10 @@ Verdict: **pivot, then go.** v1 scored 7.5 (fail). v2 scores 8.25 (pass), *if* t
 
 **Honest novelty claim:** the first open-source, on-device, real-time implementation found that combines Doesburg-style fast and co-occlusion detection with a Konings-style shared-line transport model, on an RTOS, with a safety case checked by fault injection on the real device; plus new measured data below 1 mL/h.
 
-**Elevator pitch (🔒 locked):**
+**Elevator pitch ( locked):**
 > An open-source, QNX-powered neonatal infusion safety system that monitors shared drug lines, predicts dosing disruptions, detects blockages sooner, and ensures reliable recovery from system failures.
 
-## 2a. Brand (🔒 locked 9 Dec 2026)
+## 2a. Brand ( locked 9 Dec 2026)
 
 | | |
 |---|---|
@@ -57,14 +57,14 @@ Everything shares one sensor driver, one line model and one message-passing back
 
 | # | Feature | Role | Prior art to cite |
 |---|---|---|---|
-| **C1 ⭐** | **Interaction Guard.** Dead-volume transport model predicts the drug actually reaching the baby when any channel changes rate; warns before confirm; offers a staged change. **Validated predicted-vs-measured with dye** and a phone camera or light sensor, with error bars. | **Lead feature.** The unsolved problem; no rival is multi-channel. | Konings 2017, Utrecht tool, MGH US10758672, Snijder 2016 |
-| **C2 ⭐** | **Learned line model.** During priming, an online RLS estimator fits this syringe + tubing's compliance and stiction. Feeds C1 (transport delay), C3 (expected-pressure residual) and C4 (slack take-up). A deterministic hard pressure limit always runs underneath; the model can only make alarms *earlier*. | The honest "AI that needs real time". One model, three consumers. | Patents on model-based detection |
+| **C1 ** | **Interaction Guard.** Dead-volume transport model predicts the drug actually reaching the baby when any channel changes rate; warns before confirm; offers a staged change. **Validated predicted-vs-measured with dye** and a phone camera or light sensor, with error bars. | **Lead feature.** The unsolved problem; no rival is multi-channel. | Konings 2017, Utrecht tool, MGH US10758672, Snijder 2016 |
+| **C2 ** | **Learned line model.** During priming, an online RLS estimator fits this syringe + tubing's compliance and stiction. Feeds C1 (transport delay), C3 (expected-pressure residual) and C4 (slack take-up). A deterministic hard pressure limit always runs underneath; the model can only make alarms *earlier*. | The honest "AI that needs real time". One model, three consumers. | Patents on model-based detection |
 | **C3** | **Low-flow occlusion + co-occlusion detection.** Threshold vs Doesburg 2×SD vs our model-residual detector, plus Doesburg's correlation for which channel is blocked. **Measured sweep at 0.25, 0.5, 1 mL/h**, released as an **open dataset**. | Strongest Tech evidence; new data below Doesburg's 1 mL/h floor. | Doesburg 2021 |
 | C4 | **Completeness:** zero-slack start and post-occlusion back-off, measured by weight with/without. | Not novelty; shows a complete pump. | Neff 2007, EP1188454, US11850395 |
-| **C5 ⭐** | **Load-shedding reboot.** Mains-fail interrupt → journal flush → after a full power loss, custom IFS boots to dosing-ready, state restored, **paused**, one-press resume. Boot-to-ready time measured. | QNX boot customization; no rival does whole-system power loss. | Batteries are standard; fast stateful recovery is the angle |
-| **C6 ⭐** | **Fault isolation.** HAM restarts any process with multistage recovery; secpol so the UI can't command motors; Arduino independent supervisor cuts motor ENABLE if the Pi's heartbeat stops. | Bonus-prize core. | — |
+| **C5 ** | **Load-shedding reboot.** Mains-fail interrupt → journal flush → after a full power loss, custom IFS boots to dosing-ready, state restored, **paused**, one-press resume. Boot-to-ready time measured. | QNX boot customization; no rival does whole-system power loss. | Batteries are standard; fast stateful recovery is the angle |
+| **C6 ** | **Fault isolation.** HAM restarts any process with multistage recovery; secpol so the UI can't command motors; Arduino independent supervisor cuts motor ENABLE if the Pi's heartbeat stops. | Bonus-prize core. | - |
 | C7 | **Live safety case.** FDA/UPenn GIP hazards → mitigation in code → fault-injection test on the Pi → dashboard "verified N min ago". | Rigour judges can see. | UPenn GPCA |
-| C8 | **Black-box journal + incident narrative.** Crash-consistent journal on the Pi; a host-side LLM writes a plain-English incident report from it. Every number comes from the journal; the LLM never touches pump control. | Addresses nurses recording the cause of only 22.7% of occlusion alarms (Fonzo-Christe 2020). | — |
+| C8 | **Black-box journal + incident narrative.** Crash-consistent journal on the Pi; a host-side LLM writes a plain-English incident report from it. Every number comes from the journal; the LLM never touches pump control. | Addresses nurses recording the cause of only 22.7% of occlusion alarms (Fonzo-Christe 2020). | - |
 
 **Cut from v1:** ESP Wi-Fi pager, separate gradient-boosted classifier, battery-percentage estimate. **Optional:** DFPlayer spoken alarms (only if time remains). **Skip:** camera syringe check, IEEE 11073 SDC, drug-label OCR, "AI alarm triage".
 
@@ -130,7 +130,7 @@ Everything shares one sensor driver, one line model and one message-passing back
 **To buy** (prices from shop pages; confirm by phone; buy from Dhaka shops with 1–2 day delivery or pickup)
 | Where | Item | ≈ ৳ |
 |---|---|---|
-| [BDTronics](https://www.bdtronics.com) | 2× [HX710B pressure module](https://www.bdtronics.com/hx710b-air-pressure-sensor-barometer-0-40kpa.html) — **buy first, run tests 2–3** | 1,300 |
+| [BDTronics](https://www.bdtronics.com) | 2× [HX710B pressure module](https://www.bdtronics.com/hx710b-air-pressure-sensor-barometer-0-40kpa.html) - **buy first, run tests 2–3** | 1,300 |
 | BDTronics | 2× [NEMA17 17HS4023](https://bdtronics.com/nema-17-17hs4023-stepper-motor-22mm-for-3d-printer-extruder.html) | 1,434 |
 | BDTronics | 2× A4988 (~৳186 each) | ~370 |
 | BDTronics | 2× [rigid coupler 5→8 mm](https://bdtronics.com/rigid-shaft-coupler-lead-screw-aluminum-couplings-for-nema17-3d-printer-and-cnc.html) (confirm bore) | 476 |
@@ -175,13 +175,13 @@ Only if not owned: 12 V 2 A adapter (~৳300), DFPlayer speaker + ≤32 GB micro
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| Scope vs ~6 days | 🔴 | Cut order in section 3; C1/C2/C3/C5/C6 are the product |
-| Pressure chain clips or timing fails (tests 2–3) | 🔴 | Decide on day one before buying the rest |
-| Free licence lacks HAM/secpol/sporadic | 🟠 | Own supervisor; claim only what runs |
-| Expert judge spots misquoted numbers or claimed invention | 🟠 | Section 9; prior-art slide; cite everything |
-| Looks like the other 10 pump projects | 🟠 | Open on two pumps + dye + real hardware; power yank early |
-| DIY medical device unease | 🟡 | "Research prototype, not a medical device"; GIP traceability; clinician quote |
-| Interaction model accuracy | 🟡 | Show predicted vs measured with error bars, even if imperfect |
+| Scope vs ~6 days | High | Cut order in section 3; C1/C2/C3/C5/C6 are the product |
+| Pressure chain clips or timing fails (tests 2–3) | High | Decide on day one before buying the rest |
+| Free licence lacks HAM/secpol/sporadic | Medium | Own supervisor; claim only what runs |
+| Expert judge spots misquoted numbers or claimed invention | Medium | Section 9; prior-art slide; cite everything |
+| Looks like the other 10 pump projects | Medium | Open on two pumps + dye + real hardware; power yank early |
+| DIY medical device unease | Low | "Research prototype, not a medical device"; GIP traceability; clinician quote |
+| Interaction model accuracy | Low | Show predicted vs measured with error bars, even if imperfect |
 
 ## 11. Score
 
@@ -191,6 +191,6 @@ Only if not owned: 12 V 2 A adapter (~৳300), DFPlayer speaker + ≤32 GB micro
 | Design | 7 | **8** | One problem, one model, one workflow instead of a ten-feature sprawl; homemade enclosure caps it |
 | Potential Impact | 8 | **8** | Real, documented problem; harm evidence is in vitro; a SCANU clinician quote could lift it to 9 |
 | Innovation & AI Creativity | 7 | **8** | Shared learned line model, new low-flow data, first open on-device shared-line implementation; prior art caps it below 9 |
-| **Average** | **7.5 — FAIL** | **8.25 — PASS** | Lowest criterion 8 |
+| **Average** | **7.5 - FAIL** | **8.25 - PASS** | Lowest criterion 8 |
 
 Scores are judgement, not sourced facts. Grand-prize odds: low single digits even for a top-decile entry. The biggest risk is not a rival; it's shipping headline numbers an expert can show are wrong.

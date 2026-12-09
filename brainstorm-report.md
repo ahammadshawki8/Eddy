@@ -103,7 +103,7 @@ Tie-break order: Tech > Design > Impact > Innovation. Judging "may utilize ... a
 | QNX feature | Where it lives | Proof |
 |---|---|---|
 | **Resource manager** `/dev/force0` | `hx711-resmgr`, which bit-bangs the HX711. Its clock-high must stay under about 60 µs or the chip powers down, so this is a real timing constraint | Source file, plus `cat /dev/force0` in the video |
-| **Native message passing** with priority inheritance | doser ⇄ guardian ⇄ ui ⇄ telemetry over `MsgSend`/`MsgReceive`; pulses for timer ticks | Architecture diagram, plus `pidin` output |
+| **Native message passing** with priority inheritance | doser  guardian  ui  telemetry over `MsgSend`/`MsgReceive`; pulses for timer ticks | Architecture diagram, plus `pidin` output |
 | **Real-time services** | `SCHED_FIFO` doser on a timer pulse; **sporadic scheduling** and **per-thread runtime clocks** to cap UI and telemetry (the QNX 8 replacement for APS) | Jitter histogram |
 | **HAM** | Restarts any crashed component; multistage recovery for the driver | `/proc/ham` view, live kill on camera |
 | **Security policies (secpol)** | The UI process cannot command the motor beyond a rate limit; telemetry is read-only | Policy file, plus a denied attempt shown in the video |
@@ -148,16 +148,16 @@ Tie-break order: Tech > Design > Impact > Innovation. Judging "may utilize ... a
 | **Average** | **8.5** | **PASS** |
 
 **My rubric:**
-- ✅ recipe
-- ✅ deep QNX
-- ✅ unique part
-- ✅ emotional impact
-- ✅ easy to grasp
-- ✅ wow plus before/after
-- ✅ engineering core
-- ⚠️ local numbers still needed
-- ✅ prize fit
-- ✅ theme fit
+- Yes recipe
+- Yes deep QNX
+- Yes unique part
+- Yes emotional impact
+- Yes easy to grasp
+- Yes wow plus before/after
+- Yes engineering core
+- Partly local numbers still needed
+- Yes prize fit
+- Yes theme fit
 
 **Parts** (approximate, from Bangladeshi retailers; RoboticsBD prices not verified):
 - NEMA17 about ৳1,000
@@ -228,7 +228,7 @@ Best Automotive (QNX is in hundreds of millions of cars, per BlackBerry's claim,
 | Innovation | 7 | AEB robots are common; the governor and the vehicle class help |
 | **Average** | **7.75** | **Narrow FAIL** (below 8.0) |
 
-**My rubric:** ✅ ✅ ⚠️ unique ✅ ✅ ✅ ✅ ✅ ✅ ✅
+**My rubric:** Yes Yes Partly unique Yes Yes Yes Yes Yes Yes Yes
 
 **Parts:** about ৳1,500–2,000 (MPU6050 ৳220–580, VL53L0X about ৳540, 2 encoders about ৳440, INA219 about ৳220).
 
@@ -294,16 +294,16 @@ Best Automotive (QNX is in hundreds of millions of cars, per BlackBerry's claim,
 | **Average** | **8.25** | **PASS** |
 
 **My rubric:**
-- ✅ recipe (software winners)
-- ✅ deep QNX
-- ✅ unique
-- ❌ emotional
-- ⚠️ easy to grasp
-- ⚠️ wow
-- ✅ engineering core
-- ✅ research backing
-- ✅ prize fit
-- ✅ theme fit
+- Yes recipe (software winners)
+- Yes deep QNX
+- Yes unique
+- No emotional
+- Partly easy to grasp
+- Partly wow
+- Yes engineering core
+- Yes research backing
+- Yes prize fit
+- Yes theme fit
 
 **Parts:** none (uses the Pi you already have).
 

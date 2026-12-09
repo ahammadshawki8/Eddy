@@ -1,0 +1,321 @@
+# Eddy: Plan.md
+
+This file is the persistent memory for the project. Read it at the start of every session. Update the checkboxes and the progress log after every meaningful piece of work. Any new session or handover continues from here.
+
+---
+
+## 0. Rules
+
+1. Do not use emojis or long em dashes anywhere: docs, code, UI, commit messages. Use icons and favicons where visuals are needed.
+2. No AI-sloppy UI or UX. The dashboard, video and visuals must look polished and distinctive and follow the Eddy brand (cyan/blue swirl on white, navy wordmark), not a generic template.
+3. Maintain the GitHub repo (github.com/ahammadshawki8/Eddy). Commit and push when it makes sense. Never commit or push as Claude, Kiro, srotdev or any other AI agent, and never add one as a co-author, contributor or collaborator. All commits go strictly through the team members' own GitHub accounts (Shawki: `ahammadshawki8`).
+4. Do not create unnecessary docs or summary files after every task. Plan.md is the single source of truth; the spec and research files are reference only.
+5. Update the progress log and the checkboxes in this file after every meaningful piece of work.
+6. Only claim what we measured. Every number in the README, Devpost story and video must come from our own measurements or a cited source (see section 6, Claims). Cite prior art; never claim we invented a known method.
+7. Eddy never replaces an alarm. Alarms stay standard (red/yellow priority colours, tones, text). The avatar may explain an alarm after it fires; it never softens, delays or hides one.
+8. Safety in the lab: water and food colouring only, never real drugs. Do not open or modify a borrowed or rented commercial pump, and keep it electrically separate from our hardware.
+9. Privacy: no patient names, photos or records anywhere. Quote a clinician only with their explicit permission (name, role, exact words).
+10. "Research prototype, not a medical device" appears in the README, the Devpost story and the video.
+
+---
+
+## 1. Identity (locked)
+
+| | |
+|---|---|
+| Name | Eddy |
+| Tagline | Intelligence in Every Infusion. |
+| Elevator pitch | An open-source, QNX-powered neonatal infusion safety system that monitors shared drug lines, predicts dosing disruptions, detects blockages sooner, and ensures reliable recovery from system failures. |
+| Competition | QNX Global Hackathon (qnx.devpost.com), category Robotics & Medical |
+| Deadline | 15 Dec 2026, 2:00 PM ET = 16 Dec 2026, 01:00 Dhaka. Internal target: submit by 15 Dec, 22:00 Dhaka. |
+| Prize target | Best Robotics & Medical ($4,000) + Best use of QNX-specific tech bonus ($3,500). Grand prize ($10,000) is an upside. |
+| Repo | github.com/ahammadshawki8/Eddy |
+| Platform | QNX 8.0 (QNX Everywhere, free non-commercial licence) on Raspberry Pi 4 B |
+| Brand assets | `avatar-desing-board.png`, `thumbnail.png` |
+
+**Team**
+| Member | Owns |
+|---|---|
+| Ashfaq | Hardware build and all engineering: QNX setup, drivers, firmware, models, safety features, dashboard, measurements, raw demo footage |
+| Shawki | Final project submission, demo video editing, final review and finalizing the whole project before submission |
+
+---
+
+## 2. Description
+
+In newborn intensive care, two or three syringe pumps often feed one IV line. When one pump changes rate, the other drug's delivery swings for many minutes, and no pump can see it, because each pump only knows its own rate. At neonatal flow rates (often 1 mL/h or less) a blocked line can also take many minutes to raise an alarm.
+
+Eddy is a two-channel syringe-pump system on QNX that:
+- predicts what one pump's change does to the other drug before the nurse confirms it, and offers a staged change (Interaction Guard),
+- learns the line's behaviour during priming and uses it to catch blockages sooner,
+- keeps dosing state through software crashes and full power loss, coming back paused with one-press resume,
+- proves its safety claims with fault-injection tests that run on the real device.
+
+It runs on real hardware with real sensors, which none of the visible competing QNX pump projects do.
+
+## 3. Problem statement
+
+- **Shared-line dosing error is real and commercially unsolved.** When one pump on a shared neonatal line changes rate, the other drug's delivery swings +48.2% / -32.5% (Snijder 2016, in vitro). A June 2026 Scientific Reports simulation found a newly started drug reaching half its target only after about 55 min, and reports no commercial product that compensates (PMC13575159).
+- **Low-flow occlusion alarms are still slow.** Even a current premium pump lists 9 to 31 min to occlusion alarm at 1 mL/h (Medfusion 4000 manual, 2022). Older pumps took up to 117 min at 0.5 mL/h (Donmez 2005, one brand).
+- **Start-up delay** from mechanical slack: 3.6 to 74.5 min depending on syringe and rate (Neff 2007); still relies on the nurse remembering to prime.
+- **Context:** Bangladesh SCANU admissions grew from 81,397 (2017) to 148,209 (2023); neonatal mortality 22 per 1,000 live births (MICS 2025, preliminary); hospitals report power outages every 1 to 2 hours with broken generators (Daily Star, Sept 2026); about 25% of newborn-unit equipment is non-functional.
+
+## 4. Features
+
+Every feature shares one sensor driver, one line model and one message-passing backbone. Nothing is an orphan.
+
+| ID | Feature | Depends on | Cite as prior art |
+|---|---|---|---|
+| C1 | **Interaction Guard (lead feature).** Dead-volume transport model predicts the drug actually reaching the baby when any channel changes rate; warns before confirm; offers a staged change. Validated predicted vs measured with dye. | C2, two channels, line-volume config | Konings 2017, UMC Utrecht bedside tool, MGH patent US10758672, Snijder 2016 |
+| C2 | **Learned line model.** Online RLS fit of syringe + tubing compliance and stiction during priming. Feeds C1 (transport delay), C3 (expected-pressure residual), C4 (slack take-up). A fixed hard pressure limit always runs underneath; the model can only make alarms earlier. | Pressure driver, doser | Model-based detection patents |
+| C3 | **Low-flow occlusion + co-occlusion detection.** Threshold vs Doesburg 2xSD vs our model-residual detector; correlation to find which channel is blocked. Measured sweep at 0.25 / 0.5 / 1 mL/h, released as an open dataset. | C2, gear-motor clamps | Doesburg 2021 (tested only 1 to 32 mL/h) |
+| C4 | **Completeness:** zero-slack start and post-occlusion back-off, measured by weight with and without. | C2, C3 | Neff 2007, EP1188454, US11850395 |
+| C5 | **Load-shedding reboot.** Mains-fail GPIO interrupt, journal flush, custom IFS boots to dosing-ready, state restored, paused, one-press resume. Boot-to-ready time measured. | Journal, power-fail divider | Batteries are standard; fast stateful recovery is the angle |
+| C6 | **Fault isolation.** HAM restarts any process (multistage recovery); secpol so the UI cannot command motors; Arduino supervisor cuts motor ENABLE if the Pi heartbeat stops. | All processes | None |
+| C7 | **Live safety case.** FDA/UPenn GIP hazards mapped to mitigation in code, to a fault-injection test on the Pi, to a dashboard showing "verified N min ago". | C1 to C6 | UPenn GPCA |
+| C8 | **Black-box journal + incident narrative.** Crash-consistent journal on the Pi; a laptop-side LLM writes a plain-English incident report in Eddy's voice. Every number comes from the journal; the LLM never touches pump control. | Journal | None |
+| UI | **Bedside dashboard (web, over Ethernet)** with the Eddy avatar. Avatar states map to system states: idle = all channels verified; processing = priming / learning; explaining = Interaction Guard prompt or incident report; alert = shown next to a standard alarm, never instead of it; success = test pass or recovery complete. | All | None |
+
+**Not doing:** ESP Wi-Fi pager, separate gradient-boosted classifier, battery-percentage estimate, camera syringe check, IEEE 11073 SDC, drug-label OCR, "AI alarm triage". DFPlayer spoken alarms only if Tier 4 time remains.
+
+## 5. Research summary
+
+Full sources: `reports/Lifeline idea validation.md` and `research_notes/` (written under the working name "Lifeline").
+
+- Every Eddy feature has prior art. The defensible claim: **the first open-source, on-device, real-time implementation found that combines Doesburg-style fast and co-occlusion detection with a Konings-style shared-line transport model, on an RTOS, with a safety case checked by fault injection on the real device, plus new measured data below 1 mL/h.**
+- At least 10 public QNX 8 infusion-pump projects exist (e.g. Pulsekeeper: 44 s vs 7.5 min occlusion alarm, 2.4 ms driver respawn, already submitted). All reviewed run only in QEMU, are single-channel, and none covers whole-system power loss, HAM, secpol or a custom IFS. That is our edge, so it leads the video.
+- Judges (unverified list) are QNX engineering and developer-ecosystem leaders, not clinicians. They may score from the README and video alone, and automated AI analysis may be used.
+- Possible licence clause on publishing performance comparisons without BlackBerry's approval (unverified): keep the Linux vs QNX chart in the README, not the headline.
+- Score estimate: 8.25 / 10 (Tech 9, Design 8, Impact 8, Innovation 8), if the Tier 0 tests pass.
+
+## 6. Claims (use these exact forms)
+
+| Do not say | Say |
+|---|---|
+| +-48% | +48.2% / -32.5% (Snijder 2016, in vitro) |
+| 117-minute alarms (as typical) | Up to 117 min in a 2005 bench test of one brand at 0.5 mL/h; current premium pumps list 9 to 31 min at 1 mL/h |
+| Start-up delays of an hour or more | 3.6 to 74.5 min (Neff 2007) |
+| Occlusion detected in seconds | Only our measured values (expect about 3 to 10 min at 1 mL/h) |
+| Interaction Guard is novel | First open-source on-device real-time implementation found; cite Konings, Utrecht, MGH patent |
+| 1 in 50 newborns | 22 per 1,000 live births (Bangladesh MICS 2025, preliminary) |
+| Pump deaths | "More than 500" (2005 to 2009); never "710" |
+| Uses all six QNX bonus items | Only after Tier 0 confirms HAM, secpol and SCHED_SPORADIC |
+| Saves lives | Brings premium-pump safety features to standard syringes, as open firmware |
+
+---
+
+## 7. Hardware design
+
+**Mechanics (per channel):** NEMA17 17HS4023 -> rigid 5 to 8 mm coupler -> M8 threaded rod (1.25 mm pitch, self-locking) with a 608 bearing and grease -> 3D-printed plunger carriage with M8 nut trap -> syringe on a wooden cradle. Occlusion trials use 10 and 20 mL syringes (less force, and clinical guidance at low flow). About 0.26 uL per microstep at 1/16 stepping.
+
+**Fluid path:** syringe A and syringe B -> extension lines -> 3-way stopcocks -> shared line -> pressure T per channel with a 10 cm or longer air stub to the MPS20N0040D sensor (dry-gas sensor; keep liquid out) -> outlet into a cup on a kitchen scale. Gear-motor cams pinch the tube for automated occlusion trials.
+
+**Electronics:**
+| Part | Connects to | Role |
+|---|---|---|
+| Raspberry Pi 4 B (QNX 8) | Everything | Main controller |
+| 2x A4988 | Pi GPIO (STEP/DIR), ENABLE via Arduino | Stepper drivers; ENABLE pulled up by default = motors off |
+| 2x HX710B + MPS20N0040D | Pi GPIO (bit-banged CLK/DATA) | Line pressure, one per channel |
+| Arduino | Pi heartbeat GPIO, A4988 ENABLE, buzzer | Independent safety supervisor |
+| Owned motor driver + 2x gear motor | Arduino or Pi GPIO | Automatic tube clamps |
+| Resistor divider from 12 V rail | Pi GPIO (3.3 V max) | Mains-fail interrupt |
+| Battery + Schottky diodes | 12 V rail and Pi supply | Ride-through and power-cut demo |
+| Buzzer, LEDs, buttons | Pi GPIO | Local alarm and one-press resume |
+
+**Bill of materials (cap 6,000 BDT, about 5,900 planned):**
+| Where | Item | BDT |
+|---|---|---|
+| BDTronics | 2x HX710B pressure module (buy first) | 1,300 |
+| BDTronics | 2x NEMA17 17HS4023 | 1,434 |
+| BDTronics | 2x A4988 | about 370 |
+| BDTronics | 2x rigid coupler 5 to 8 mm (confirm bore) + delivery | about 576 |
+| Surgical shop / Arogga / ePharma | 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines; food colouring | 500 |
+| Hardware market | M8 rod 1 m, nuts, washers, wood base, screws, 2 L-brackets, 2x 608 bearings, grease | 500 |
+| Local electronics | Buzzer, LEDs, buttons, 2x 100 uF caps, resistors, Schottky diodes | 150 |
+| 3D print (6 BDT/g) | 2x plunger carriage + 2x clamp cams (about 80 g) | 480 |
+| Rental | Commercial syringe pump, 1 day, self-pickup (free if borrowed) | 600 |
+
+Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; coupler 190), TechShopBD (A4988 140). Motor upgrade to 17HS4401 (+726) only if test T5 fails; drop the rental to stay under the cap.
+
+## 8. Software architecture
+
+```
+            +------------- secpol: each process gets only its abilities -------------+
+ [doser-A] [doser-B]   SCHED_FIFO high priority, timer pulses, own channels
+     ^  MsgSend (priority inheritance)
+ [guardian]   line model (C2), occlusion/co-occlusion (C3), Interaction Guard (C1); sole STOP authority
+     ^
+ [/dev/press0..1]   ONE resource manager: HX710B bit-bang via mmap'd GPIO,
+     |              frame validation, timestamped samples, secpol_resmgr_attach()
+ [/dev/power]  mains-fail GPIO interrupt      [/dev/journal]  crash-consistent black box
+     |
+ [ui (web, Ethernet)]  [safety-case runner]   SCHED_SPORADIC budgets, may crash freely
+ [HAM]  restarts any of the above; multistage: driver restart -> re-zero -> resume
+ [custom IFS buildfile]  dosing-ready boot, state restored from /dev/journal
+ [Arduino supervisor]  heartbeat watch -> pulls A4988 ENABLE (default off)
+ [laptop]  incident narrative (LLM) from exported journal; never on the control path
+```
+
+- If HAM, secpol tools or SCHED_SPORADIC are missing in the free licence: replace HAM with a small `procmgr_event`-based supervisor and say so.
+- Pi 4 has no Wi-Fi in the QNX BSP: the dashboard runs over Ethernet.
+- The README must contain a **QNX feature -> file -> function** table.
+
+## 9. Measurements (what the video and README show)
+
+1. Interaction Guard: predicted vs measured dose swing on drug A when B changes rate (dye), with error bars.
+2. Time to occlusion alarm at 0.25 / 0.5 / 1 mL/h, 10 and 20 mL syringes: threshold vs 2xSD vs ours vs rented commercial pump; 10 or more trials each; open dataset.
+3. Load-shedding reboot: boot-to-dosing-ready time and state recovered.
+4. Fault injection: dose error and alarm latency while killing each process, a CPU bomb, and heartbeat loss (Arduino cut-off).
+5. Start-up delay and post-occlusion bolus, with and without C4, by weight, vs the rented pump.
+6. Accuracy: within 5% over a 1-hour average after gravimetric calibration per syringe brand.
+7. README only: HX710B frame-corruption rate under load, Linux vs QNX.
+
+---
+
+## 10. Tier-by-tier tasks
+
+Order matters: finish a tier before starting the next. If behind, cut from the bottom of the cut list (section 11).
+
+### Tier 0: viability gate (10 Dec). Do not buy anything else until T2 and T3 pass.
+**Ashfaq**
+- [ ] Buy 2x HX710B modules (BDTronics, pickup or same-day delivery)
+- [ ] T1: flash QNX 8 on the Pi 4; note its RAM; check `ham`, secpol tools and SCHED_SPORADIC exist; Ethernet + SSH working
+- [ ] T2: pressure range: 1 m water column (73.6 mmHg), then a BP-cuff bulb vs a reference gauge; HX710B must track linearly to 250 mmHg or more with no clipping
+- [ ] T3: HX710B timing under CPU load: log clock-high duration with `ClockCycles()`; no high phase over 40 us, no corrupt frames
+- [ ] Record go / no-go in the progress log; if both T2 and T3 fail, stop and re-plan
+
+**Shawki**
+- [ ] Add an open-source LICENSE to the repo (required by the rules)
+- [ ] Follow up with the medical friend: introduction to a SCANU nurse or neonatologist for a short permitted quote and a realistic two-drug scenario
+- [ ] Call the rental shop: confirm price per day, deposit, and pickup on 13 Dec
+
+### Tier 1: one working channel (11 Dec)
+**Ashfaq**
+- [ ] Buy the rest of the BOM
+- [ ] Build channel A mechanics (motor, coupler, rod, bearing, carriage, cradle); 3D print carriages and cams
+- [ ] T4: wet isolation through the air stub, occluded 30 min (liquid rise 3 cm or less)
+- [ ] T5: torque: occlude and drive to 300 mmHg with a 20 mL syringe, no skipped steps
+- [ ] `/dev/press0..1` resource manager (bit-bang, frame validation, timestamps)
+- [ ] doser process (SCHED_FIFO, timer pulses, steps/mL calibration by weight)
+- [ ] guardian with the fixed-threshold detector and STOP authority
+- [ ] Gear-motor clamp (T6) and one occlusion alarm demonstrated end to end
+- [ ] Commit and push
+
+### Tier 2: the differentiators (12 to 13 Dec)
+**Ashfaq**
+- [ ] Channel B mechanics and second pressure channel
+- [ ] C2 learned line model (RLS during priming)
+- [ ] C3 model-residual detector + Doesburg 2xSD + co-occlusion correlation
+- [ ] C1 Interaction Guard (transport model, warning, staged change) + dye test rig
+- [ ] C5 power-fail interrupt (T7), journal, custom IFS, stateful paused resume
+- [ ] C6 HAM recovery, secpol policy, Arduino heartbeat supervisor
+- [ ] Rented pump day (13 Dec): run measurement 2 and 5 baselines on the same tubing; return the pump
+- [ ] Web dashboard with Eddy avatar states (per section 4 UI row and the brand rules)
+- [ ] Commit and push
+
+**Shawki**
+- [ ] Write the video storyboard and shot list (section 12) and send Ashfaq the list of clips to record
+- [ ] Start the Devpost story draft following `Desktop/template/devpostStoryRule.md`
+
+### Tier 3: evidence (14 Dec)
+**Ashfaq**
+- [ ] Measurement sweep at 0.25 / 0.5 / 1 mL/h (run the slow trials overnight 13 to 14 Dec)
+- [ ] Interaction Guard predicted vs measured, with error bars
+- [ ] Fault-injection suite + C7 safety-case dashboard
+- [ ] Boot-to-ready and recovery numbers
+- [ ] Export the open dataset (CSV + short data README)
+- [ ] Record all raw demo clips from the shot list
+- [ ] Draft the QNX feature -> file -> function table and build instructions (QNX version, target, toolchain)
+- [ ] Commit and push
+
+### Tier 4: polish (14 Dec, only if Tier 3 is done)
+**Ashfaq**
+- [ ] C8 incident narrative on the laptop from the exported journal
+- [ ] C4 zero-slack start and back-off with/without numbers
+- [ ] DFPlayer spoken alarm via the Arduino (optional)
+
+### Tier 5: submission (15 Dec, submit by 22:00 Dhaka)
+**Shawki**
+- [ ] Edit the demo video (under 3 minutes), upload to YouTube (public or unlisted as the rules require)
+- [ ] Finalize the README: thumbnail, pitch, disclaimer, QNX feature table, build instructions, measured results, prior-art section, dataset link
+- [ ] Finalize the Devpost story, thumbnail, screenshots, category and bonus-prize selections
+- [ ] Check that the QNX logo on the thumbnail is allowed; remove it if unsure
+- [ ] Final review of the whole project against sections 0 and 6 (no emojis, no em dashes, only measured or cited numbers, disclaimer present)
+- [ ] Submit on Devpost; confirm the submission page shows correctly
+
+**Ashfaq**
+- [ ] Fix anything the final review finds in code or numbers
+
+## 11. Cut list (cut from the top first)
+
+1. DFPlayer spoken alarm
+2. C8 incident narrative
+3. C7 dashboard polish (keep the tests, drop the visuals)
+4. C4 with/without numbers
+5. Co-occlusion part of C3
+6. 0.25 mL/h point in the sweep (keep 0.5 and 1)
+
+Never cut: C1, C2, C3 sweep at 0.5 and 1 mL/h, C5, C6, the real-hardware demo.
+
+## 12. Demo video plan (3:00 max)
+
+| Time | Shot |
+|---|---|
+| 0:00 to 0:20 | Two real syringes, one line, coloured dye. Channel B's rate changes; drug A's measured delivery swings, with Eddy's prediction overlaid. Line: "Every hospital pump knows its own rate. None knows what it is doing to the other drug." |
+| 0:20 to 0:45 | The problem with the exact numbers from section 6 |
+| 0:45 to 1:20 | Product: set two drugs; Interaction Guard warns and stages the change; occlusion sweep chart, ours vs the rented commercial pump |
+| 1:20 to 2:00 | Break it: pull the power, reboot, state comes back paused; `kill -9` the driver, HAM restores it; secpol denies the UI's motor write; Pi heartbeat stops, the Arduino cuts the motors |
+| 2:00 to 2:35 | Under the hood: architecture, QNX feature table, safety-case board turning green, incident report |
+| 2:35 to 3:00 | Results recap, prior art acknowledged, open dataset, clinician quote (if permitted), "Research prototype, not a medical device" |
+
+## 13. Submission checklist
+
+- [ ] Public repo with an open-source licence
+- [ ] Build instructions: QNX version, target, toolchain
+- [ ] README with the QNX feature -> file -> function table
+- [ ] YouTube video under 3 minutes showing the project running on the target
+- [ ] Devpost description naming the files and functions that prove QNX use
+- [ ] Category: Robotics & Medical; bonus: Best use of QNX-specific tech
+- [ ] Disclaimer in README, Devpost and video
+- [ ] All numbers measured or cited
+- [ ] Submitted before 15 Dec, 22:00 Dhaka
+
+## 14. Risks and fallbacks
+
+| Risk | Level | Fallback |
+|---|---|---|
+| Pressure chain clips or HX710B timing fails (T2, T3) | High | Analogue sensor + ADS1115, or plunger load cell + HX711; or Arduino reads the ADC over UART |
+| Free licence lacks HAM / secpol / SCHED_SPORADIC (T1) | Medium | Own supervisor; claim only what runs |
+| Motor stalls under occlusion load (T5) | Medium | Bearings and grease, Vref, smaller syringes, then 17HS4401 |
+| QNX on the Pi fails to boot or takes too long | Medium | QEMU target is allowed by the rules; keep the hardware for video |
+| Expert judge spots a wrong number or claimed invention | Medium | Section 6; prior-art section; cite everything |
+| Looks like the other pump projects | Medium | Open on two pumps + dye + real hardware; power pull early |
+| Interaction model inaccurate | Low | Show predicted vs measured with error bars anyway |
+| Scope vs 6 days | High | Tier order and cut list |
+
+## 15. Reference files
+
+| File | Use |
+|---|---|
+| `lifeline-deep-dive.md` | Full v2 spec (day-one test details, mechanics notes) |
+| `reports/Lifeline idea validation.md` | Validation report with all sources |
+| `research_notes/Lifeline idea validation/` | Source notes |
+| `brainstorm-report.md` | Original brainstorm and hackathon rules |
+| `avatar-desing-board.png`, `thumbnail.png` | Brand assets |
+| `Desktop/template/devpostStoryRule.md` | Devpost story rules |
+
+---
+
+## 16. Current status
+
+Phase: design locked, Tier 0 not started. No hardware bought. No code written.
+
+## 17. Progress log
+
+| Date (Dhaka) | Who | Entry |
+|---|---|---|
+| 5 Dec 2026 | Shawki | Brainstormed ideas against the rubric; chose the syringe-pump idea (working name Lifeline) |
+| 9 Dec 2026 | Shawki | Deep validation research (problem, prior art, competition, feasibility, impact); pivoted to the shared-line focus; re-scored 7.5 -> 8.25 |
+| 9 Dec 2026 | Shawki | Locked name Eddy, tagline, elevator pitch, avatar board and thumbnail; created the public repo |
+| 9 Dec 2026 | Shawki | Met a medical-student friend; prepared and shared the question sheet |
+| 9 Dec 2026 | Shawki | Wrote Plan.md |

@@ -18,6 +18,7 @@ Design phase. No firmware yet.
 
 | File | What it is |
 |---|---|
+| [`Plan.md`](Plan.md) | Project plan and progress log: rules, features, architecture, tasks, submission checklist |
 | [`lifeline-deep-dive.md`](lifeline-deep-dive.md) | Current spec (v2): features, QNX architecture, measurements, day-one bench tests, hardware and budget, demo plan, corrected claims |
 | [`reports/Lifeline idea validation.md`](reports/Lifeline%20idea%20validation.md) | Validation research: problem reality, prior art, competition, feasibility, re-score (written under the working name "Lifeline") |
 | [`research_notes/`](research_notes/) | Source notes behind the validation report |
