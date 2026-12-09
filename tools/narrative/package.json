@@ -1,0 +1,11 @@
+{
+  "name": "eddy-narrative",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/narrate.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0"
+  }
+}
