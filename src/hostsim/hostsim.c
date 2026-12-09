@@ -62,6 +62,7 @@ typedef struct {
     uint64_t t;
     double speed;
     int syringe_ml[2];
+    int sensor_dead[2];
     jrec_t *journal;
     size_t jn;
     uint32_t jseq;
@@ -126,6 +127,7 @@ static void handle(world_t *w, const char *line) {
     case CMD_SPEED: w->speed = c.value; break;
     case CMD_POWER: g_power_event(&w->g, c.flag); break;
     case CMD_TRIAL: w->g.trial_mode = c.flag; break;
+    case CMD_SENSOR: w->sensor_dead[c.ch] = !c.flag; break;
     case CMD_REBOOT: {
         /* simulate a full power loss: lose all memory, recover from the journal */
         eddy_state_t st;
@@ -198,7 +200,7 @@ int main(int argc, char **argv) {
                 for (int c = 0; c < 2; c++) {
                     w.in[c].t_ms = w.t;
                     w.in[c].mmhg = sim_pressure(&w.sim, c);
-                    w.in[c].valid = 1;
+                    w.in[c].valid = !w.sensor_dead[c];
                 }
             }
             g_tick(&w.g, w.t, w.in, &go);

@@ -8,6 +8,7 @@ import http from 'node:http';
 import net from 'node:net';
 import { spawn as spawnChild } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { copyFileSync } from 'node:fs';
 import { extname, join, dirname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -143,7 +144,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = Number(get('--port') ?? 8080);
   const opts = { port };
   if (args.includes('--sim')) {
-    const exe = join(HERE, '..', 'build', process.platform === 'win32' ? 'hostsim.exe' : 'hostsim');
+    const built = join(HERE, '..', 'build', process.platform === 'win32' ? 'hostsim.exe' : 'hostsim');
+    // run a copy so the simulator can be rebuilt while the dashboard is open
+    const exe = built.replace(/hostsim(\.exe)?$/, 'hostsim-live$1');
+    copyFileSync(built, exe);
     const simArgs = ['--speed', get('--speed') ?? '1'];
     if (get('--journal')) simArgs.push('--journal', get('--journal'));
     opts.spawn = { cmd: exe, args: simArgs };

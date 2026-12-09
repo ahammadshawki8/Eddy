@@ -1,0 +1,92 @@
+[
+  {
+    "id": "H1",
+    "category": "Under-infusion: line occlusion not detected (FDA/UPenn Generic Infusion Pump hazard category: occlusion)",
+    "hazard": "A blocked line at a neonatal flow rate goes unnoticed for a long time.",
+    "mitigation": "Learned line model and residual CUSUM detector, with a fixed hard pressure limit underneath; the channel stops on alarm.",
+    "code": "src/core/detect.c:det_update, src/core/line_model.c:lm_update, src/core/guardian.c:channel_tick",
+    "test": "occlusion_low_flow",
+    "where": "sim, rig"
+  },
+  {
+    "id": "H2",
+    "category": "Over-infusion: bolus when an occlusion is released",
+    "hazard": "Pressure built up behind a blockage reaches the baby as a bolus when the line is cleared.",
+    "mitigation": "On an occlusion alarm the plunger backs off 0.05 mL to relieve the stored pressure.",
+    "code": "src/core/guardian.c:raise_alarm, src/core/doser.c:doser_backoff",
+    "test": "backoff_after_alarm",
+    "where": "sim, rig"
+  },
+  {
+    "id": "H3",
+    "category": "Sensor failure",
+    "hazard": "The pressure sensor stops reporting and occlusions can no longer be seen.",
+    "mitigation": "No valid sample for 500 ms raises SENSOR_FAULT and stops the channel.",
+    "code": "src/core/guardian.c:channel_tick (SENSOR_FAULT_MS)",
+    "test": "sensor_fault",
+    "where": "sim, rig"
+  },
+  {
+    "id": "H4",
+    "category": "Controller failure: software hang",
+    "hazard": "The main controller hangs while a motor is enabled.",
+    "mitigation": "An independent Arduino watches the guardian heartbeat and cuts the motor drivers within 300 ms.",
+    "code": "firmware/supervisor/supervisor_logic.h:sup_decide",
+    "test": "heartbeat_loss",
+    "where": "rig"
+  },
+  {
+    "id": "H5",
+    "category": "Controller failure: process crash",
+    "hazard": "A driver or service process crashes.",
+    "mitigation": "Each process runs in its own address space on the QNX microkernel; HAM restarts it with multistage recovery.",
+    "code": "qnx/ham/eddy_ham.c",
+    "test": "process_crash",
+    "where": "qnx"
+  },
+  {
+    "id": "H6",
+    "category": "Power failure",
+    "hazard": "A power cut loses the infusion state, or the pump restarts dosing unattended.",
+    "mitigation": "Crash-consistent journal; after a reboot every channel is restored PAUSED with its delivered volume, and needs one Resume.",
+    "code": "src/core/journal.c:j_recover, src/core/guardian.c:g_restore",
+    "test": "power_loss_restore",
+    "where": "sim, rig"
+  },
+  {
+    "id": "H7",
+    "category": "Security: unauthorised command",
+    "hazard": "The network-facing user interface drives a motor directly.",
+    "mitigation": "QNX security policy lets only the guardian connect to the dosers; the bridge can reach the guardian only.",
+    "code": "qnx/secpol/eddy.secpol",
+    "test": "secpol_violation",
+    "where": "qnx"
+  },
+  {
+    "id": "H8",
+    "category": "Under-infusion: syringe empty",
+    "hazard": "The syringe runs out and the plunger keeps pushing.",
+    "mitigation": "Travel is limited to the fill volume; EMPTY alarm and stop.",
+    "code": "src/core/doser.c:doser_tick, src/core/guardian.c:channel_tick",
+    "test": "empty_syringe",
+    "where": "sim, rig"
+  },
+  {
+    "id": "H9",
+    "category": "Use error: changing a channel in alarm",
+    "hazard": "A rate change on a paused or alarmed channel restarts it before the cause is fixed.",
+    "mitigation": "Rate changes are rejected while a channel is paused or in alarm.",
+    "code": "src/core/guardian.c:g_cmd_set_rate",
+    "test": "rate_change_in_alarm",
+    "where": "sim, rig"
+  },
+  {
+    "id": "H10",
+    "category": "Multi-infusion dosing error (shared line)",
+    "hazard": "Changing one pump's rate silently changes how fast the other drug reaches the baby.",
+    "mitigation": "Interaction Guard predicts the effect before the change is confirmed and offers a stepped change.",
+    "code": "src/core/transport.c:ig_predict, ig_stage",
+    "test": "interaction_guard",
+    "where": "sim, rig"
+  }
+]

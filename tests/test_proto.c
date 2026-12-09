@@ -36,6 +36,7 @@ TEST(test_parse_other_commands) {
     ASSERT(proto_parse_cmd("{\"c\":\"power\",\"mains\":false}", &c) == 0 && c.type == CMD_POWER && c.flag == 0);
     ASSERT(proto_parse_cmd("{\"c\":\"reboot\"}", &c) == 0 && c.type == CMD_REBOOT);
     ASSERT(proto_parse_cmd("{\"c\":\"trial_mode\",\"on\":true}", &c) == 0 && c.type == CMD_TRIAL && c.flag == 1);
+    ASSERT(proto_parse_cmd("{\"c\":\"sensor\",\"ch\":\"B\",\"ok\":false}", &c) == 0 && c.type == CMD_SENSOR && c.ch == 1 && c.flag == 0);
 }
 
 TEST(test_reject_malformed) {

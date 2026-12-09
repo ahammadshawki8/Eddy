@@ -55,6 +55,8 @@ button:disabled { opacity: .35; cursor: not-allowed; }
 .tagline { color: var(--slate); margin-left: .3rem; }
 .status { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
 .badge { border: 1.5px solid var(--hair); border-radius: 999px; padding: .15rem .65rem; font-size: .85rem; background: var(--card); }
+.badge-link { color: var(--ink); text-decoration: none; }
+.badge-link:hover { border-color: var(--ink); }
 .badge-sim { border-color: var(--drug-b); color: var(--drug-b); }
 .badge-off { color: var(--slate); }
 .badge-on { border-color: var(--ok); color: var(--ok); }
