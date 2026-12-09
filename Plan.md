@@ -36,7 +36,7 @@ This file is the persistent memory for the project. Read it at the start of ever
 **Team**
 | Member | Owns |
 |---|---|
-| Ashfaq | Hardware: buying parts, mechanics, wiring, fluid path, physical bench tests, running the trials and measurements on the rig, the rented-pump day, recording raw demo footage, demo video editing |
+| Ashfaq | Hardware: buying parts, mechanics, wiring, fluid path, physical bench tests, running the trials and measurements on the rig, the commercial-pump baseline (only if one is borrowed), recording raw demo footage, demo video editing |
 | Shawki | Software: QNX setup, drivers, firmware (including the Arduino), models, safety features, backend and frontend; then final submission and finalizing the whole project before submission |
 
 ---
@@ -148,9 +148,9 @@ When the answers arrive: update this table, the C1 config, and the pitch wording
 | Hardware market | M8 rod 1 m, nuts, washers, wood base, screws, 2 L-brackets, 2x 608 bearings, grease | 500 |
 | Local electronics | Buzzer, LEDs, buttons, 2x 100 uF caps, resistors, Schottky diodes | 150 |
 | 3D print (6 BDT/g) | 2x plunger carriage + 2x clamp cams (about 80 g) | 480 |
-| Rental | Commercial syringe pump, 1 day, self-pickup (free if borrowed) | 600 |
+| Commercial pump | Not rented: the only rental offer is 7 days for 3,500 BDT. Borrow only (BUET Biomedical Engineering lab, the medical friend, a hospital biomedical department) | 0 |
 
-Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; coupler 190), TechShopBD (A4988 140). Motor upgrade to 17HS4401 (+726) only if test T5 fails; drop the rental to stay under the cap.
+Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; coupler 190), TechShopBD (A4988 140). Planned total without the rental: about 5,300 BDT, leaving about 700 BDT reserve. Motor upgrade to 17HS4401 (+726) only if test T5 fails.
 
 ## 8. Software architecture
 
@@ -178,10 +178,10 @@ Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; cou
 ## 9. Measurements (what the video and README show)
 
 1. Interaction Guard: predicted vs measured dose swing on drug A when B changes rate (dye), with error bars.
-2. Time to occlusion alarm at 0.25 / 0.5 / 1 mL/h, 10 and 20 mL syringes: threshold vs 2xSD vs ours vs rented commercial pump; 10 or more trials each; open dataset.
+2. Time to occlusion alarm at 0.25 / 0.5 / 1 mL/h, 10 and 20 mL syringes: threshold vs 2xSD vs ours (plus a borrowed commercial pump if available; otherwise cite the Medfusion 4000 manual figure of 9 to 31 min at 1 mL/h, labelled as a manufacturer spec, not our measurement); 10 or more trials each; open dataset.
 3. Load-shedding reboot: boot-to-dosing-ready time and state recovered.
 4. Fault injection: dose error and alarm latency while killing each process, a CPU bomb, and heartbeat loss (Arduino cut-off).
-5. Start-up delay and post-occlusion bolus, with and without C4, by weight, vs the rented pump.
+5. Start-up delay and post-occlusion bolus, with and without C4, by weight (vs a borrowed commercial pump if available).
 6. Accuracy: within 5% over a 1-hour average after gravimetric calibration per syringe brand.
 7. README only: HX710B frame-corruption rate under load, Linux vs QNX.
 
@@ -214,7 +214,7 @@ Goal: finish every in-person job (buying, building, wiring, testing, rig footage
 
 **10:00 to 11:00: gate test at BUET (both)**
 - [ ] 10:00 Shawki: call BDTronics (01974 277 797) to confirm stock and walk-in pickup for the list below, and ask them to keep it ready
-- [ ] 10:00 Ashfaq: call the rental shop (Oxygen Cylinder BD) to book a syringe pump for 11 Dec (BDTronics is closed on Friday; check the rental shop is open)
+- [ ] 10:00 Ashfaq: ask the BUET Biomedical Engineering department whether a lab has a syringe pump we could use for a few hours on campus (no rental: the only offer was 7 days for 3,500 BDT)
 - [ ] Flash the QNX image, boot the Pi over Ethernet, run T1 (HAM, secpol, SCHED_SPORADIC, RAM). Decide: pass = buy everything; fail = buy only the 2 HX710B and decide QEMU vs fixing the Pi
 
 **11:00 to 13:30: split shopping (only after T1 passes)**
@@ -245,7 +245,7 @@ Backup if BDTronics is out of stock: ElectronicsBD, Shop 440-441, 3rd floor, Far
 - [ ] Ashfaq: channel B mechanics and fluid path; gear-motor clamps (T6); battery and diodes; power-fail divider (T7)
 - [ ] Shawki: pressure resource manager, doser, guardian on the real rig; first end-to-end occlusion alarm; T5 torque test with Ashfaq
 - [ ] Both: Arduino heartbeat supervisor wired and flashed; dye test rig set up
-- [ ] Rental pump (if booked): occlusion-alarm, start-up and bolus baselines on the same tubing; return it
+- [ ] Borrowed pump (only if found): occlusion-alarm, start-up and bolus baselines on the same tubing
 - [ ] Ashfaq: record rig footage that will not change later (mechanics close-ups, fluid path, dye mixing, power pull, clamps)
 - [ ] Ashfaq takes the rig home: overnight slow trials (0.5 and 1 mL/h) using Shawki's logging binary
 
@@ -253,7 +253,7 @@ Backup if BDTronics is out of stock: ElectronicsBD, Shop 440-441, 3rd floor, Far
 
 **Where the hardware lives:** all hardware is at Ashfaq's home; Shawki has no Pi. Shawki develops against a virtual QNX target and a simulated sensor, cross-compiles for the Pi, and sends binaries to Ashfaq to run. Real-hardware integration and debugging happen in person at Ashfaq's home in planned sessions:
 - Session 1, 11 Dec evening: pressure driver, doser and first end-to-end occlusion alarm on the real rig
-- Session 2, 13 Dec (rental pump day): two channels, Interaction Guard dye test, power-cut recovery, HAM, secpol, Arduino supervisor
+- Session 2, 13 Dec: two channels, Interaction Guard dye test, power-cut recovery, HAM, secpol, Arduino supervisor
 - Session 3, 14 Dec: measurement sweep check, fault-injection suite, footage
 Between sessions, Ashfaq runs Shawki's test binaries and sends back logs.
 
@@ -263,7 +263,7 @@ Between sessions, Ashfaq runs Shawki's test binaries and sends back logs.
 - [ ] T1 checks over Ethernet/SSH from his laptop: note the Pi's RAM; run the check commands Shawki sends (HAM, secpol tools, SCHED_SPORADIC) and send back the output
 - [ ] Buy 2x HX710B modules (BDTronics, pickup or same-day delivery)
 - [ ] Wire both HX710B modules to the Pi; set up the 1 m water column and the BP-cuff bulb with a reference gauge
-- [ ] Call the rental shop: confirm price per day, deposit, and pickup on 13 Dec
+- [ ] Ask the medical friend and the BUET Biomedical Engineering department about borrowing a syringe pump for a few hours (no rental)
 
 **Shawki**
 - [ ] Install the QNX SDP 8.0 toolchain on the laptop and set up a virtual QNX target (QEMU or VM) for development without the Pi
@@ -301,7 +301,7 @@ Between sessions, Ashfaq runs Shawki's test binaries and sends back logs.
 - [ ] Channel B mechanics and second pressure channel
 - [ ] Dye test rig (food colouring, phone camera or light sensor, fixed lighting)
 - [ ] Battery ride-through wiring with Schottky diodes; T7: power-fail interrupt fires on unplug
-- [ ] Rented pump day (13 Dec): run measurement 2 and 5 baselines on the same tubing; return the pump
+- [ ] If a pump is borrowed: run measurement 2 and 5 baselines on the same tubing
 - [ ] Start the slow overnight trials (13 to 14 Dec)
 
 **Shawki**
@@ -366,7 +366,7 @@ Never cut: C1, C2, C3 sweep at 0.5 and 1 mL/h, C5, C6, the real-hardware demo.
 |---|---|
 | 0:00 to 0:20 | Two real syringes, one line, coloured dye. Channel B's rate changes; drug A's measured delivery swings, with Eddy's prediction overlaid. Line: "Every hospital pump knows its own rate. None knows what it is doing to the other drug." |
 | 0:20 to 0:45 | The problem with the exact numbers from section 6 |
-| 0:45 to 1:20 | Product: set two drugs; Interaction Guard warns and stages the change; occlusion sweep chart, ours vs the rented commercial pump |
+| 0:45 to 1:20 | Product: set two drugs; Interaction Guard warns and stages the change; occlusion sweep chart: ours vs the fixed-threshold method on the same rig, with the commercial manual figure shown as a labelled reference (or a borrowed pump if found) |
 | 1:20 to 2:00 | Break it: pull the power, reboot, state comes back paused; `kill -9` the driver, HAM restores it; secpol denies the UI's motor write; Pi heartbeat stops, the Arduino cuts the motors |
 | 2:00 to 2:35 | Under the hood: architecture, QNX feature table, safety-case board turning green, incident report |
 | 2:35 to 3:00 | Results recap, prior art acknowledged, open dataset, clinician quote (if permitted), "Research prototype, not a medical device" |
@@ -427,3 +427,4 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 | 9 Dec 2026 | Shawki | Added MIT licence. Medical friend will get answers from an authorized nurse or doctor by Fri 11 Dec; added working assumptions (section 6a) so the build does not wait |
 | 9 Dec 2026 | Shawki | Friend confirmed shared lines are common. Named clinician quote unlikely; asking about an anonymous quote by role |
 | 9 Dec 2026 | Shawki | Hardware stays at Ashfaq's home: Shawki develops on a virtual QNX target, Ashfaq flashes the Pi and runs test binaries; three in-person integration sessions planned |
+| 9 Dec 2026 | Shawki | Dropped the pump rental (only offer: 7 days for 3,500 BDT). Baseline is our fixed-threshold mode plus the manufacturer spec; borrow a pump only if free |
