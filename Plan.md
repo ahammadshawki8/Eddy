@@ -36,12 +36,8 @@ This file is the persistent memory for the project. Read it at the start of ever
 **Team**
 | Member | Owns |
 |---|---|
-| Ashfaq | Hardware: buying parts, mechanics, wiring, fluid path, physical bench tests, running the trials and measurements on the rig, the rented-pump day, recording raw demo footage |
-| Shawki | Software: QNX setup, drivers, firmware (including the Arduino), models, safety features, backend and frontend; then demo video editing, final submission, and finalizing the whole project before submission |
-
----|---|
-| Ashfaq | Hardware build and all engineering: QNX setup, drivers, firmware, models, safety features, dashboard, measurements, raw demo footage |
-| Shawki | Final project submission, demo video editing, final review and finalizing the whole project before submission |
+| Ashfaq | Hardware: buying parts, mechanics, wiring, fluid path, physical bench tests, running the trials and measurements on the rig, the rented-pump day, recording raw demo footage, demo video editing |
+| Shawki | Software: QNX setup, drivers, firmware (including the Arduino), models, safety features, backend and frontend; then final submission and finalizing the whole project before submission |
 
 ---
 
@@ -216,6 +212,7 @@ Order matters: finish a tier before starting the next. If behind, cut from the b
 
 ### Tier 2: the differentiators (12 to 13 Dec)
 **Ashfaq**
+- [ ] Video storyboard and shot list (section 12)
 - [ ] Channel B mechanics and second pressure channel
 - [ ] Dye test rig (food colouring, phone camera or light sensor, fixed lighting)
 - [ ] Battery ride-through wiring with Schottky diodes; T7: power-fail interrupt fires on unplug
@@ -230,7 +227,6 @@ Order matters: finish a tier before starting the next. If behind, cut from the b
 - [ ] C6 HAM recovery, secpol policy, Arduino heartbeat supervisor firmware
 - [ ] Web dashboard (frontend + backend) with Eddy avatar states (section 4 UI row and the brand rules)
 - [ ] Trial logging and CSV export for the measurements
-- [ ] Video storyboard and shot list (section 12); send Ashfaq the clips to record
 - [ ] Commit and push
 
 ### Tier 3: evidence (14 Dec)
@@ -258,7 +254,6 @@ Order matters: finish a tier before starting the next. If behind, cut from the b
 
 ### Tier 5: submission (15 Dec, submit by 22:00 Dhaka)
 **Shawki**
-- [ ] Edit the demo video (under 3 minutes), upload to YouTube (public or unlisted as the rules require)
 - [ ] Finalize the README: thumbnail, pitch, disclaimer, QNX feature table, build instructions, measured results, prior-art section, dataset link
 - [ ] Write and finalize the Devpost story (`Desktop/template/devpostStoryRule.md`), thumbnail, screenshots, category and bonus-prize selections
 - [ ] Check that the QNX logo on the thumbnail is allowed; remove it if unsure
@@ -266,6 +261,7 @@ Order matters: finish a tier before starting the next. If behind, cut from the b
 - [ ] Submit on Devpost; confirm the submission page shows correctly
 
 **Ashfaq**
+- [ ] Edit the demo video (under 3 minutes), upload to YouTube (public or unlisted as the rules require), and send Shawki the link by 15 Dec, 18:00 Dhaka
 - [ ] Re-run any trial the final review flags; keep the rig working for last-minute footage
 
 ## 11. Cut list (cut from the top first)
@@ -342,3 +338,4 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 | 9 Dec 2026 | Shawki | Met a medical-student friend; prepared and shared the question sheet |
 | 9 Dec 2026 | Shawki | Wrote Plan.md |
 | 9 Dec 2026 | Shawki | Reassigned all software (frontend, backend, firmware, QNX) to Shawki; Ashfaq owns hardware |
+| 9 Dec 2026 | Shawki | Moved video storyboard and editing to Ashfaq |
