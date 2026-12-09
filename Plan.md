@@ -36,6 +36,10 @@ This file is the persistent memory for the project. Read it at the start of ever
 **Team**
 | Member | Owns |
 |---|---|
+| Ashfaq | Hardware: buying parts, mechanics, wiring, fluid path, physical bench tests, running the trials and measurements on the rig, the rented-pump day, recording raw demo footage |
+| Shawki | Software: QNX setup, drivers, firmware (including the Arduino), models, safety features, backend and frontend; then demo video editing, final submission, and finalizing the whole project before submission |
+
+---|---|
 | Ashfaq | Hardware build and all engineering: QNX setup, drivers, firmware, models, safety features, dashboard, measurements, raw demo footage |
 | Shawki | Final project submission, demo video editing, final review and finalizing the whole project before submission |
 
@@ -174,77 +178,95 @@ Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; cou
 
 ## 10. Tier-by-tier tasks
 
-Order matters: finish a tier before starting the next. If behind, cut from the bottom of the cut list (section 11).
+Order matters: finish a tier before starting the next. If behind, cut from the bottom of the cut list (section 11). Hardware and software run in parallel inside each tier.
 
 ### Tier 0: viability gate (10 Dec). Do not buy anything else until T2 and T3 pass.
 **Ashfaq**
 - [ ] Buy 2x HX710B modules (BDTronics, pickup or same-day delivery)
-- [ ] T1: flash QNX 8 on the Pi 4; note its RAM; check `ham`, secpol tools and SCHED_SPORADIC exist; Ethernet + SSH working
-- [ ] T2: pressure range: 1 m water column (73.6 mmHg), then a BP-cuff bulb vs a reference gauge; HX710B must track linearly to 250 mmHg or more with no clipping
-- [ ] T3: HX710B timing under CPU load: log clock-high duration with `ClockCycles()`; no high phase over 40 us, no corrupt frames
-- [ ] Record go / no-go in the progress log; if both T2 and T3 fail, stop and re-plan
+- [ ] Wire both HX710B modules to the Pi; set up the 1 m water column and the BP-cuff bulb with a reference gauge
+- [ ] Call the rental shop: confirm price per day, deposit, and pickup on 13 Dec
 
 **Shawki**
+- [ ] T1: flash QNX 8 on the Pi 4; note its RAM; check `ham`, secpol tools and SCHED_SPORADIC exist; Ethernet + SSH working
+- [ ] First HX710B reader (mmap'd GPIO bit-bang, frame validation, timestamped samples)
+- [ ] T2 (with Ashfaq's rig): HX710B must track linearly to 250 mmHg or more with no clipping
+- [ ] T3: HX710B timing under CPU load: log clock-high duration with `ClockCycles()`; no high phase over 40 us, no corrupt frames
+- [ ] Record go / no-go in the progress log; if both T2 and T3 fail, stop and re-plan
 - [ ] Add an open-source LICENSE to the repo (required by the rules)
 - [ ] Follow up with the medical friend: introduction to a SCANU nurse or neonatologist for a short permitted quote and a realistic two-drug scenario
-- [ ] Call the rental shop: confirm price per day, deposit, and pickup on 13 Dec
 
 ### Tier 1: one working channel (11 Dec)
 **Ashfaq**
 - [ ] Buy the rest of the BOM
 - [ ] Build channel A mechanics (motor, coupler, rod, bearing, carriage, cradle); 3D print carriages and cams
+- [ ] Wire A4988 drivers (ENABLE pull-ups), Arduino, gear-motor clamps, buzzer, LEDs, buttons, power-fail divider
+- [ ] Fluid path with the 10 cm air stubs
 - [ ] T4: wet isolation through the air stub, occluded 30 min (liquid rise 3 cm or less)
-- [ ] T5: torque: occlude and drive to 300 mmHg with a 20 mL syringe, no skipped steps
-- [ ] `/dev/press0..1` resource manager (bit-bang, frame validation, timestamps)
-- [ ] doser process (SCHED_FIFO, timer pulses, steps/mL calibration by weight)
+- [ ] T5 (with Shawki's doser): occlude and drive to 300 mmHg with a 20 mL syringe, no skipped steps
+- [ ] T6: gear-motor cam fully occludes the tube
+- [ ] Calibrate steps/mL by weight per syringe brand
+
+**Shawki**
+- [ ] `/dev/press0..1` resource manager (from the Tier 0 reader, secpol_resmgr_attach)
+- [ ] doser process (SCHED_FIFO, timer pulses, calibrated steps/mL)
 - [ ] guardian with the fixed-threshold detector and STOP authority
-- [ ] Gear-motor clamp (T6) and one occlusion alarm demonstrated end to end
+- [ ] Gear-motor clamp control for automated trials
+- [ ] One occlusion alarm demonstrated end to end
 - [ ] Commit and push
 
 ### Tier 2: the differentiators (12 to 13 Dec)
 **Ashfaq**
 - [ ] Channel B mechanics and second pressure channel
-- [ ] C2 learned line model (RLS during priming)
-- [ ] C3 model-residual detector + Doesburg 2xSD + co-occlusion correlation
-- [ ] C1 Interaction Guard (transport model, warning, staged change) + dye test rig
-- [ ] C5 power-fail interrupt (T7), journal, custom IFS, stateful paused resume
-- [ ] C6 HAM recovery, secpol policy, Arduino heartbeat supervisor
+- [ ] Dye test rig (food colouring, phone camera or light sensor, fixed lighting)
+- [ ] Battery ride-through wiring with Schottky diodes; T7: power-fail interrupt fires on unplug
 - [ ] Rented pump day (13 Dec): run measurement 2 and 5 baselines on the same tubing; return the pump
-- [ ] Web dashboard with Eddy avatar states (per section 4 UI row and the brand rules)
-- [ ] Commit and push
+- [ ] Start the slow overnight trials (13 to 14 Dec)
 
 **Shawki**
-- [ ] Write the video storyboard and shot list (section 12) and send Ashfaq the list of clips to record
-- [ ] Start the Devpost story draft following `Desktop/template/devpostStoryRule.md`
+- [ ] C2 learned line model (RLS during priming)
+- [ ] C3 model-residual detector + Doesburg 2xSD + co-occlusion correlation
+- [ ] C1 Interaction Guard (transport model, warning, staged change)
+- [ ] C5 power-fail handler, `/dev/journal`, custom IFS, stateful paused resume
+- [ ] C6 HAM recovery, secpol policy, Arduino heartbeat supervisor firmware
+- [ ] Web dashboard (frontend + backend) with Eddy avatar states (section 4 UI row and the brand rules)
+- [ ] Trial logging and CSV export for the measurements
+- [ ] Video storyboard and shot list (section 12); send Ashfaq the clips to record
+- [ ] Commit and push
 
 ### Tier 3: evidence (14 Dec)
 **Ashfaq**
-- [ ] Measurement sweep at 0.25 / 0.5 / 1 mL/h (run the slow trials overnight 13 to 14 Dec)
-- [ ] Interaction Guard predicted vs measured, with error bars
-- [ ] Fault-injection suite + C7 safety-case dashboard
-- [ ] Boot-to-ready and recovery numbers
-- [ ] Export the open dataset (CSV + short data README)
+- [ ] Measurement sweep at 0.25 / 0.5 / 1 mL/h on the rig
+- [ ] Interaction Guard dye runs (predicted vs measured)
+- [ ] Boot-to-ready and power-pull recovery runs
 - [ ] Record all raw demo clips from the shot list
-- [ ] Draft the QNX feature -> file -> function table and build instructions (QNX version, target, toolchain)
+
+**Shawki**
+- [ ] Fault-injection suite + C7 safety-case dashboard
+- [ ] Analyse the sweep and dye data: charts with error bars
+- [ ] Export the open dataset (CSV + short data README)
+- [ ] QNX feature -> file -> function table and build instructions (QNX version, target, toolchain)
 - [ ] Commit and push
 
 ### Tier 4: polish (14 Dec, only if Tier 3 is done)
-**Ashfaq**
+**Shawki**
 - [ ] C8 incident narrative on the laptop from the exported journal
-- [ ] C4 zero-slack start and back-off with/without numbers
+- [ ] C4 zero-slack start and back-off
 - [ ] DFPlayer spoken alarm via the Arduino (optional)
+
+**Ashfaq**
+- [ ] C4 with/without runs by weight
 
 ### Tier 5: submission (15 Dec, submit by 22:00 Dhaka)
 **Shawki**
 - [ ] Edit the demo video (under 3 minutes), upload to YouTube (public or unlisted as the rules require)
 - [ ] Finalize the README: thumbnail, pitch, disclaimer, QNX feature table, build instructions, measured results, prior-art section, dataset link
-- [ ] Finalize the Devpost story, thumbnail, screenshots, category and bonus-prize selections
+- [ ] Write and finalize the Devpost story (`Desktop/template/devpostStoryRule.md`), thumbnail, screenshots, category and bonus-prize selections
 - [ ] Check that the QNX logo on the thumbnail is allowed; remove it if unsure
 - [ ] Final review of the whole project against sections 0 and 6 (no emojis, no em dashes, only measured or cited numbers, disclaimer present)
 - [ ] Submit on Devpost; confirm the submission page shows correctly
 
 **Ashfaq**
-- [ ] Fix anything the final review finds in code or numbers
+- [ ] Re-run any trial the final review flags; keep the rig working for last-minute footage
 
 ## 11. Cut list (cut from the top first)
 
@@ -319,3 +341,4 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 | 9 Dec 2026 | Shawki | Locked name Eddy, tagline, elevator pitch, avatar board and thumbnail; created the public repo |
 | 9 Dec 2026 | Shawki | Met a medical-student friend; prepared and shared the question sheet |
 | 9 Dec 2026 | Shawki | Wrote Plan.md |
+| 9 Dec 2026 | Shawki | Reassigned all software (frontend, backend, firmware, QNX) to Shawki; Ashfaq owns hardware |
