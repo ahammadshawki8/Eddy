@@ -1,0 +1,7 @@
+motor_mount.stl            qty 2  solid   40.1 cm3  est  27.3 g each
+end_block.stl              qty 2  solid   55.3 cm3  est  37.7 g each
+carriage.stl               qty 2  solid   60.8 cm3  est  41.5 g each
+flange_clamp_large.stl     qty 2  solid    5.5 cm3  est   3.7 g each
+flange_clamp_small.stl     qty 4  solid    6.7 cm3  est   4.6 g each
+clamp_cam.stl              qty 2  solid    2.8 cm3  est   1.9 g each
+TOTAL estimated print mass: 243 g  (cost at 6 BDT/g: 1456 BDT)

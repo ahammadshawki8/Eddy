@@ -147,10 +147,10 @@ When the answers arrive: update this table, the C1 config, and the pitch wording
 | Surgical shop / Arogga / ePharma | 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines; food colouring | 500 |
 | Hardware market | M8 rod 1 m, nuts, washers, wood base, screws, 2 L-brackets, 2x 608 bearings, grease | 500 |
 | Local electronics | Buzzer, LEDs, buttons, 2x 100 uF caps, resistors, Schottky diodes | 150 |
-| 3D print (6 BDT/g) | 2x plunger carriage + 2x clamp cams (about 80 g) | 480 |
+| 3D print (6 BDT/g) | Full printed chassis for two channels, see `hardware/cad/README.md` (about 240 g; about 200 g with 15% infill) | 1,200 to 1,450 |
 | Commercial pump | Not rented: the only rental offer is 7 days for 3,500 BDT. Borrow only (BUET Biomedical Engineering lab, the medical friend, a hospital biomedical department) | 0 |
 
-Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; coupler 190), TechShopBD (A4988 140). Planned total without the rental: about 5,300 BDT, leaving about 700 BDT reserve. Motor upgrade to 17HS4401 (+726) only if test T5 fails.
+Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; coupler 190), TechShopBD (A4988 140). Planned total without the rental: about 6,000 to 6,300 BDT with the full printed chassis (it replaces the wood carriage and L-brackets). To stay under 6,000: print at 15% infill and skip the large flange clamps if only 10 and 20 mL syringes are used. Motor upgrade to 17HS4401 (+726) only if test T5 fails.
 
 ## 8. Software architecture
 
@@ -235,7 +235,7 @@ Kit to bring on Saturday (Ashfaq unless noted): Raspberry Pi 4 + power supply + 
 Ordering online replaces the store visits. Delivery to Ashfaq's home means the sensors can be tested on Friday, before the field days. If anything has not arrived by Saturday morning, Ashfaq picks it up at BDTronics (77/1 Fakirapool, Motijheel, opens 10:00) on the way to BUET.
 
 - [ ] BDTronics (bdtronics.com, one order): 2x HX710B pressure module, 2x NEMA17 17HS4023, 2x A4988, 2x rigid coupler 5 to 8 mm (check the bore in the listing), 2x 608 bearings (if listed), 2x 100 uF caps, buzzer, 4 LEDs, 3 push buttons, resistor pack, 4x Schottky diodes (1N5819 or similar), extra jumper wires. Backup for anything out of stock: ElectronicsBD (electronics.com.bd)
-- [ ] Ashfaq, 10 Dec, hardware shop: 1 m M8 threaded rod, 10 M8 nuts, washers, screws, wood plank, grease, and 608 bearings if BDTronics has none
+- [ ] Ashfaq, 10 Dec, hardware shop: 1 m M8 threaded rod, 20 M8 nuts, washers, 8x M3 x 12 screws, 4x M4 x 30 screws + nuts, 8 wood screws (about 4 x 16 mm), wood plank, grease, and 608 bearings if BDTronics has none
 - [ ] Ashfaq, 10 Dec, pharmacy or surgical shop: 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines (100 to 150 cm). Aquarium shop: 5 m clear thin tubing. Grocery: food colouring (2 colours)
 - [ ] Collect the printed parts from the friend at the BUET hall on Saturday
 
@@ -426,3 +426,4 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 | 9 Dec 2026 | Shawki | Field days moved to Sat 12 and Sun 13 Dec at BUET. Shawki builds software against a simulated rig on 10 and 11 Dec; chassis parts designed in Blender and 3D printed by a friend at BUET (6 BDT/g) |
 | 9 Dec 2026 | Shawki | Parts ordered online on Thursday for delivery to Ashfaq (electronics) and Shawki (syringes); T2/T3 can run on Friday at Ashfaq's home; store visits only as fallback |
 | 9 Dec 2026 | Shawki | Final schedule: electronics ordered online tonight; Ashfaq buys hardware and fluid parts on 10 Dec; Discord sessions on 10 and 11 Dec nights for Pi setup and sensor tests; build day Sat 12 Dec at BUET; Sun 13 Dec kept as a backup day; submit Mon or Tue |
+| 9 Dec 2026 | Shawki | Printed chassis designed in Blender (`hardware/cad/`): motor mount, end block, carriage, flange clamps, clamp cam; about 240 g. Needs the architecture-friend review, then STLs to the printer friend by 10 Dec evening |
