@@ -198,9 +198,9 @@ All hardware stays at Ashfaq's home until Saturday. Shawki builds as much softwa
 | Date | Where | Shawki | Ashfaq |
 |---|---|---|---|
 | 9 Dec night | Home | Design the printed chassis parts in Blender, export STLs, send to the printer friend; create myQNX account, licence, downloads | Check the Pi's RAM; identify the gear-motor model |
-| 10 Dec (Thu) | Home | QNX toolchain + virtual target; rig simulator; pressure driver, doser, guardian, line model, detectors (see "Software head start") | Flash QNX on the Pi using Shawki's guide; run T1 over SSH with Shawki on a call. Phone BDTronics to reserve the parts for Saturday pickup |
-| 11 Dec (Fri) | Home | Interaction Guard, journal + power-fail state, HAM/secpol/IFS in the virtual target, dashboard, safety-case runner, logging | Printer friend prints; gather the kit for Saturday. BDTronics is closed |
-| 12 Dec (Sat) | BUET, 10:00 to 17:00 | Morning: surgical shops near Dhaka Medical College; then port the software to the real Pi | Morning: BDTronics (opens 10:00) + Nawabpur hardware market; then build. Collect prints from the friend at the BUET hall |
+| 10 Dec (Thu) | Home | Morning: place the online orders (see "Online orders"). Then QNX toolchain + virtual target; rig simulator; pressure driver, doser, guardian, line model, detectors | Flash QNX on the Pi using Shawki's guide; run T1 over SSH with Shawki on a call. Local hardware shop in Mirpur for the rod, nuts and wood |
+| 11 Dec (Fri) | Home | Interaction Guard, journal + power-fail state, HAM/secpol/IFS in the virtual target, dashboard, safety-case runner, logging. On a call with Ashfaq for T2/T3 if the parts have arrived | Receive the deliveries. If the sensors arrived: wire them to the Pi and run T2 (water column down the stairwell) and T3 with Shawki on a call. Printer friend prints |
+| 12 Dec (Sat) | BUET, 10:00 to 17:00 | Port the software to the real Pi; build with Ashfaq | Bring all parts and tools; collect the prints at the BUET hall; build. Only if a delivery failed: BDTronics pickup at 10:00 (Motijheel) |
 | 13 Dec (Sun) | BUET, 10:00 to 17:00 | Integrate everything on the rig | Second channel, clamps, Arduino, power-fail wiring, dye rig, footage |
 | 13 to 14 Dec night | Ashfaq's home | Logging binary ready | Overnight slow trials (0.5 and 1 mL/h) |
 | 14 Dec (Mon) | Home | Analysis, charts, dataset, dashboard polish, README, Devpost story | Video edit from the footage |
@@ -226,14 +226,17 @@ All hardware stays at Ashfaq's home until Saturday. Shawki builds as much softwa
 
 Kit to bring on Saturday (Ashfaq unless noted): Raspberry Pi 4 + power supply + 64 GB card + card reader; Ethernet cable (QNX on the Pi has no Wi-Fi) and a USB-Ethernet adapter for the laptop if needed (Shawki); Arduino + cable, owned motor driver, 2 gear motors, batteries, breadboard, jumper wires; multimeter, soldering iron + solder, screwdrivers, pliers, hacksaw, drill if available, glue gun, zip ties, tape; a 12 V supply for the steppers (buy one if not owned); a 0.01 g jewellery scale (borrow if possible); laptops + chargers (both); about 6,000 BDT cash plus bKash. Book a BUET room with sockets where soldering is allowed.
 
-Saturday shopping (10:00 to 11:30):
-- [ ] Ashfaq, BDTronics, 77/1 Fakirapool, Motijheel (reserved by phone on Thursday): 2x HX710B, 2x NEMA17 17HS4023, 2x A4988, 2x rigid coupler 5 to 8 mm (check the bore), 2x 100 uF caps, buzzer, 4 LEDs, 3 buttons, resistor pack, 4x Schottky diodes (1N5819 or similar), extra jumper wires
-- [ ] Ashfaq, Nawabpur hardware market: 1 m M8 threaded rod, 10 M8 nuts, washers, 2x 608 bearings, grease, screws, wood plank for the base
-- [ ] Shawki, surgical shops around Dhaka Medical College / Bakshibazar: 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines (100 to 150 cm); 5 m clear thin tubing (aquarium airline tube); food colouring
-- [ ] Collect the printed parts from the friend at the BUET hall
+**Online orders (place on Thursday morning, delivered to Ashfaq's home in Mirpur; ask for the fastest Dhaka delivery)**
 
-Saturday bench (11:30 to 17:00):
-- [ ] Wire both HX710B; T3 timing under CPU load; T2 pressure range with a water column down a stairwell (3.4 m of water is about 250 mmHg)
+Ordering online replaces the store visits. Delivery to Ashfaq's home means the sensors can be tested on Friday, before the field days. If anything has not arrived by Saturday morning, Ashfaq picks it up at BDTronics (77/1 Fakirapool, Motijheel, opens 10:00) on the way to BUET.
+
+- [ ] BDTronics (bdtronics.com, one order): 2x HX710B pressure module, 2x NEMA17 17HS4023, 2x A4988, 2x rigid coupler 5 to 8 mm (check the bore in the listing), 2x 608 bearings (if listed), 2x 100 uF caps, buzzer, 4 LEDs, 3 push buttons, resistor pack, 4x Schottky diodes (1N5819 or similar), extra jumper wires. Backup for anything out of stock: ElectronicsBD (electronics.com.bd)
+- [ ] Arogga or ePharma (delivered to Shawki's home): 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes, plus 3-way stopcocks and extension lines if listed
+- [ ] Not online, local shops: Ashfaq in Mirpur (hardware shop): 1 m M8 threaded rod, 10 M8 nuts, washers, screws, wood plank, grease, and 608 bearings if BDTronics has none. Shawki near home (pharmacy or surgical shop): 3-way stopcocks with extension and 100 to 150 cm extension lines if Arogga/ePharma do not list them; 5 m clear thin tubing (aquarium shop); food colouring
+- [ ] Collect the printed parts from the friend at the BUET hall on Saturday
+
+Saturday bench (10:00 to 17:00):
+- [ ] If not done on Friday: wire both HX710B; T3 timing under CPU load; T2 pressure range with a water column down a stairwell (3.4 m of water is about 250 mmHg)
 - [ ] Assemble channel A with the printed parts; step it from the Pi; calibrate steps per mL by weight
 - [ ] Channel A fluid path with air stub; T4 wet isolation; first end-to-end occlusion alarm with the software from the head start
 - [ ] Photograph the wiring before leaving
@@ -417,3 +420,4 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 | 9 Dec 2026 | Shawki | Hardware stays at Ashfaq's home: Shawki develops on a virtual QNX target, Ashfaq flashes the Pi and runs test binaries; three in-person integration sessions planned |
 | 9 Dec 2026 | Shawki | Dropped the pump rental (only offer: 7 days for 3,500 BDT). Baseline is our fixed-threshold mode plus the manufacturer spec; borrow a pump only if free |
 | 9 Dec 2026 | Shawki | Field days moved to Sat 12 and Sun 13 Dec at BUET. Shawki builds software against a simulated rig on 10 and 11 Dec; chassis parts designed in Blender and 3D printed by a friend at BUET (6 BDT/g) |
+| 9 Dec 2026 | Shawki | Parts ordered online on Thursday for delivery to Ashfaq (electronics) and Shawki (syringes); T2/T3 can run on Friday at Ashfaq's home; store visits only as fallback |
