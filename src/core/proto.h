@@ -5,7 +5,8 @@
  *        {"c":"set_rate","ch":"B","rate":3.0,"mode":"apply|preview|staged"},
  *        {"c":"syringe","ch":"A","ml":20}
  *        sim only: {"c":"occlude","ch":"A","on":true}, {"c":"speed","x":60},
- *        {"c":"power","mains":false}, {"c":"reboot"} */
+ *        {"c":"power","mains":false}, {"c":"reboot"}
+ *        measurement: {"c":"trial_mode","on":true} */
 #ifndef EDDY_PROTO_H
 #define EDDY_PROTO_H
 
@@ -24,7 +25,8 @@ typedef enum {
     CMD_OCCLUDE,
     CMD_SPEED,
     CMD_POWER,
-    CMD_REBOOT
+    CMD_REBOOT,
+    CMD_TRIAL
 } cmd_type_t;
 
 typedef struct {

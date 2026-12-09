@@ -23,6 +23,7 @@
 #define G_TICK_MS 10
 #define G_PRIME_S 180.0
 #define G_PRIME_RATE_MLH 10.0
+#define G_SETTLE_MS 300000ull /* about 8 line time constants */
 #define G_HIST 300 /* 30 s of samples for co-occlusion */
 #define G_EVENTS 64
 #define G_IG_MAX_DEV_PCT 10.0
@@ -87,6 +88,7 @@ typedef struct {
     uint64_t t_ms;
     int heartbeat;
     int mains_ok;
+    int trial_mode; /* measurement only: log detector alarms, stop only on hard limit, sensor fault or empty */
     g_event_t events[G_EVENTS];
     int ev_head, ev_count;
 } guardian_t;

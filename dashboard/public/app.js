@@ -162,7 +162,7 @@ function renderChannel(c) {
   const card = $(`.channel[data-ch="${c.id}"]`);
   $('.num', card).textContent = c.rate.toFixed(2);
   const pill = $('.pill', card);
-  pill.textContent = { IDLE: 'Ready', PRIMING: 'Priming and learning the line', RUNNING: 'Running', PAUSED: 'Paused', ALARM: 'Alarm', EMPTY: 'Empty' }[c.state] ?? c.state;
+  pill.textContent = { IDLE: 'Ready', PRIMING: 'Priming', RUNNING: 'Running', PAUSED: 'Paused', ALARM: 'Alarm', EMPTY: 'Empty' }[c.state] ?? c.state;
   pill.className = `pill ${c.state}`;
   $('.delivered', card).textContent = `${c.delivered.toFixed(3)} mL`;
   $('.remaining', card).textContent = `${c.remaining.toFixed(2)} mL`;
@@ -178,13 +178,16 @@ function renderChannel(c) {
 }
 
 function drawSpark(canvas, data, colorVar) {
+  const dpr = window.devicePixelRatio || 1;
+  const cw = Math.max(50, Math.round(canvas.clientWidth * dpr)), ch = Math.max(20, Math.round(canvas.clientHeight * dpr));
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
   if (data.length < 2) return;
   const max = Math.max(10, ...data) * 1.1;
   ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue(colorVar).trim();
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2 * dpr;
   ctx.beginPath();
   data.forEach((v, i) => {
     const x = (i / (SPARK_POINTS - 1)) * w;
@@ -193,7 +196,7 @@ function drawSpark(canvas, data, colorVar) {
   });
   ctx.stroke();
   ctx.fillStyle = '#5B6B82';
-  ctx.font = '12px sans-serif';
+  ctx.font = `${11 * dpr}px sans-serif`;
   ctx.textAlign = 'right';
   ctx.fillText(`scale ${max.toFixed(0)} mmHg`, w - 4, 12);
 }
@@ -277,7 +280,7 @@ function renderEddy() {
   else if (Date.now() < state.successUntil) { pose = 'success'; text = 'Back to normal.'; }
   else if (t && t.ch.some((c) => c.state === 'RUNNING')) { pose = 'idle'; text = 'Watching both drugs in the shared line.'; }
   else if (t && t.ch.some((c) => c.state === 'PAUSED')) { pose = 'thinking'; text = 'Paused. Press Resume when the line is ready.'; }
-  if (!img.src.endsWith(`${pose}.png`)) img.src = `avatar/${pose}.png`;
+  if (img.getAttribute('href') !== `avatar/${pose}.png`) img.setAttribute('href', `avatar/${pose}.png`);
   say.textContent = text;
 }
 
@@ -303,6 +306,7 @@ function describe(e) {
 }
 function onEvent(e) {
   if (e.kind === 'CLEAR' || e.kind === 'RESTORE') state.successUntil = Date.now() + 6000;
+  $('#events .empty')?.remove();
   const li = document.createElement('li');
   if (e.kind === 'ALARM') li.className = 'alarm-ev';
   const time = document.createElement('time');

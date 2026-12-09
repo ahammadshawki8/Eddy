@@ -211,7 +211,40 @@ TEST(test_empty_raises_alarm) {
     ASSERT(r.g.ch[0].alarms & AL_EMPTY);
 }
 
+TEST(test_trial_mode_logs_without_stopping) {
+    static rig_t r;
+    rig_init(&r);
+    r.g.trial_mode = 1;
+    g_cmd_set_rate(&r.g, 0, 5.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 300);
+    sim_set_occlusion(&r.sim, 0, 1);
+    rig_run(&r, 120);
+    ASSERT(r.g.ch[0].alarms & AL_RESIDUAL);
+    ASSERT(r.g.ch[0].state == CH_RUNNING);
+    rig_run(&r, 40 * 60);
+    ASSERT(r.g.ch[0].alarms & AL_HARD_LIMIT);
+    ASSERT(r.g.ch[0].state == CH_ALARM);
+}
+
+TEST(test_sd2_baseline_waits_for_settled_pressure) {
+    static rig_t r;
+    rig_init(&r);
+    r.g.trial_mode = 1;
+    g_cmd_set_rate(&r.g, 0, 1.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 15 * 60);
+    uint64_t occl = r.t;
+    sim_set_occlusion(&r.sim, 0, 1);
+    rig_run(&r, 10 * 60);
+    uint64_t f = det_first_ms(&r.g.ch[0].det, AL_SD2);
+    ASSERT(f > 0);
+    ASSERT(f > 0 && (f - occl) < 2 * 60000);
+}
+
 int main(void) {
+    RUN(test_sd2_baseline_waits_for_settled_pressure);
+    RUN(test_trial_mode_logs_without_stopping);
     RUN(test_start_primes_then_runs);
     RUN(test_alarm_stops_channel);
     RUN(test_rate_change_rejected_in_alarm);

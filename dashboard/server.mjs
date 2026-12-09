@@ -17,7 +17,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 
 export async function startServer({ port = 8080, spawn, pi } = {}) {
   const clients = new Set();
-  let lastTel = null;
+  const recentTel = []; // replayed to new browser tabs so traces and the log are not empty
+  const recentEvt = [];
   let upstream = null; // { write(line) }
   let closed = false;
   let child = null;
@@ -38,7 +39,8 @@ export async function startServer({ port = 8080, spawn, pi } = {}) {
         const line = buf.slice(0, i).trim();
         buf = buf.slice(i + 1);
         if (!line) continue;
-        if (line.startsWith('{"t":"tel"')) lastTel = line;
+        if (line.startsWith('{"t":"tel"')) { recentTel.push(line); if (recentTel.length > 300) recentTel.shift(); }
+        else if (line.startsWith('{"t":"evt"')) { recentEvt.push(line); if (recentEvt.length > 100) recentEvt.shift(); }
         broadcast(line);
       }
     };
@@ -76,7 +78,8 @@ export async function startServer({ port = 8080, spawn, pi } = {}) {
     if (req.method === 'GET' && req.url === '/events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
       res.write(`data: ${JSON.stringify({ t: 'link', up: !!upstream })}\n\n`);
-      if (lastTel) res.write(`data: ${lastTel}\n\n`);
+      for (const l of recentEvt) res.write(`data: ${l}\n\n`);
+      for (const l of recentTel) res.write(`data: ${l}\n\n`);
       clients.add(res);
       req.on('close', () => clients.delete(res));
       return;

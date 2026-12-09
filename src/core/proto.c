@@ -94,6 +94,10 @@ int proto_parse_cmd(const char *line, cmd_t *out) {
         out->type = CMD_SPEED;
         return (get_num(line, "x", &out->value) || out->value <= 0) ? -1 : 0;
     }
+    if (!strcmp(c, "trial_mode")) {
+        out->type = CMD_TRIAL;
+        return get_bool(line, "on", &out->flag) ? -1 : 0;
+    }
     if (!strcmp(c, "power")) {
         out->type = CMD_POWER;
         return get_bool(line, "mains", &out->flag) ? -1 : 0;

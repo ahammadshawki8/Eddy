@@ -8,72 +8,73 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <span class="wordmark">Eddy</span>
-      <span class="tagline">Intelligence in Every Infusion.</span>
-    </div>
-    <div class="status">
-      <span id="sim-badge" class="badge badge-sim" hidden>Simulated data</span>
-      <span id="power" class="badge">Mains power</span>
-      <span id="link" class="badge badge-off">Connecting</span>
-    </div>
-  </header>
-
-  <div id="alarm" class="alarm" role="alert" hidden>
-    <p id="alarm-text"></p>
-    <button id="silence" type="button">Silence 2 min</button>
-  </div>
-
-  <main>
-    <section class="line" aria-label="Shared infusion line">
-      <svg id="schematic" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <defs>
-          <linearGradient id="mix" gradientUnits="userSpaceOnUse" x1="520" y1="150" x2="900" y2="150">
-            <stop offset="0" stop-color="var(--drug-a)"/>
-            <stop offset="1" stop-color="var(--drug-b)"/>
-          </linearGradient>
-        </defs>
-        <path id="tube-a" class="tube" d="M 40 60 C 300 60, 380 150, 520 150"/>
-        <path id="tube-b" class="tube" d="M 40 240 C 300 240, 380 150, 520 150"/>
-        <path id="tube-s" class="tube" d="M 520 150 L 900 150"/>
-        <path id="flow-a" class="flow flow-a" d="M 40 60 C 300 60, 380 150, 520 150"/>
-        <path id="flow-b" class="flow flow-b" d="M 40 240 C 300 240, 380 150, 520 150"/>
-        <path id="flow-s" class="flow flow-s" d="M 520 150 L 900 150"/>
-        <circle cx="520" cy="150" r="7" class="junction"/>
-        <g class="patient" transform="translate(915 150)">
-          <circle r="34" class="patient-ring"/>
-          <text y="5" text-anchor="middle">Baby</text>
-        </g>
-        <text x="40" y="38" class="tube-label">Channel A</text>
-        <text x="40" y="276" class="tube-label">Channel B</text>
-        <text x="610" y="134" class="tube-label">Shared line to the patient</text>
-      </svg>
-      <figure class="eddy">
-        <img id="eddy-img" src="avatar/idle.png" alt="Eddy" width="120" height="120">
-        <figcaption id="eddy-say">Waiting for the pumps to start.</figcaption>
-      </figure>
-    </section>
-
-    <section class="channels">
-      <article class="channel" data-ch="A"></article>
-      <article class="channel" data-ch="B"></article>
-    </section>
-
-    <section class="lower">
-      <div class="log">
-        <h2>What happened</h2>
-        <ol id="events"></ol>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <img src="avatar/idle.png" alt="" width="34" height="34">
+        <span class="wordmark">Eddy</span>
+        <span class="tagline">Intelligence in Every Infusion.</span>
       </div>
-      <div id="simpanel" class="simpanel" hidden>
-        <h2>Simulator</h2>
-        <p class="hint">These controls only exist in simulation. They stand in for the gear-motor clamps and the power cable.</p>
-        <div class="simrow">
-          <button type="button" data-occlude="A">Block line A</button>
-          <button type="button" data-occlude="B">Block line B</button>
-        </div>
-        <div class="simrow">
-          <label>Speed
+      <div class="status">
+        <span id="sim-badge" class="badge badge-sim" hidden>Simulated data</span>
+        <span id="power" class="badge">Mains power</span>
+        <span id="link" class="badge badge-off">Connecting</span>
+      </div>
+    </header>
+
+    <div id="alarm" class="alarm" role="alert" hidden>
+      <p id="alarm-text"></p>
+      <button id="silence" type="button">Silence 2 min</button>
+    </div>
+
+    <main class="board">
+      <section class="channels" aria-label="Pump channels">
+        <article class="channel" data-ch="A"></article>
+        <article class="channel" data-ch="B"></article>
+      </section>
+
+      <section class="line" aria-label="Shared infusion line">
+        <svg id="schematic" viewBox="0 0 600 520" preserveAspectRatio="xMinYMid meet">
+          <defs>
+            <linearGradient id="mix" gradientUnits="userSpaceOnUse" x1="300" y1="260" x2="540" y2="260">
+              <stop offset="0" stop-color="var(--drug-a)"/>
+              <stop offset="1" stop-color="var(--drug-b)"/>
+            </linearGradient>
+          </defs>
+          <path id="tube-a" class="tube" d="M 0 120 C 170 120, 190 260, 300 260"/>
+          <path id="tube-b" class="tube" d="M 0 400 C 170 400, 190 260, 300 260"/>
+          <path id="tube-s" class="tube" d="M 300 260 L 500 260"/>
+          <path id="flow-a" class="flow flow-a" d="M 0 120 C 170 120, 190 260, 300 260"/>
+          <path id="flow-b" class="flow flow-b" d="M 0 400 C 170 400, 190 260, 300 260"/>
+          <path id="flow-s" class="flow flow-s" d="M 300 260 L 500 260"/>
+          <circle cx="300" cy="260" r="7" class="junction"/>
+          <g class="patient" transform="translate(540 260)">
+            <circle r="38" class="patient-ring"/>
+            <text y="6" text-anchor="middle">Baby</text>
+          </g>
+          <text x="400" y="300" class="tube-label" text-anchor="middle">shared line</text>
+          <image id="eddy-img" href="avatar/idle.png" x="246" y="140" width="108" height="108"/>
+          <foreignObject x="150" y="62" width="300" height="76">
+            <div xmlns="http://www.w3.org/1999/xhtml" class="bubble"><p id="eddy-say">Waiting for the pumps to start.</p></div>
+          </foreignObject>
+        </svg>
+      </section>
+
+      <aside class="side">
+        <section class="log">
+          <h2>What happened</h2>
+          <ol id="events"><li class="empty">Nothing yet. Start a channel to begin.</li></ol>
+        </section>
+        <section id="simpanel" class="simpanel" hidden>
+          <h2>Simulator</h2>
+          <p class="hint">Stand-ins for the tube clamps and the power cable.</p>
+          <div class="simgrid">
+            <button type="button" data-occlude="A">Block line A</button>
+            <button type="button" data-occlude="B">Block line B</button>
+            <button type="button" id="mains">Cut mains power</button>
+            <button type="button" id="reboot">Pull plug, reboot</button>
+          </div>
+          <label class="speed">Speed
             <select id="speed">
               <option value="1">Real time</option>
               <option value="10">10 times</option>
@@ -81,39 +82,35 @@
               <option value="600">600 times</option>
             </select>
           </label>
-        </div>
-        <div class="simrow">
-          <button type="button" id="mains">Cut mains power</button>
-          <button type="button" id="reboot">Pull the plug and reboot</button>
-        </div>
-      </div>
-    </section>
-  </main>
+        </section>
+      </aside>
+    </main>
+  </div>
 
   <template id="channel-tpl">
     <header class="ch-head">
       <h2 class="ch-name"></h2>
       <span class="pill"></span>
     </header>
-    <div class="ch-rate"><span class="num"></span><span class="unit">mL/h</span></div>
-    <dl class="ch-facts">
-      <div><dt>Delivered</dt><dd class="delivered"></dd></div>
-      <div><dt>Left in syringe</dt><dd class="remaining"></dd></div>
-      <div><dt>Line pressure</dt><dd class="pressure"></dd></div>
-    </dl>
-    <canvas class="spark" width="420" height="70" aria-label="Pressure over the last five minutes"></canvas>
+    <div class="ch-main">
+      <div class="ch-rate"><span class="num"></span><span class="unit">mL/h</span></div>
+      <dl class="ch-facts">
+        <div><dt>Delivered</dt><dd class="delivered"></dd></div>
+        <div><dt>Left</dt><dd class="remaining"></dd></div>
+        <div><dt>Pressure</dt><dd class="pressure"></dd></div>
+      </dl>
+    </div>
+    <canvas class="spark" width="640" height="88" aria-label="Pressure over the last five minutes"></canvas>
     <form class="ch-controls">
-      <label class="rate-field">New rate
-        <input type="number" name="rate" min="0" max="60" step="0.1" required>
-        <span>mL/h</span>
+      <label class="rate-field"><span class="sr">New rate in mL/h</span>
+        <input type="number" name="rate" min="0" max="60" step="0.1" placeholder="New rate" required>
       </label>
-      <button type="submit" class="primary">Change rate</button>
-      <div class="ch-buttons">
-        <button type="button" data-act="start">Start</button>
-        <button type="button" data-act="pause">Pause</button>
-        <button type="button" data-act="resume">Resume</button>
-      </div>
-      <label class="syringe-field">Syringe
+      <button type="submit" class="primary">Set rate</button>
+      <span class="spacer"></span>
+      <button type="button" data-act="start">Start</button>
+      <button type="button" data-act="pause">Pause</button>
+      <button type="button" data-act="resume">Resume</button>
+      <label class="syringe-field"><span class="sr">Syringe size</span>
         <select name="syringe">
           <option value="10">10 mL</option>
           <option value="20" selected>20 mL</option>

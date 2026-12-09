@@ -117,9 +117,15 @@ static void handle(world_t *w, const char *line) {
             rc = -1;
         }
         break;
-    case CMD_OCCLUDE: sim_set_occlusion(&w->sim, c.ch, c.flag); break;
+    case CMD_OCCLUDE:
+        sim_set_occlusion(&w->sim, c.ch, c.flag);
+        snprintf(out, sizeof out, "{\"t\":\"evt\",\"ts\":%llu,\"kind\":\"SIM\",\"ch\":\"%c\",\"alarms\":[],\"detail\":\"occlude %s\"}",
+                 (unsigned long long)w->t, 'A' + c.ch, c.flag ? "on" : "off");
+        emit(out);
+        break;
     case CMD_SPEED: w->speed = c.value; break;
     case CMD_POWER: g_power_event(&w->g, c.flag); break;
+    case CMD_TRIAL: w->g.trial_mode = c.flag; break;
     case CMD_REBOOT: {
         /* simulate a full power loss: lose all memory, recover from the journal */
         eddy_state_t st;

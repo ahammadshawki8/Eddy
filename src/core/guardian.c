@@ -40,7 +40,8 @@ int g_pop_event(guardian_t *g, g_event_t *e) {
 static void channel_reset_detection(g_channel_t *c, uint64_t t_ms) {
     detect_params_t dp = detect_defaults();
     det_init(&c->det, &dp);
-    det_rebaseline(&c->det, t_ms);
+    /* the 2xSD baseline starts once pressure has settled after a start or rate change */
+    det_rebaseline(&c->det, t_ms + G_SETTLE_MS);
     c->hist_n = c->hist_head = 0;
 }
 
@@ -170,6 +171,10 @@ static void raise_alarm(guardian_t *g, int i, uint32_t bits, const char *why) {
     uint32_t fresh = bits & ~c->alarms;
     if (!fresh) return;
     c->alarms |= fresh;
+    if (g->trial_mode && !(fresh & (AL_HARD_LIMIT | AL_SENSOR_FAULT | AL_EMPTY))) {
+        push_event(g, EV_ALARM, i, fresh, why); /* logged, dosing continues */
+        return;
+    }
     if (c->state == CH_RUNNING || c->state == CH_PRIMING) {
         doser_pause(&c->doser);
         if (fresh & (AL_HARD_LIMIT | AL_THRESHOLD | AL_SD2 | AL_RESIDUAL | AL_CO_OCCLUSION))
