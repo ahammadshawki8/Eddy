@@ -191,73 +191,61 @@ Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; cou
 
 Order matters: finish a tier before starting the next. If behind, cut from the bottom of the cut list (section 11). Hardware and software run in parallel inside each tier.
 
-### Field days: 10 Dec (BUET) and 11 Dec, 10:00 to 17:00, in person
+### Schedule (revised 9 Dec): software first, field days 12 and 13 Dec at BUET
 
-Goal: finish every in-person job (buying, building, wiring, testing, rig footage) in these two days. Software, video editing and submission happen from home. Long slow trials run overnight at Ashfaq's home.
+All hardware stays at Ashfaq's home until Saturday. Shawki builds as much software as possible on 10 and 11 Dec against a virtual QNX target and a simulated rig, so the field days are for buying, building, testing and integration only. The tier task lists below give the what; this schedule gives the when.
 
-**Tonight (9 Dec)**
-- [ ] Shawki: create a myQNX account, get the free QNX Everywhere licence, download the Raspberry Pi 4 quick-start image and install the QNX SDP 8.0 tools on the laptop (downloads are large; do not leave this for BUET Wi-Fi)
-- [ ] Shawki: prepare the T1 check commands and a first HX710B reader + timing logger (with Claude), ready to compile
-- [ ] Ashfaq: check the Pi's RAM (printed on the board or box) and send it to Shawki
-- [ ] Ashfaq: pack the kit list below; charge phones and power banks
-- [ ] Both: book a room at BUET with power sockets and a table where soldering is allowed
-- [ ] Both: bring about 6,500 BDT in cash plus bKash
+| Date | Where | Shawki | Ashfaq |
+|---|---|---|---|
+| 9 Dec night | Home | Design the printed chassis parts in Blender, export STLs, send to the printer friend; create myQNX account, licence, downloads | Check the Pi's RAM; identify the gear-motor model |
+| 10 Dec (Thu) | Home | QNX toolchain + virtual target; rig simulator; pressure driver, doser, guardian, line model, detectors (see "Software head start") | Flash QNX on the Pi using Shawki's guide; run T1 over SSH with Shawki on a call. Phone BDTronics to reserve the parts for Saturday pickup |
+| 11 Dec (Fri) | Home | Interaction Guard, journal + power-fail state, HAM/secpol/IFS in the virtual target, dashboard, safety-case runner, logging | Printer friend prints; gather the kit for Saturday. BDTronics is closed |
+| 12 Dec (Sat) | BUET, 10:00 to 17:00 | Morning: surgical shops near Dhaka Medical College; then port the software to the real Pi | Morning: BDTronics (opens 10:00) + Nawabpur hardware market; then build. Collect prints from the friend at the BUET hall |
+| 13 Dec (Sun) | BUET, 10:00 to 17:00 | Integrate everything on the rig | Second channel, clamps, Arduino, power-fail wiring, dye rig, footage |
+| 13 to 14 Dec night | Ashfaq's home | Logging binary ready | Overnight slow trials (0.5 and 1 mL/h) |
+| 14 Dec (Mon) | Home | Analysis, charts, dataset, dashboard polish, README, Devpost story | Video edit from the footage |
+| 15 Dec (Tue) | Home | Final review and submit by 22:00 Dhaka | Video upload, link to Shawki by 18:00 |
 
-**Kit to bring (Ashfaq unless noted)**
-- [ ] Raspberry Pi 4 + power supply + 64 GB card + card reader
-- [ ] Ethernet cable (QNX on the Pi has no Wi-Fi), and a USB-Ethernet adapter for the laptop if needed (Shawki)
-- [ ] Arduino + USB cable, owned motor driver, 2 gear motors, batteries, breadboard, jumper wires
-- [ ] Multimeter, soldering iron + solder, screwdrivers, pliers, hacksaw (to cut the M8 rod), drill if available, glue gun, zip ties, tape
-- [ ] 12 V supply for the steppers (check one is owned; otherwise add to the shopping list)
-- [ ] Digital scale for flow by weight: a 0.01 g jewellery scale is best (borrow if possible; 1 mL/h is only 1 g per hour)
-- [ ] Laptops + chargers (both)
+**Software head start (Shawki, 10 to 11 Dec), in order**
+- [ ] QNX SDP 8.0 on the laptop + a virtual QNX target (QEMU or VM)
+- [ ] Rig simulator: a process that pretends to be the hardware (pressure from syringe/tubing compliance, flow, occlusion on command, transport delay along the line), so every feature is testable without the Pi
+- [ ] Hardware abstraction: one interface for "read pressure", "step motor", "power-fail event"; simulator and real-Pi backends behind it
+- [ ] `/dev/press0..1` resource manager (real HX710B bit-bang backend written now, tested on Saturday)
+- [ ] doser (SCHED_FIFO, timer pulses), guardian (threshold detector, STOP authority)
+- [ ] C2 line model, C3 detectors (threshold, 2xSD, residual, co-occlusion)
+- [ ] C1 Interaction Guard (transport model, warning, staged change)
+- [ ] `/dev/journal`, power-fail handler, stateful paused resume; custom IFS in the virtual target
+- [ ] HAM recovery and secpol policy (verify in the virtual target; T1 on the Pi confirms)
+- [ ] Web dashboard with the Eddy avatar states
+- [ ] Safety-case runner and fault-injection tests (run against the simulator first)
+- [ ] Trial logger + CSV export; analysis scripts for the charts
+- [ ] Arduino supervisor firmware and gear-motor clamp control
+- [ ] Cross-compile everything for the Pi (aarch64)
 
-**10:00 to 11:00: gate test at BUET (both)**
-- [ ] 10:00 Shawki: call BDTronics (01974 277 797) to confirm stock and walk-in pickup for the list below, and ask them to keep it ready
-- [ ] 10:00 Ashfaq: ask the BUET Biomedical Engineering department whether a lab has a syringe pump we could use for a few hours on campus (no rental: the only offer was 7 days for 3,500 BDT)
-- [ ] Flash the QNX image, boot the Pi over Ethernet, run T1 (HAM, secpol, SCHED_SPORADIC, RAM). Decide: pass = buy everything; fail = buy only the 2 HX710B and decide QEMU vs fixing the Pi
+**Field-day checklists**
 
-**11:00 to 13:30: split shopping (only after T1 passes)**
+Kit to bring on Saturday (Ashfaq unless noted): Raspberry Pi 4 + power supply + 64 GB card + card reader; Ethernet cable (QNX on the Pi has no Wi-Fi) and a USB-Ethernet adapter for the laptop if needed (Shawki); Arduino + cable, owned motor driver, 2 gear motors, batteries, breadboard, jumper wires; multimeter, soldering iron + solder, screwdrivers, pliers, hacksaw, drill if available, glue gun, zip ties, tape; a 12 V supply for the steppers (buy one if not owned); a 0.01 g jewellery scale (borrow if possible); laptops + chargers (both); about 6,000 BDT cash plus bKash. Book a BUET room with sockets where soldering is allowed.
 
-Ashfaq: one loop by metro and rickshaw: BUET -> Motijheel -> Nawabpur -> BUET
-- [ ] BDTronics, 77/1 Fakirapool, Motijheel: 2x HX710B pressure module, 2x NEMA17 17HS4023, 2x A4988, 2x rigid coupler 5 to 8 mm (check the bore on the spot), 2x 100 uF caps, buzzer, 4 LEDs, 3 push buttons, resistor pack, 4x Schottky diodes (1N5819 or similar), extra jumper wires. Friday is closed, so buy every small part here
-- [ ] Nawabpur hardware market: 1 m M8 threaded rod, 10 M8 nuts, washers, 2x 608 bearings, small tube of grease, 2 metal L-brackets, wood screws, wood plank for the base and carriages
+Saturday shopping (10:00 to 11:30):
+- [ ] Ashfaq, BDTronics, 77/1 Fakirapool, Motijheel (reserved by phone on Thursday): 2x HX710B, 2x NEMA17 17HS4023, 2x A4988, 2x rigid coupler 5 to 8 mm (check the bore), 2x 100 uF caps, buzzer, 4 LEDs, 3 buttons, resistor pack, 4x Schottky diodes (1N5819 or similar), extra jumper wires
+- [ ] Ashfaq, Nawabpur hardware market: 1 m M8 threaded rod, 10 M8 nuts, washers, 2x 608 bearings, grease, screws, wood plank for the base
+- [ ] Shawki, surgical shops around Dhaka Medical College / Bakshibazar: 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines (100 to 150 cm); 5 m clear thin tubing (aquarium airline tube); food colouring
+- [ ] Collect the printed parts from the friend at the BUET hall
 
-Shawki: short walk, then back to the bench to code
-- [ ] Surgical shops around Dhaka Medical College / Bakshibazar: 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 long extension lines (100 to 150 cm); 5 m of clear thin tubing (aquarium airline tube works) for the water-column test and air stubs
-- [ ] Grocery: food colouring (2 colours)
-- [ ] Back at BUET by about 12:00: finish the HX710B reader so it is ready when the sensors arrive
+Saturday bench (11:30 to 17:00):
+- [ ] Wire both HX710B; T3 timing under CPU load; T2 pressure range with a water column down a stairwell (3.4 m of water is about 250 mmHg)
+- [ ] Assemble channel A with the printed parts; step it from the Pi; calibrate steps per mL by weight
+- [ ] Channel A fluid path with air stub; T4 wet isolation; first end-to-end occlusion alarm with the software from the head start
+- [ ] Photograph the wiring before leaving
 
-Backup if BDTronics is out of stock: ElectronicsBD, Shop 440-441, 3rd floor, Farmview Supermarket, Farmgate (+880 1641-757175), reachable by metro.
+Sunday bench (10:00 to 17:00):
+- [ ] Channel B; gear-motor clamps (T6); T5 torque; battery and power-fail divider (T7)
+- [ ] Arduino supervisor wired and flashed; HAM, secpol, power-pull recovery shown on the real Pi
+- [ ] Dye rig; Interaction Guard predicted vs measured, first runs
+- [ ] Borrowed commercial pump runs, only if one was found
+- [ ] Ashfaq records all rig footage; the rig goes home for overnight trials
 
-**13:30 to 14:00: lunch**
-
-**14:00 to 17:00: tests and first channel**
-- [ ] Ashfaq + Shawki: wire both HX710B to the Pi; T3 timing test under CPU load
-- [ ] T2 pressure range with a water column: hang the clear tube down a stairwell; 1 m of water is 73.6 mmHg, 3.4 m is about 250 mmHg (no BP-cuff gauge needed)
-- [ ] Record go / no-go for T2 and T3 in the progress log
-- [ ] Ashfaq: cut the rod, mount motor A with bearing and coupler, wooden carriage with nut, syringe cradle
-- [ ] Shawki: step motor A from the Pi; calibrate steps per mL by weight
-- [ ] Ashfaq: assemble channel A fluid path with the air stub; start T4 wet-isolation (30 min)
-- [ ] Before leaving: photograph the wiring; Ashfaq takes the rig home
-
-**11 Dec (Friday), 10:00 to 17:00 (confirm BUET access on Friday; otherwise meet at Ashfaq's home in Mirpur)**
-- [ ] Ashfaq: channel B mechanics and fluid path; gear-motor clamps (T6); battery and diodes; power-fail divider (T7)
-- [ ] Shawki: pressure resource manager, doser, guardian on the real rig; first end-to-end occlusion alarm; T5 torque test with Ashfaq
-- [ ] Both: Arduino heartbeat supervisor wired and flashed; dye test rig set up
-- [ ] Borrowed pump (only if found): occlusion-alarm, start-up and bolus baselines on the same tubing
-- [ ] Ashfaq: record rig footage that will not change later (mechanics close-ups, fluid path, dye mixing, power pull, clamps)
-- [ ] Ashfaq takes the rig home: overnight slow trials (0.5 and 1 mL/h) using Shawki's logging binary
-
-**Honest expectation:** two in-person days can finish all buying, building, wiring and the hardware tests, plus a first working alarm. Interaction Guard tuning, HAM/secpol, the dashboard and the measurement sweeps will still need software time at home and the rig running overnight at Ashfaq's, with logs sent back. Plan one short extra session (13 or 14 Dec) for final footage of the finished software on the real rig.
-
-**Where the hardware lives:** all hardware is at Ashfaq's home; Shawki has no Pi. Shawki develops against a virtual QNX target and a simulated sensor, cross-compiles for the Pi, and sends binaries to Ashfaq to run. Real-hardware integration and debugging happen in person at Ashfaq's home in planned sessions:
-- Session 1, 11 Dec evening: pressure driver, doser and first end-to-end occlusion alarm on the real rig
-- Session 2, 13 Dec: two channels, Interaction Guard dye test, power-cut recovery, HAM, secpol, Arduino supervisor
-- Session 3, 14 Dec: measurement sweep check, fault-injection suite, footage
-Between sessions, Ashfaq runs Shawki's test binaries and sends back logs.
-
-### Tier 0: viability gate (10 Dec). Do not buy anything else until T2 and T3 pass.
+### Tier 0: viability gate (T1 on 10 Dec remotely; T2 and T3 on 12 Dec)
 **Ashfaq**
 - [ ] Flash the QNX 8 quick-start image onto the 64 GB card and boot the Pi 4 (imaging only, no coding; follow the steps Shawki sends)
 - [ ] T1 checks over Ethernet/SSH from his laptop: note the Pi's RAM; run the check commands Shawki sends (HAM, secpol tools, SCHED_SPORADIC) and send back the output
@@ -276,7 +264,7 @@ Between sessions, Ashfaq runs Shawki's test binaries and sends back logs.
 - [x] Add an open-source LICENSE to the repo (MIT, done 9 Dec)
 - [ ] Medical friend is asking an authorized SCANU nurse or doctor; answers due Fri 11 Dec. Do not wait: build on the working assumptions in section 6a, then update them when the answers arrive
 
-### Tier 1: one working channel (11 Dec)
+### Tier 1: one working channel (software 10 Dec, hardware 12 Dec)
 **Ashfaq**
 - [ ] Buy the rest of the BOM
 - [ ] Build channel A mechanics (motor, coupler, rod, bearing, carriage, cradle); 3D print carriages and cams
@@ -295,7 +283,7 @@ Between sessions, Ashfaq runs Shawki's test binaries and sends back logs.
 - [ ] One occlusion alarm demonstrated end to end
 - [ ] Commit and push
 
-### Tier 2: the differentiators (12 to 13 Dec)
+### Tier 2: the differentiators (software 10 to 11 Dec, hardware 13 Dec)
 **Ashfaq**
 - [ ] Video storyboard and shot list (section 12)
 - [ ] Channel B mechanics and second pressure channel
@@ -314,7 +302,7 @@ Between sessions, Ashfaq runs Shawki's test binaries and sends back logs.
 - [ ] Trial logging and CSV export for the measurements
 - [ ] Commit and push
 
-### Tier 3: evidence (14 Dec)
+### Tier 3: evidence (13 to 14 Dec)
 **Ashfaq**
 - [ ] Measurement sweep at 0.25 / 0.5 / 1 mL/h on the rig
 - [ ] Interaction Guard dye runs (predicted vs measured)
@@ -428,3 +416,4 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 | 9 Dec 2026 | Shawki | Friend confirmed shared lines are common. Named clinician quote unlikely; asking about an anonymous quote by role |
 | 9 Dec 2026 | Shawki | Hardware stays at Ashfaq's home: Shawki develops on a virtual QNX target, Ashfaq flashes the Pi and runs test binaries; three in-person integration sessions planned |
 | 9 Dec 2026 | Shawki | Dropped the pump rental (only offer: 7 days for 3,500 BDT). Baseline is our fixed-threshold mode plus the manufacturer spec; borrow a pump only if free |
+| 9 Dec 2026 | Shawki | Field days moved to Sat 12 and Sun 13 Dec at BUET. Shawki builds software against a simulated rig on 10 and 11 Dec; chassis parts designed in Blender and 3D printed by a friend at BUET (6 BDT/g) |
