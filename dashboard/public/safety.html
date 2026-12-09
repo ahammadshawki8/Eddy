@@ -10,7 +10,9 @@
   <style>
     .safety { max-width: 1180px; margin: 0 auto; padding: var(--gap) clamp(12px, 2vw, 28px) 2rem; }
     .safety .top { margin-bottom: 1rem; }
-    .page-title { color: var(--muted); font-weight: 600; margin-left: .4rem; }
+    .page-title { color: rgba(255,255,255,.85); font-weight: 600; margin-left: .4rem; }
+    .sheet { background: #fff; border-radius: 16px; padding: 1.2rem 1.4rem; box-shadow: 0 18px 40px rgba(7,30,80,.22); }
+    .safety .top a { color: #fff; }
     .summary { display: flex; align-items: center; gap: 1rem; margin: .2rem 0 1.2rem; color: var(--slate); }
     .summary strong { color: var(--ink); font-size: 1.4rem; }
     .hz { display: grid; grid-template-columns: 3.2rem 1fr minmax(200px, 300px); gap: .2rem 1rem; padding: .85rem 0; border-top: 1.5px solid var(--hair); }
@@ -39,8 +41,10 @@
       </div>
       <a href="/">Back to the bedside view</a>
     </header>
-    <p class="summary" id="summary">Loading results.</p>
-    <div id="list"></div>
+    <div class="sheet">
+      <p class="summary" id="summary">Loading results.</p>
+      <div id="list"></div>
+    </div>
   </div>
   <script type="module">
     const ago = (iso) => {
