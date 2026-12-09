@@ -1,6 +1,6 @@
-# Eddy (formerly Lifeline) v2: the pivoted spec
+# Eddy v2: the pivoted spec
 
-Updated 9 Dec 2026 after the validation research ([full report](reports/Lifeline%20idea%20validation.md), written under the old name).
+Updated 9 Dec 2026 after the validation research ([full report](reports/Eddy%20idea%20validation.md)).
 Target: QNX Global Hackathon, **Robotics & Medical**. Deadline: **15 Dec 2026, 2:00 PM ET = 16 Dec, 01:00 Dhaka**.
 Prize target: **Best Robotics & Medical ($4,000) + Best use of QNX-specific tech bonus ($3,500)**, which can be won together. The grand prize is an upside, not the plan.
 

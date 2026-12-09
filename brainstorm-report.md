@@ -71,7 +71,7 @@ Tie-break order: Tech > Design > Impact > Innovation. Judging "may utilize ... a
 
 ---
 
-## Idea A: **Lifeline**, a syringe pump that won't miss a beat
+## Idea A: **Eddy**, a syringe pump that won't miss a beat
 **Hook:** *A pinched IV line is caught in seconds, not minutes, and the pump keeps dosing exactly even while we crash its screen, Wi-Fi and sensor driver live.*
 **Category:** Robotics & Medical.
 
@@ -124,7 +124,7 @@ Tie-break order: Tech > Design > Impact > Innovation. Judging "may utilize ... a
 - **Community Choice:** the emotional medical story is easy to share with Bangladeshi communities and university networks. Ask for votes honestly, with no manipulation.
 
 ### Demo video (2:50)
-- **0:00–0:15 WOW:** split screen. A hand pinches the IV line. Lifeline alarms in about 2 s, while the on-screen "threshold pump" timer keeps counting. Caption: *"Now watch us break it."*
+- **0:00–0:15 WOW:** split screen. A hand pinches the IV line. Eddy alarms in about 2 s, while the on-screen "threshold pump" timer keeps counting. Caption: *"Now watch us break it."*
 - **0:15–0:35:** the problem (FDA numbers, neonatal low-rate infusions) and who it's for.
 - **0:35–1:05:** product tour: set a rate, the nurse dashboard, the trumpet-curve accuracy.
 - **1:05–1:55 Chaos:** kill the UI, then telemetry, then the force driver (HAM restarts it, shown in the log), then a CPU bomb. The Arduino step-jitter graph stays flat. The same code on Linux under the same CPU bomb shows a smeared histogram.
@@ -190,7 +190,7 @@ Tie-break order: Tech > Design > Impact > Innovation. Judging "may utilize ... a
 - 3-wheel scale chassis (motors and driver already owned).
 - MPU6050 IMU, VL53L0X distance sensor, wheel encoders, INA219 battery monitor.
 - Driver "dashboard" (infotainment and telemetry) plus a fleet-owner web view.
-- The same chaos panel as Lifeline.
+- The same chaos panel as Eddy.
 
 ### QNX use
 - `imu` and `tof` resource managers.
@@ -198,7 +198,7 @@ Tie-break order: Tech > Design > Impact > Innovation. Judging "may utilize ... a
 - HAM.
 - Sporadic scheduling to keep infotainment in check.
 - secpol so infotainment cannot write motor commands.
-- Same proof table as Lifeline.
+- Same proof table as Eddy.
 
 ### Engineering core
 - Measured stopping distance and time-to-brake at speed, with and without CPU attack, QNX vs. Linux.
@@ -273,7 +273,7 @@ Best Automotive (QNX is in hundreds of millions of cars, per BlackBerry's claim,
 - Best Dev Tooling.
 - Best-use-QNX (strong: it understands QNX IPC).
 - Codelab ("Debug a priority inversion on QNX in 10 minutes").
-- **Pairs with Lifeline as a second, different submission.** Lifeline's chaos glitches become its showcase.
+- **Pairs with Eddy as a second, different submission.** Eddy's chaos glitches become its showcase.
 
 ### Demo (2:50)
 - **0:00–0:15:** a Pi robot or pump stutters. One command, and the tool prints "Root cause: semaphore held by logger (prio 10) blocked doser (prio 60) for 2.8 ms", with a red causal chain.
@@ -310,7 +310,7 @@ Best Automotive (QNX is in hundreds of millions of cars, per BlackBerry's claim,
 ---
 
 ## Comparison
-| | Lifeline | SafeRide | Deadline Detective |
+| | Eddy | SafeRide | Deadline Detective |
 |---|---|---|---|
 | Official average | **8.5** | 7.75 | 8.25 |
 | Lowest criterion | 8 | 7 | 7 |
@@ -321,12 +321,12 @@ Best Automotive (QNX is in hundreds of millions of cars, per BlackBerry's claim,
 | Biggest risk | Mechanics and scope in 10 days | "Seen it before" | Trace-format depth; less emotional |
 
 ## Recommendation
-**Build Lifeline as the main entry (Robotics & Medical).** It is the only idea that hits all four criteria at 8 or above. It also answers the "why real-time" question with a physical result (dose timing, detection speed) and runs a live crash test that only a microkernel can pass.
+**Build Eddy as the main entry (Robotics & Medical).** It is the only idea that hits all four criteria at 8 or above. It also answers the "why real-time" question with a physical result (dose timing, detection speed) and runs a live crash test that only a microkernel can pass.
 
-**Optional second entry:** submit Deadline Detective in Developer Tooling. The rules allow several "substantially different" entries. It reuses Lifeline's traces as test cases, doubles your chances for category prizes, and both can compete for the Best-use-QNX bonus.
+**Optional second entry:** submit Deadline Detective in Developer Tooling. The rules allow several "substantially different" entries. It reuses Eddy's traces as test cases, doubles your chances for category prizes, and both can compete for the Best-use-QNX bonus.
 
 **Elevator pitch (≤200 chars):**
-> Lifeline is an open syringe pump on QNX that spots a blocked IV line in seconds, not minutes, and keeps dosing exactly while we crash its screen, Wi-Fi and sensor driver live.
+> Eddy is an open syringe pump on QNX that spots a blocked IV line in seconds, not minutes, and keeps dosing exactly while we crash its screen, Wi-Fi and sensor driver live.
 
 ## Sources
 - Hackathon: [Overview](https://qnx.devpost.com/), [Rules](https://qnx.devpost.com/rules), [Updates](https://qnx.devpost.com/updates)

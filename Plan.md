@@ -80,7 +80,7 @@ Every feature shares one sensor driver, one line model and one message-passing b
 
 ## 5. Research summary
 
-Full sources: `reports/Lifeline idea validation.md` and `research_notes/` (written under the working name "Lifeline").
+Full sources: `reports/Eddy idea validation.md` and `research_notes/`.
 
 - Every Eddy feature has prior art. The defensible claim: **the first open-source, on-device, real-time implementation found that combines Doesburg-style fast and co-occlusion detection with a Konings-style shared-line transport model, on an RTOS, with a safety case checked by fault injection on the real device, plus new measured data below 1 mL/h.**
 - At least 10 public QNX 8 infusion-pump projects exist (e.g. Pulsekeeper: 44 s vs 7.5 min occlusion alarm, 2.4 ms driver respawn, already submitted). All reviewed run only in QEMU, are single-channel, and none covers whole-system power loss, HAM, secpol or a custom IFS. That is our edge, so it leads the video.
@@ -315,9 +315,9 @@ Never cut: C1, C2, C3 sweep at 0.5 and 1 mL/h, C5, C6, the real-hardware demo.
 
 | File | Use |
 |---|---|
-| `lifeline-deep-dive.md` | Full v2 spec (day-one test details, mechanics notes) |
-| `reports/Lifeline idea validation.md` | Validation report with all sources |
-| `research_notes/Lifeline idea validation/` | Source notes |
+| `eddy-deep-dive.md` | Full v2 spec (day-one test details, mechanics notes) |
+| `reports/Eddy idea validation.md` | Validation report with all sources |
+| `research_notes/Eddy idea validation/` | Source notes |
 | `brainstorm-report.md` | Original brainstorm and hackathon rules |
 | `avatar-desing-board.png`, `thumbnail.png` | Brand assets |
 | `Desktop/template/devpostStoryRule.md` | Devpost story rules |
@@ -332,7 +332,7 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 
 | Date (Dhaka) | Who | Entry |
 |---|---|---|
-| 5 Dec 2026 | Shawki | Brainstormed ideas against the rubric; chose the syringe-pump idea (working name Lifeline) |
+| 5 Dec 2026 | Shawki | Brainstormed ideas against the rubric; chose the syringe-pump idea |
 | 9 Dec 2026 | Shawki | Deep validation research (problem, prior art, competition, feasibility, impact); pivoted to the shared-line focus; re-scored 7.5 -> 8.25 |
 | 9 Dec 2026 | Shawki | Locked name Eddy, tagline, elevator pitch, avatar board and thumbnail; created the public repo |
 | 9 Dec 2026 | Shawki | Met a medical-student friend; prepared and shared the question sheet |

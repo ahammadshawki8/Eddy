@@ -1,4 +1,4 @@
-# Lifeline: Impact Case and Evidence-Backed Upgrades (researched 2026-12-09)
+# Eddy: Impact Case and Evidence-Backed Upgrades (researched 2026-12-09)
 
 Labels: [V] = I checked it in a primary source or authoritative snippet during this session. [S] = taken from a search-engine summary of the source; I did not read the full text. [U] = unverified, from background knowledge only; do not put it on a slide without a citation.
 
@@ -18,7 +18,7 @@ The headline numbers are solid: 2.3M newborn deaths worldwide (2022), 13.4M pret
 
 ### Inferences
 - About 148k SCANU admissions a year (2023) is the clearest addressable-population number for Bangladesh. Pitch: "about 150,000 sick newborns a year go through Bangladesh's government SCANUs; most of them get IV fluids or antibiotics." The second half is [U]: it is clinically plausible, but I found no Bangladesh source for it.
-- Do not claim that Lifeline "saves X lives". Infusion-device harm is a small, hard-to-quantify slice of neonatal mortality. Present it as a safety layer for therapy already being delivered, not as a mortality intervention.
+- Do not claim that Eddy "saves X lives". Infusion-device harm is a small, hard-to-quantify slice of neonatal mortality. Present it as a safety layer for therapy already being delivered, not as a mortality intervention.
 
 ### Gaps
 - National SCANU or NICU bed count: not found. DGHS/MNCAH program reports or icddr,b are the likely sources.
@@ -27,7 +27,7 @@ The headline numbers are solid: 2.3M newborn deaths worldwide (2022), 13.4M pret
 ## A2. Pump availability and cost in LMIC / Bangladesh
 
 ### Takeaway
-The evidence shows commercial syringe pumps are scarce and poorly suited to low-resource units: one survey found them in only 3 of 8 NICUs in Zambia, and proprietary consumables are a known barrier. I found no verified Bangladesh price. Lifeline's "open stack" angle fits this documented gap better than a premium-safety angle does.
+The evidence shows commercial syringe pumps are scarce and poorly suited to low-resource units: one survey found them in only 3 of 8 NICUs in Zambia, and proprietary consumables are a known barrier. I found no verified Bangladesh price. Eddy's "open stack" angle fits this documented gap better than a premium-safety angle does.
 
 ### Cited Findings
 - Zambia: syringe pumps were available in only 3 of 8 NICUs. Commercial pumps are "often not readily available in low-resource settings... because of their cost and complexity". Brand-specific consumables limit use. [S] - [Dovepress MDER low-cost neonatal pump paper (2025, vol 18)](https://www.dovepress.com/design-and-development-of-a-simple-screw-mechanism-for-a-low-cost-neon-peer-reviewed-fulltext-article-MDER)
@@ -37,7 +37,7 @@ The evidence shows commercial syringe pumps are scarce and poorly suited to low-
 - PATH RELI is a non-electric low-cost infusion device assessed in Uganda. [S] - [Dovepress MDER RELI](https://www.dovepress.com/user-centered-design-developing-the-reli-delivery-system--a-low-cost-n-peer-reviewed-fulltext-article-MDER)
 
 ### Inferences
-- An honest framing is "safety features of a $3–5k Western pump as open firmware on standard syringes", which ties directly to the proprietary-consumables problem. Lifeline should accept any standard syringe with size calibration. That is also why syringe-size detection (B below) is not a gimmick.
+- An honest framing is "safety features of a $3–5k Western pump as open firmware on standard syringes", which ties directly to the proprietary-consumables problem. Eddy should accept any standard syringe with size calibration. That is also why syringe-size detection (B below) is not a gimmick.
 - [U] Bangladesh syringe pump street prices (new Chinese or refurbished units, roughly BDT 40k–150k / US$350–1,300) are background knowledge only. Get a real quote from a Dhaka vendor (for example via Bikroy or a medical-equipment shop) before using any price.
 
 ### Gaps
@@ -57,7 +57,7 @@ The US FDA record is strong: about 56,000 infusion-pump adverse-event reports, a
 - Start-up delay: from 3.6 ± 0.9 min (10 mL syringe, 1 mL/h) to 74.5 ± 26.6 min (50 mL syringe, 0.1 mL/h). Causes are drive-gear slack and syringe compliance. Source: Neff et al., Eur J Anaesthesiol 2007. [S] - [PubMed 17261217](https://pubmed.ncbi.nlm.nih.gov/17261217)
 - Multi-infusion disturbance (preterm model): when a parallel pump changes rate, peak dosing errors reach +48.2% on an increase and −32.5% on a decrease, with start-up delays up to 42.6 min. [S] - [UMC Utrecht](https://researchinformation.umcutrecht.nl/en/publications/dosing-errors-in-preterm-neonates-due-to-flow-rate-variability-in/). Mechanism (compliance of shared line and syringes) - [BioMed Eng OnLine 2016](https://biomedical-engineering-online.biomedcentral.com/track/pdf/10.1186/s12938-016-0309-4)
 - Six-infusion neonatal model: delivery delays from tens of minutes to more than 5 h, with as little as 27.5% of the drug reaching a 500 g model's circulation. [S] - [PubMed 38041860](https://www.pubmed.gov/38041860/)
-- A computer-controlled algorithm that coordinates the pumps cut the time to 50% of target delivery from 17 to 3 min in a neonatal model (Anesth Analg). [S] - [Oxford](https://www.weh.ox.ac.uk/publication/2009450). This is the closest prior art to the Interaction Guard and should be cited as related work: it shows the idea is grounded, and Lifeline's novelty is in predicting and alarming in real time on an RTOS.
+- A computer-controlled algorithm that coordinates the pumps cut the time to 50% of target delivery from 17 to 3 min in a neonatal model (Anesth Analg). [S] - [Oxford](https://www.weh.ox.ac.uk/publication/2009450). This is the closest prior art to the Interaction Guard and should be cited as related work: it shows the idea is grounded, and Eddy's novelty is in predicting and alarming in real time on an RTOS.
 - Real NICU/PICU alarm load (Geneva, 90 days, 41 patients including 12 neonates, 2,164 infusion-hours): 843 pump alarms, about 4.7 per patient per day. Of these, 26.1% were occlusion (about 1.2 per patient per day), 38.4% door-open/syringe disengagement, 32.4% infusion complete, and 3.1% air. Occlusion pressure limit was fixed at 300 mmHg. Nurses documented the cause in only 22.7% of occlusions. Source: Fonzo-Christe et al., JPPT 2020;25(6):500. [S] - [PMC7439949](https://pmc.ncbi.nlm.nih.gov/articles/PMC7439949)
 - Low-flow occlusion physics: at very low rates, the time to reach threshold pressure can be long enough that occlusion detection becomes "ineffective" (patent background text). [S] - [USPTO 8182461](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8182461)
 - ECRI 2026 Top-10: #1 is misuse of AI chatbots in healthcare. Others include legacy-device cybersecurity and designs that prompt unsafe workflows. I could not confirm that infusion pumps are a ranked 2026 item (the full list is members-only). Infusion pumps were #1 in 2016. [S] - [ECRI 2026 news](https://home.ecri.org/blogs/ecri-news/examining-the-greatest-health-technology-threats-of-2026); [MassDevice](https://www.massdevice.com/ecri-lists-top-10-medical-device-hazards/)
@@ -72,7 +72,7 @@ The US FDA record is strong: about 56,000 infusion-pump adverse-event reports, a
 - Recent MAUDE counts (2020–2026) for syringe pumps: not retrieved. Query openFDA (`device/event.json?search=device.generic_name:"syringe pump"`) to get a fresh, defensible number. This takes about 10 minutes.
 - Cost of pump adverse events: no reliable figure found.
 - Harm from interrupted dextrose or vasopressor in neonates: mechanistically obvious, but I found no incident-rate paper. [U] Dopamine's short half-life (minutes) is the usual argument for why interruption matters.
-- Published time-to-occlusion-alarm at 1 mL/h for commercial pumps: none found in open sources. [U] Older bench literature and manufacturer manuals often cite tens of minutes to over an hour at 0.5–1 mL/h with high pressure limits. Lifeline should measure its own number against a fixed-threshold baseline on the same rig. That measured comparison is the single most valuable artifact for the "Technological Implementation" score.
+- Published time-to-occlusion-alarm at 1 mL/h for commercial pumps: none found in open sources. [U] Older bench literature and manufacturer manuals often cite tens of minutes to over an hour at 0.5–1 mL/h with high pressure limits. Eddy should measure its own number against a fixed-threshold baseline on the same rig. That measured comparison is the single most valuable artifact for the "Technological Implementation" score.
 
 ## B1. AI upgrades: evidence and verdict
 

@@ -1,11 +1,11 @@
-# Prior Art and Novelty Assessment: "Lifeline" (open-source NICU dual-syringe-pump stack on QNX 8 / Raspberry Pi 4)
+# Prior Art and Novelty Assessment: "Eddy" (open-source NICU dual-syringe-pump stack on QNX 8 / Raspberry Pi 4)
 
 Research date: 2026-12-09. About 20 search and fetch calls. Many web results were patents, and patents mostly appear as abstracts or excerpts; claims were not read in full unless noted. Items marked **[UNVERIFIED]** come from search snippets or background knowledge and were not confirmed against a primary page.
 
 ## Q1. Open-source syringe pumps: do any have occlusion detection, pressure sensing, multi-channel control, safety cases or an RTOS?
 
 ### Takeaway
-Open-source syringe pumps are a crowded field: Wijnen/Pearce 2014, Poseidon 2019, NIH 3D entries and many Hackaday and Instructables builds. They are lab (microfluidics) pumps. None that I found combines an in-line pressure sensor, occlusion detection, a safety case and an RTOS. Multi-channel control already exists (Poseidon drives 3 pumps), but not as clinical channels sharing one IV line. Calling Lifeline "an open-source syringe pump" is not novel. Calling it "an open-source pump built around infusion-safety functions" is much rarer.
+Open-source syringe pumps are a crowded field: Wijnen/Pearce 2014, Poseidon 2019, NIH 3D entries and many Hackaday and Instructables builds. They are lab (microfluidics) pumps. None that I found combines an in-line pressure sensor, occlusion detection, a safety case and an RTOS. Multi-channel control already exists (Poseidon drives 3 pumps), but not as clinical channels sharing one IV line. Calling Eddy "an open-source syringe pump" is not novel. Calling it "an open-source pump built around infusion-safety functions" is much rarer.
 
 ### Cited Findings
 - Wijnen, Hunt, Anzalone, Pearce, "Open-Source Syringe Pump Library", PLoS ONE 9(9): e107216 (2014). RepRap 3-D printed parts and open CAD. - [PLOS One](https://www.plosone.org/article/info%3Adoi%2F10.1371%2Fjournal.pone.0107216)
@@ -22,7 +22,7 @@ Open-source syringe pumps are a crowded field: Wijnen/Pearce 2014, Poseidon 2019
 
 ### Inferences
 - The MPS20N0040D/HX710B sensor has a 0–40 kPa range (about 300 mmHg). That is close to typical syringe-pump occlusion limits, so it can saturate during a real occlusion. A judge with domain knowledge may ask about this. (Inference from the sensor range, not a sourced claim.)
-- AutoSyP's 55% false-positive rate (71/129) is good motivation for Lifeline's statistical and self-calibrating detectors over a fixed threshold.
+- AutoSyP's 55% false-positive rate (71/129) is good motivation for Eddy's statistical and self-calibrating detectors over a fixed threshold.
 
 ### Gaps
 - I did not find the specific COVID-era open infusion pump projects named in the brief ("Open Infusion", "Raven"), and I cannot confirm they exist. A HardwareX-specific search returned only patents. Searching HardwareX directly is worthwhile before claiming "no open-source pump has occlusion detection."
@@ -31,7 +31,7 @@ Open-source syringe pumps are a crowded field: Wijnen/Pearce 2014, Poseidon 2019
 ## Q2. Academic work on occlusion detection, multi-infusion dosing-error prediction and compensation, anti-bolus, and start-up compensation
 
 ### Takeaway
-Every algorithmic idea in Lifeline has close academic or patent precedent. Doesburg 2021 already does fast statistical detection (the 2×SD detector), a logistic-regression detector **and co-occlusion correlation across pumps**. Konings/Snijder/Timmerman provide the analytical dead-volume and compliance model. Gevers et al. (2024) already built a **bedside visualisation tool** predicting drug-B deviation after a pump-A rate change. Peterfreund/Lovich (MGH) patented prediction, visualization **and recommended staged flow changes** for multiple pumps. Plunger back-off after occlusion is patented (Smiths, about 2002). What remains new is the implementation: running these on-device, in real time, on an open embedded stack with real pressure data.
+Every algorithmic idea in Eddy has close academic or patent precedent. Doesburg 2021 already does fast statistical detection (the 2×SD detector), a logistic-regression detector **and co-occlusion correlation across pumps**. Konings/Snijder/Timmerman provide the analytical dead-volume and compliance model. Gevers et al. (2024) already built a **bedside visualisation tool** predicting drug-B deviation after a pump-A rate change. Peterfreund/Lovich (MGH) patented prediction, visualization **and recommended staged flow changes** for multiple pumps. Plunger back-off after occlusion is patented (Smiths, about 2002). What remains new is the implementation: running these on-device, in real time, on an open embedded stack with real pressure data.
 
 ### Cited Findings
 **Occlusion detection**
@@ -61,7 +61,7 @@ Every algorithmic idea in Lifeline has close academic or patent precedent. Doesb
 - US8900213: after an alarm, the pump may resume at a reduced rate. - [US8900213](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8900213)
 
 ### Inferences
-- **Co-occlusion detection between two channels is not novel.** Doesburg 2021 did it explicitly. Lifeline should cite Doesburg and frame its own version as a reproduction or extension, for example on low-cost sensors or at NICU flows below 1 ml/h.
+- **Co-occlusion detection between two channels is not novel.** Doesburg 2021 did it explicitly. Eddy should cite Doesburg and frame its own version as a reproduction or extension, for example on low-cost sensors or at NICU flows below 1 ml/h.
 - **Interaction Guard is not conceptually novel.** The analytical model (Konings/Snijder/Timmerman), a bedside tool for the two-pump NICU case (Gevers), and staged or recommended rate changes (MGH patent, Lovich 2015) all exist. What may be new is running the transport model on the pump itself, in real time, in open source, tied to actual pump state. Note that the MGH patent is active until about 2035 and claims recommendation and control of multiple pumps, which is a freedom-to-operate concern if the project is ever commercialized (irrelevant for a hackathon).
 - Zero-slack start and anti-bolus back-off are standard engineering features, known for decades in commercial pumps and patents. They are incremental at best. Their value is completeness, not novelty.
 - Benchmarking several detectors (CUSUM, self-calibrating compliance model, ML) against Doesburg's 2×SD and a threshold detector on the same rig is a reasonable small contribution. I found no paper doing that exact head-to-head comparison including CUSUM.
@@ -115,7 +115,7 @@ QNX markets OS for Safety as IEC 62304 Class C certified and lists infusion pump
 ## Q5. Past hackathon projects on syringe pumps and infusion safety
 
 ### Takeaway
-Hackathon syringe-pump projects exist but are rare and shallow: a Lego pump built in 30 minutes, an app, a QR-code pump-programming tool that won NHS Hack Day 2015. Student capstones (Georgia Tech, WashU, ASU, NTU) are more common. I found nothing close to Lifeline's depth (pressure sensing, multi-channel interaction, safety case, RTOS) on Devpost.
+Hackathon syringe-pump projects exist but are rare and shallow: a Lego pump built in 30 minutes, an app, a QR-code pump-programming tool that won NHS Hack Day 2015. Student capstones (Georgia Tech, WashU, ASU, NTU) are more common. I found nothing close to Eddy's depth (pressure sensing, multi-channel interaction, safety case, RTOS) on Devpost.
 
 ### Cited Findings
 - Devpost "30minsyringepump": a Lego-built DIY syringe pump focused on steady flow. - [Devpost](https://devpost.com/software/30minsyringepump); [team page](https://devpost.com/software/team-30minsyringepump)
@@ -125,7 +125,7 @@ Hackathon syringe-pump projects exist but are rare and shallow: a Lego pump buil
 - Hackaday.io syringe-driver project log (2023). - [hackaday.io 192637](https://hackaday.io/project/192637/log/225642-update-11302023-syringe-driver)
 
 ### Inferences
-- From a judge's perspective, "syringe pump" alone will look familiar, possibly as a common student project. Lifeline must lead with the safety problem, not the pump: NICU multi-infusion dose disturbances, alarm delays of up to 2 h at low flow, and false alarms.
+- From a judge's perspective, "syringe pump" alone will look familiar, possibly as a common student project. Eddy must lead with the safety problem, not the pump: NICU multi-infusion dose disturbances, alarm delays of up to 2 h at low flow, and false alarms.
 
 ### Gaps
 - Devpost search through the web tool is shallow. Searching devpost.com directly for "infusion", "IV pump" and "occlusion" would be more complete.
@@ -133,7 +133,7 @@ Hackathon syringe-pump projects exist but are rare and shallow: a Lego pump buil
 ## Q6. Verdict per feature, and the most defensible novel combination
 
 ### Takeaway
-No single Lifeline feature is new to the world. Each has a peer-reviewed or patent precedent, and several (co-occlusion, multi-pump dose-disturbance prediction with staged-change recommendations) match Lifeline's flagship features closely. The defensible claim is about **integration and openness**. Lifeline would be the first **open-source** implementation (as far as these searches show) that runs Doesburg-style fast occlusion and co-occlusion detection **and** a Konings/Gevers-style multi-infusion interaction model **on-device in real time**, on a real-time OS, with an executable GIP-derived safety case verified by on-device fault injection.
+No single Eddy feature is new to the world. Each has a peer-reviewed or patent precedent, and several (co-occlusion, multi-pump dose-disturbance prediction with staged-change recommendations) match Eddy's flagship features closely. The defensible claim is about **integration and openness**. Eddy would be the first **open-source** implementation (as far as these searches show) that runs Doesburg-style fast occlusion and co-occlusion detection **and** a Konings/Gevers-style multi-infusion interaction model **on-device in real time**, on a real-time OS, with an executable GIP-derived safety case verified by on-device fault injection.
 
 ### Verdict table (based on the cited findings above)
 | Feature | Verdict | Closest prior art |
@@ -157,7 +157,7 @@ No single Lifeline feature is new to the world. Each has a peer-reviewed or pate
 | QNX features (message passing, resmgr, HAM, secpol, IFS, SCHED_SPORADIC) | Not novel in itself; strong sponsor fit | QNX markets OS for Safety for infusion pumps |
 
 ### Inferences
-- **How a judge would see it.** A generalist judge will likely see this as unusually deep and polished for a hackathon. The NICU framing plus the safety case reads as novel to non-experts. A domain-expert judge (biomedical, medical CPS) will know Doesburg, Snijder/Timmerman and GPCA. If Lifeline presents co-occlusion or Interaction Guard as "invented here", it risks a credibility hit. **Citing the prior art up front, and positioning it as "the first open, real-time, on-device implementation of published bench-only science", is stronger and harder to attack.**
+- **How a judge would see it.** A generalist judge will likely see this as unusually deep and polished for a hackathon. The NICU framing plus the safety case reads as novel to non-experts. A domain-expert judge (biomedical, medical CPS) will know Doesburg, Snijder/Timmerman and GPCA. If Eddy presents co-occlusion or Interaction Guard as "invented here", it risks a credibility hit. **Citing the prior art up front, and positioning it as "the first open, real-time, on-device implementation of published bench-only science", is stronger and harder to attack.**
 - **Most defensible novel combination:** (1) on-device, real-time Interaction Guard tied to live pump state and pressure feedback, **plus** (2) co-occlusion and fast detection, **plus** (3) an executable safety case with on-device fault injection, all (4) on an RTOS using its isolation and restart features, all (5) open source. I found no single prior project combining even two of (1), (3) and (5).
 - Strong honest claims: "reproduces Doesburg 2021 and Konings 2017 on $X hardware", "measured detection latency versus Doesburg 2×SD at NICU flow rates (≤1 ml/h)" (Doesburg only tested 1–32 ml/h, so sub-1 ml/h results would be genuinely new data), and "every GIP hazard we cover has a test you can watch fail-safe live."
 - Risk flags: the MPS20N0040D sensor range (about 0–300 mmHg) versus real occlusion pressures; the HX710B's low sample rate (about 10–40 Hz, **[UNVERIFIED from background knowledge]**); and the MGH patent (US10758672, active to about 2035) if the project is ever commercialized.

@@ -1,4 +1,4 @@
-# QNX Global Hackathon: what wins, and how "Lifeline" (NICU syringe pump on QNX 8 / RPi 4) would likely fare
+# QNX Global Hackathon: what wins, and how "Eddy" (NICU syringe pump on QNX 8 / RPi 4) would likely fare
 
 Research date: 2026-12-09. qnx.devpost.com returned HTTP 403 to direct fetch, so the official rules were reconstructed from the press release, third-party listings, search snippets of the Devpost pages, and a participant's GitHub notes. Anything not confirmed by a primary source is labelled UNVERIFIED.
 
@@ -29,7 +29,7 @@ The deadline is **15 Dec 2026, 2:00 PM ET** (00:30 IST on 16 Dec), not "around 1
 ### Inferences
 - The judges are product, engineering, open-source and developer-ecosystem leaders, not clinicians. They will reward correct, idiomatic and visible use of QNX primitives (message passing, resmgr, priorities, HAM, secpol, IFS) and a clear argument for why the system needs a real-time OS. Medical depth matters only as far as it makes the impact story believable.
 - Because judges can score from the video and README alone, and an AI pre-screen may be used, the README needs an explicit "QNX feature → file/function" table and quantified results. The video has to show the real hardware and the failure-and-recovery moments in under 3 minutes.
-- "Innovation & AI Creativity" is a quarter of the score. Lifeline's dose-interaction prediction should be framed explicitly as the AI component. Without AI, the project gives up points on that criterion.
+- "Innovation & AI Creativity" is a quarter of the score. Eddy's dose-interaction prediction should be framed explicitly as the AI component. Without AI, the project gives up points on that criterion.
 
 ### Gaps
 - The official rules text, the FAQ, and any updates page could not be read because of the 403. Hardware-specific FAQs could not be confirmed, including Raspberry Pi 4 vs 5 support statements. 
@@ -37,7 +37,7 @@ The deadline is **15 Dec 2026, 2:00 PM ET** (00:30 IST on 16 Dec), not "around 1
 ## 2. Visibility of submissions, participant count, and competing ideas
 
 ### Takeaway
-The Devpost gallery is not public until judging. GitHub shows **about 800+ registrants and about 850 public QNX repos created in the window**. The infusion-pump niche is **already crowded**: at least 10 public QNX 8 infusion/syringe-pump repos use nearly the same playbook as Lifeline. They combine a resource manager, kill-the-driver recovery, an occlusion detector and a watchdog.
+The Devpost gallery is not public until judging. GitHub shows **about 800+ registrants and about 850 public QNX repos created in the window**. The infusion-pump niche is **already crowded**: at least 10 public QNX 8 infusion/syringe-pump repos use nearly the same playbook as Eddy. They combine a resource manager, kill-the-driver recovery, an occlusion detector and a watchdog.
 
 ### Cited Findings
 - 748 registered by 8 Nov and 764 later that day. A GitHub search found 810 public QNX repos created 1 Nov–8 Dec and 849 by 9 Dec. Among them, keyword counts were: trace/priority-inversion/jitter tools 132 (largest group), drivers/resmgrs 102, "AI proposes, QNX supervisor enforces" 79, automotive 66, ports 63, codelabs 59, **medical 46**, robotics 39. - [GitHub issue #87](https://github.com/JannetEkka/DSProjects/issues/87) (participant's own count, UNVERIFIED)
@@ -56,8 +56,8 @@ The Devpost gallery is not public until judging. GitHub shows **about 800+ regis
 - SafeDose explicitly says the sensor and pump are simulated and run only in QEMU. Dosewall reports missing 43% of deadlines on an idle QEMU target. - [search summary of repos](https://github.com/bano1397/SafeDose); [dosewall](https://github.com/pswapnajit/dosewall)
 
 ### Inferences
-- **Brutal honesty:** "infusion pump on QNX with kill-the-driver recovery and smarter occlusion detection" is the obvious medical idea this round. Judges will see several of them. Lifeline's core pitch, minus its differentiators, will read as one of about 10 similar entries. Every competitor seen so far quotes impressive millisecond numbers.
-- Lifeline's real differentiators against the visible field:
+- **Brutal honesty:** "infusion pump on QNX with kill-the-driver recovery and smarter occlusion detection" is the obvious medical idea this round. Judges will see several of them. Eddy's core pitch, minus its differentiators, will read as one of about 10 similar entries. Every competitor seen so far quotes impressive millisecond numbers.
+- Eddy's real differentiators against the visible field:
   1. **Real hardware (RPi 4 plus a physical syringe/stepper/pressure sensor).** Every competitor reviewed is QEMU-only.
   2. **Power-cut resilience with stateful fast reboot (custom IFS).** No competitor covers whole-system power loss.
   3. **Multi-infusion dose-interaction prediction.** All reviewed competitors are single-channel. This is also the natural "AI Creativity" hook.
@@ -65,7 +65,7 @@ The Devpost gallery is not public until judging. GitHub shows **about 800+ regis
   5. **NICU framing.** None of the reviewed competitors use it.
   6. **A live safety case with fault injection.**
 
-  If these are not visibly demonstrated in the video, Lifeline loses its edge.
+  If these are not visibly demonstrated in the video, Eddy loses its edge.
 - Within Robotics & Medical, a medical entry also competes against robotics entries (39+ repos). The category prize ($4K) is a more realistic target than the grand prize.
 
 ### Gaps
@@ -133,7 +133,7 @@ Medical safety-critical work aligns strongly with QNX's 2026 messaging. QNX is a
 ## 6. Risks: DIY medical devices, disclaimers, feasibility
 
 ### Takeaway
-Every serious competitor carries a "not a medical device / simulation only" disclaimer, so Lifeline must too. The bigger risks are scope versus the 6 days left, and being lumped in with the crowded pump field.
+Every serious competitor carries a "not a medical device / simulation only" disclaimer, so Eddy must too. The bigger risks are scope versus the 6 days left, and being lumped in with the crowded pump field.
 
 ### Cited Findings
 - Competitors state "Simulation only. This is not a medical device" (Pulsekeeper), "Not a medical device… drug limits illustrative only" (VitalGuard), and "Engineering simulation, not a medical device" (SafeDose). - [Pulsekeeper](https://github.com/shineyrbl-byte/pulsekeeper); [VitalGuard](https://github.com/sagarrana217/vitalguard); [SafeDose](https://github.com/bano1397/SafeDose)
@@ -143,7 +143,7 @@ Every serious competitor carries a "not a medical device / simulation only" disc
 ### Inferences
 - **Competitiveness estimate** (judgement, not sourced):
   - Grand prize: about 1 winner from roughly 800+ registrants, realistically 150–400 valid submissions (UNVERIFIED guess). Even a top-decile entry has a low single-digit-percent chance at the grand prize.
-  - A **Robotics & Medical** winner or runner-up is plausible if Lifeline delivers on real hardware with the power-cut reboot and multi-infusion AI clearly shown.
+  - A **Robotics & Medical** winner or runner-up is plausible if Eddy delivers on real hardware with the power-cut reboot and multi-infusion AI clearly shown.
   - **Best use of QNX-specific tech** (HAM + secpol + custom IFS + resmgr + message passing) is a strong, separately winnable bonus, because most medical competitors skip HAM, secpol and IFS.
 - **Main failure modes:**
   1. Overscoping with 6 days left and shipping half-working features. Judges and the prior QNX recaps heavily reward "does it work, end-to-end".

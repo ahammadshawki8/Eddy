@@ -1,4 +1,4 @@
-# Lifeline clinical problem reality check: are the five problems real, and have commercial syringe pumps solved them?
+# Eddy clinical problem reality check: are the five problems real, and have commercial syringe pumps solved them?
 
 Research date: 2026-12-09. Each older figure is labelled with its year. Where a number comes from a manufacturer manual, the manual's own text was extracted and read with pdftotext.
 
@@ -21,11 +21,11 @@ The problem is real and physics-driven. It is not just a feature of old pumps. E
 ### Inferences
 - For a fixed pressure threshold, time to alarm scales roughly as compliance volume divided by flow rate. Scaling the Perfusor's 5 mL/h figures (about 14 to 17 min at P9 with a 50 mL syringe) down to 0.5 mL/h gives roughly 2 to 3 hours. At P1 it gives roughly 15 to 35 min. **This is my extrapolation and was not measured.** So a ~1-hour delay at 0.5 mL/h with a 50 mL syringe and a high threshold remains plausible on current premium pumps if they are set up badly.
 - Manufacturers do not "fix" the delay. They manage it: low pressure levels, small syringes, trend algorithms (FlowSentry, DPS), and drug-library defaults. A well-configured premium pump with a small syringe should alarm in about 1 to 10 min at 1 mL/h. The bigger real-world risk is configuration: a 50 mL syringe and a high threshold to avoid nuisance alarms.
-- Pressure-trend detection is already commercial (Medfusion FlowSentry since the 2000s, and Fresenius DPS). A Lifeline claim of "faster occlusion detection via pressure trend" is **not novel** compared with premium pumps. It is only novel compared with the cheap pumps that low-resource NICUs use, and no data on those pumps' occlusion times was found.
+- Pressure-trend detection is already commercial (Medfusion FlowSentry since the 2000s, and Fresenius DPS). A Eddy claim of "faster occlusion detection via pressure trend" is **not novel** compared with premium pumps. It is only novel compared with the cheap pumps that low-resource NICUs use, and no data on those pumps' occlusion times was found.
 
 ### Gaps
 - No 2022 to 2026 independent bench study was found that gives time-to-alarm at 0.5 mL/h for current-generation pumps (Perfusor Space with the current IFU, BD Alaris, Agilia, Medfusion 4000).
-- No published occlusion performance was found for cheap Chinese pumps sold in Bangladesh (for example Byond BYZ-810, Heyer HK-400III, Enmind EN-S3). This is the critical gap for Lifeline's niche. Their IFUs would need to be obtained, or the pumps bench-tested.
+- No published occlusion performance was found for cheap Chinese pumps sold in Bangladesh (for example Byond BYZ-810, Heyer HK-400III, Enmind EN-S3). This is the critical gap for Eddy's niche. Their IFUs would need to be obtained, or the pumps bench-tested.
 - The "Toronto study" was not located as an occlusion study. The likely candidate is the Ontario/HumanEra (Toronto) "Multiple Intravenous Infusions" report, which covers multi-infusion, not occlusion - [PMC3377572](https://pmc.ncbi.nlm.nih.gov/articles/PMC3377572/). **The attribution is unverified.**
 
 ## Q2. Start-up delay from mechanical slack
@@ -66,7 +66,7 @@ Real, but **solved to a stated spec in premium pumps**. Several brands have an a
 ## Q4. Multi-infusion dosing error when several pumps share one IV line
 
 ### Takeaway
-Real, well documented, and **largely unsolved commercially**. No pump on the market was found that predicts or compensates for dead-volume or co-infusion errors. Mitigation is by hardware (low-dead-volume manifolds, multi-lumen catheters, check valves) and by protocol. A June 2026 paper confirms the problem is still current and "invisible" at the bedside. This is the strongest of Lifeline's five problems.
+Real, well documented, and **largely unsolved commercially**. No pump on the market was found that predicts or compensates for dead-volume or co-infusion errors. Mitigation is by hardware (low-dead-volume manifolds, multi-lumen catheters, check valves) and by protocol. A June 2026 paper confirms the problem is still current and "invisible" at the bedside. This is the strongest of Eddy's five problems.
 
 ### Cited Findings
 - **The "±48%" claim traces to Snijder et al. 2016** (in vitro spectrophotometry, three pumps, neonatal schedule). Peak dosing errors were "between 48.2% and -32.5% at flow rate increase and decrease, respectively". **It is therefore asymmetric (+48% / −32%), not ±48%.** The authors concluded that errors "can be relevant for fast-acting medications" but "can be mitigated through awareness". - [PubMed 27497614](https://pubmed.ncbi.nlm.nih.gov/27497614/)

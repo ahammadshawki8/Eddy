@@ -1,4 +1,4 @@
-# Lifeline: Hardware and QNX Feasibility (two-channel syringe pump, QNX 8.0 on Raspberry Pi 4 B, ~6,000 BDT)
+# Eddy: Hardware and QNX Feasibility (two-channel syringe pump, QNX 8.0 on Raspberry Pi 4 B, ~6,000 BDT)
 
 Research date: 2026-12-09. About 25 search and fetch calls. Numbers marked **[UNVERIFIED]** are engineering estimates or recollections that were not confirmed by a source in this session. Numbers marked **[CALC]** are my own calculations, with the working shown.
 
@@ -25,7 +25,7 @@ QNX 8.0 on the Pi 4 is a supported, documented path. The free non-commercial QNX
 - Raspberry Pi 5 support for `rpi-gpio` was added via merge request, with RPi4/RPi5 auto-detection. - [GitLab rpi-gpio MR 3](https://gitlab.com/qnx/projects/rpi-gpio/-/merge_requests/3/commits)
 
 ### Inferences
-- The licence fits a student or hackathon prototype that is demoed and not sold or deployed clinically. Lifeline must be presented as a non-clinical demonstrator.
+- The licence fits a student or hackathon prototype that is demoed and not sold or deployed clinically. Eddy must be presented as a non-clinical demonstrator.
 - mkifs and custom IFS: the published custom-image build system means SDP host tools (mkifs) are usable with the free licence for building a Pi 4 image. This is strong circumstantial evidence, but I found no explicit licence text.
 - HAM is available in the 8.0 OS docs. Whether the free SDP package actually ships the `ham` binary was not confirmed: check `ls $QNX_TARGET/aarch64le/usr/sbin/ham` after install.
 - Hardware PWM on GPIO12/13/18/19 can generate A4988 STEP pulses at a fixed frequency. However, a step count is needed for dosing, so a high-priority timer thread toggling STEP (at 1–1,300 Hz, see Q4) is simpler and enough.
