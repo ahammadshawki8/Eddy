@@ -191,17 +191,27 @@ Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; cou
 
 Order matters: finish a tier before starting the next. If behind, cut from the bottom of the cut list (section 11). Hardware and software run in parallel inside each tier.
 
+**Where the hardware lives:** all hardware is at Ashfaq's home; Shawki has no Pi. Shawki develops against a virtual QNX target and a simulated sensor, cross-compiles for the Pi, and sends binaries to Ashfaq to run. Real-hardware integration and debugging happen in person at Ashfaq's home in planned sessions:
+- Session 1, 11 Dec evening: pressure driver, doser and first end-to-end occlusion alarm on the real rig
+- Session 2, 13 Dec (rental pump day): two channels, Interaction Guard dye test, power-cut recovery, HAM, secpol, Arduino supervisor
+- Session 3, 14 Dec: measurement sweep check, fault-injection suite, footage
+Between sessions, Ashfaq runs Shawki's test binaries and sends back logs.
+
 ### Tier 0: viability gate (10 Dec). Do not buy anything else until T2 and T3 pass.
 **Ashfaq**
+- [ ] Flash the QNX 8 quick-start image onto the 64 GB card and boot the Pi 4 (imaging only, no coding; follow the steps Shawki sends)
+- [ ] T1 checks over Ethernet/SSH from his laptop: note the Pi's RAM; run the check commands Shawki sends (HAM, secpol tools, SCHED_SPORADIC) and send back the output
 - [ ] Buy 2x HX710B modules (BDTronics, pickup or same-day delivery)
 - [ ] Wire both HX710B modules to the Pi; set up the 1 m water column and the BP-cuff bulb with a reference gauge
 - [ ] Call the rental shop: confirm price per day, deposit, and pickup on 13 Dec
 
 **Shawki**
-- [ ] T1: flash QNX 8 on the Pi 4; note its RAM; check `ham`, secpol tools and SCHED_SPORADIC exist; Ethernet + SSH working
-- [ ] First HX710B reader (mmap'd GPIO bit-bang, frame validation, timestamped samples)
-- [ ] T2 (with Ashfaq's rig): HX710B must track linearly to 250 mmHg or more with no clipping
-- [ ] T3: HX710B timing under CPU load: log clock-high duration with `ClockCycles()`; no high phase over 40 us, no corrupt frames
+- [ ] Install the QNX SDP 8.0 toolchain on the laptop and set up a virtual QNX target (QEMU or VM) for development without the Pi
+- [ ] Write the step-by-step flashing guide and the T1 check commands for Ashfaq
+- [ ] First HX710B reader (mmap'd GPIO bit-bang, frame validation, timestamped samples) plus a test binary that logs readings and clock-high timing; cross-compile for the Pi (aarch64) and send it to Ashfaq
+- [ ] T2 (Ashfaq runs it): HX710B must track linearly to 250 mmHg or more with no clipping
+- [ ] T3 (Ashfaq runs it): HX710B timing under CPU load: no high phase over 40 us, no corrupt frames
+- [ ] Start the hardware-independent code against a simulated sensor: line model, Interaction Guard maths, journal, doser logic, detectors, dashboard
 - [ ] Record go / no-go in the progress log; if both T2 and T3 fail, stop and re-plan
 - [x] Add an open-source LICENSE to the repo (MIT, done 9 Dec)
 - [ ] Medical friend is asking an authorized SCANU nurse or doctor; answers due Fri 11 Dec. Do not wait: build on the working assumptions in section 6a, then update them when the answers arrive
@@ -356,3 +366,4 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 | 9 Dec 2026 | Shawki | Moved video storyboard and editing to Ashfaq |
 | 9 Dec 2026 | Shawki | Added MIT licence. Medical friend will get answers from an authorized nurse or doctor by Fri 11 Dec; added working assumptions (section 6a) so the build does not wait |
 | 9 Dec 2026 | Shawki | Friend confirmed shared lines are common. Named clinician quote unlikely; asking about an anonymous quote by role |
+| 9 Dec 2026 | Shawki | Hardware stays at Ashfaq's home: Shawki develops on a virtual QNX target, Ashfaq flashes the Pi and runs test binaries; three in-person integration sessions planned |
