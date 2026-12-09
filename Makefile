@@ -18,7 +18,7 @@ build/test_%$(EXE): tests/test_%.c $(CORE_SRC) tests/unit.h $(wildcard src/core/
 	$(CC) $(CFLAGS) -o $@ $< $(CORE_SRC) $(LDLIBS)
 
 build/hostsim$(EXE): src/hostsim/hostsim.c $(CORE_SRC) $(wildcard src/core/*.h) | build
-	$(CC) $(CFLAGS) -o $@ src/hostsim/hostsim.c $(CORE_SRC) $(LDLIBS)
+	$(CC) $(CFLAGS) -pthread -o $@ src/hostsim/hostsim.c $(CORE_SRC) $(LDLIBS)
 
 hostsim: build/hostsim$(EXE)
 

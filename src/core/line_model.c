@@ -77,13 +77,17 @@ void lm_update(line_model_t *m, double p_mmhg, double q_mlh, double dt_s) {
     m->win_n = 0;
 
     if (m->have_prev) {
-        int anomalous = lm_ready(m) && fabs(lm_residual(m)) > LM_FREEZE_RESIDUAL_MMHG;
-        int excited = fabs(pbar - m->prev_p) > 0.05 || fabs(qbar - m->prev_q) > 1e-6 ||
-                      m->updates < LM_READY_UPDATES;
-        if (!anomalous && excited) {
+        /* A rate change (or the very first fit) opens a learning window; outside
+         * it the fit is frozen, so sensor noise cannot make it drift. A rising,
+         * occlusion-like residual also freezes it, so an occlusion is never learned. */
+        if (fabs(qbar - m->prev_q) > 1e-6 || m->updates < LM_READY_UPDATES)
+            m->learn_left_s = LM_LEARN_WINDOW_S;
+        int anomalous = lm_ready(m) && lm_residual(m) > LM_FREEZE_RESIDUAL_MMHG;
+        if (m->learn_left_s > 0 && !anomalous) {
             rls_step(m, m->prev_p, m->prev_q, pbar, m->forgetting);
             m->updates++;
         }
+        if (m->learn_left_s > 0) m->learn_left_s -= LM_FIT_S;
     }
     m->prev_p = pbar;
     m->prev_q = qbar;

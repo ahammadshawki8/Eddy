@@ -74,7 +74,19 @@ TEST(test_residual_grows_when_occluded) {
     ASSERT(lm_residual(&b.lm) > 20.0);
 }
 
+TEST(test_no_drift_in_long_steady_flow) {
+    static bench_t b;
+    bench_init(&b, 0.3);
+    b.sim.p.ch[0].stiction_mmhg = 0.2;
+    bench_run(&b, 0.0, 30);
+    bench_run(&b, 10.0, 180);  /* priming pulse */
+    bench_run(&b, 1.0, 3 * 3600); /* three hours of steady flow */
+    ASSERT(lm_ready(&b.lm));
+    ASSERT_NEAR(lm_compliance_ul_per_mmhg(&b.lm), 3.5, 1.05);
+}
+
 int main(void) {
+    RUN(test_no_drift_in_long_steady_flow);
     RUN(test_learns_compliance);
     RUN(test_prediction_residual_small);
     RUN(test_residual_grows_when_occluded);
