@@ -102,6 +102,21 @@ Full sources: `reports/Eddy idea validation.md` and `research_notes/`.
 | Uses all six QNX bonus items | Only after Tier 0 confirms HAM, secpol and SCHED_SPORADIC |
 | Saves lives | Brings premium-pump safety features to standard syringes, as open firmware |
 
+## 6a. Working clinical assumptions (until the clinician answers, due Fri 11 Dec)
+
+Nothing in Tier 0 or Tier 1 depends on these. They are config values and wording, so they can change on Friday without rework.
+
+| Question | Assumption we build on | Source | Used in |
+|---|---|---|---|
+| Do several drugs share one line? | Yes: 2 to 3 infusions joined by 3-way stopcocks into one line | Snijder 2016; Sci Rep 2026 neonatal model | C1, pitch |
+| Demo drug pair | Dextrose 10% (carrier) + dopamine (low-rate drug) | Typical neonatal pairing in the multi-infusion literature | C1 dye demo, video |
+| Rates | Carrier 1 to 5 mL/h; drug 0.25 to 1 mL/h | Doesburg 2021; Snijder 2016 | C3 sweep, C1 |
+| Syringe sizes at low rate | 10 and 20 mL (50 mL only for the carrier) | BD guidance: smallest syringe at low flow | Hardware, C3 |
+| Line length | About 150 cm extension line to the junction | Common extension-line length; confirm | C1 transport model |
+| Pumps in use | Mix of premium and low-cost pumps; batteries often degraded | Daily Star 2025 (25% equipment non-functional) | Pitch only |
+
+When the answers arrive: update this table, the C1 config, and the pitch wording; if an answer contradicts the pitch (for example, shared lines turn out to be rare in Bangladeshi SCANUs), reframe the impact section rather than the build. Use a clinician quote only with explicit permission.
+
 ---
 
 ## 7. Hardware design
@@ -188,8 +203,8 @@ Order matters: finish a tier before starting the next. If behind, cut from the b
 - [ ] T2 (with Ashfaq's rig): HX710B must track linearly to 250 mmHg or more with no clipping
 - [ ] T3: HX710B timing under CPU load: log clock-high duration with `ClockCycles()`; no high phase over 40 us, no corrupt frames
 - [ ] Record go / no-go in the progress log; if both T2 and T3 fail, stop and re-plan
-- [ ] Add an open-source LICENSE to the repo (required by the rules)
-- [ ] Follow up with the medical friend: introduction to a SCANU nurse or neonatologist for a short permitted quote and a realistic two-drug scenario
+- [x] Add an open-source LICENSE to the repo (MIT, done 9 Dec)
+- [ ] Medical friend is asking an authorized SCANU nurse or doctor; answers due Fri 11 Dec. Do not wait: build on the working assumptions in section 6a, then update them when the answers arrive
 
 ### Tier 1: one working channel (11 Dec)
 **Ashfaq**
@@ -339,3 +354,4 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 | 9 Dec 2026 | Shawki | Wrote Plan.md |
 | 9 Dec 2026 | Shawki | Reassigned all software (frontend, backend, firmware, QNX) to Shawki; Ashfaq owns hardware |
 | 9 Dec 2026 | Shawki | Moved video storyboard and editing to Ashfaq |
+| 9 Dec 2026 | Shawki | Added MIT licence. Medical friend will get answers from an authorized nurse or doctor by Fri 11 Dec; added working assumptions (section 6a) so the build does not wait |

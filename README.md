@@ -25,3 +25,7 @@ Design phase. No firmware yet.
 | [`brainstorm-report.md`](brainstorm-report.md) | Original idea brainstorm |
 | [`avatar-desing-board.png`](avatar-desing-board.png) | Eddy avatar design board |
 | [`thumbnail.png`](thumbnail.png) | Project thumbnail |
+
+## Licence
+
+[MIT](LICENSE)
