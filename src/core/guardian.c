@@ -1,0 +1,323 @@
+#include "guardian.h"
+
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+
+const char *g_state_name(ch_state_t s) {
+    switch (s) {
+    case CH_IDLE: return "IDLE";
+    case CH_PRIMING: return "PRIMING";
+    case CH_RUNNING: return "RUNNING";
+    case CH_PAUSED: return "PAUSED";
+    case CH_ALARM: return "ALARM";
+    case CH_EMPTY: return "EMPTY";
+    }
+    return "UNKNOWN";
+}
+
+static void push_event(guardian_t *g, g_event_kind_t kind, int ch, uint32_t bits,
+                       const char *detail) {
+    int idx = (g->ev_head + g->ev_count) % G_EVENTS;
+    if (g->ev_count == G_EVENTS) g->ev_head = (g->ev_head + 1) % G_EVENTS;
+    else g->ev_count++;
+    g_event_t *e = &g->events[idx];
+    e->t_ms = g->t_ms;
+    e->kind = kind;
+    e->ch = ch;
+    e->bits = bits;
+    snprintf(e->detail, sizeof e->detail, "%s", detail ? detail : "");
+}
+
+int g_pop_event(guardian_t *g, g_event_t *e) {
+    if (!g->ev_count) return 0;
+    *e = g->events[g->ev_head];
+    g->ev_head = (g->ev_head + 1) % G_EVENTS;
+    g->ev_count--;
+    return 1;
+}
+
+static void channel_reset_detection(g_channel_t *c, uint64_t t_ms) {
+    detect_params_t dp = detect_defaults();
+    det_init(&c->det, &dp);
+    det_rebaseline(&c->det, t_ms);
+    c->hist_n = c->hist_head = 0;
+}
+
+void g_init(guardian_t *g, const syringe_t *s[2], const double fill_ml[2], const line_geom_t *geom) {
+    memset(g, 0, sizeof *g);
+    g->geom = *geom;
+    g->mains_ok = 1;
+    for (int i = 0; i < EDDY_CHANNELS; i++) {
+        g_channel_t *c = &g->ch[i];
+        c->syringe = s[i];
+        doser_init(&c->doser, s[i], fill_ml[i]);
+        lm_init(&c->lm, 0.995);
+        channel_reset_detection(c, 0);
+        c->state = CH_IDLE;
+    }
+}
+
+static int busy(const g_channel_t *c) { return c->state == CH_ALARM || c->state == CH_EMPTY; }
+
+static void enter_running(guardian_t *g, int i) {
+    g_channel_t *c = &g->ch[i];
+    c->state = CH_RUNNING;
+    doser_set_rate(&c->doser, c->rate);
+    doser_start(&c->doser);
+    channel_reset_detection(c, g->t_ms);
+}
+
+int g_cmd_start(guardian_t *g, int i) {
+    g_channel_t *c = &g->ch[i];
+    if (busy(c) || c->alarms) return -EBUSY;
+    if (c->state == CH_RUNNING || c->state == CH_PRIMING) return 0;
+    c->started_ms = g->t_ms;
+    if (!lm_ready(&c->lm)) {
+        c->state = CH_PRIMING;
+        c->prime_left_s = G_PRIME_S;
+        doser_set_rate(&c->doser, G_PRIME_RATE_MLH);
+        doser_start(&c->doser);
+    } else {
+        enter_running(g, i);
+    }
+    push_event(g, EV_CMD, i, 0, "start");
+    return 0;
+}
+
+int g_cmd_pause(guardian_t *g, int i) {
+    g_channel_t *c = &g->ch[i];
+    if (c->state == CH_RUNNING || c->state == CH_PRIMING) {
+        doser_pause(&c->doser);
+        c->state = CH_PAUSED;
+        c->stage_left = 0;
+        push_event(g, EV_CMD, i, 0, "pause");
+    }
+    return 0;
+}
+
+int g_cmd_resume(guardian_t *g, int i) {
+    g_channel_t *c = &g->ch[i];
+    if (c->state == CH_EMPTY) return -EBUSY;
+    if (c->state == CH_ALARM) {
+        push_event(g, EV_CLEAR, i, c->alarms, "alarm acknowledged");
+        c->alarms = 0;
+    } else if (c->state != CH_PAUSED) {
+        return 0;
+    }
+    if (!lm_ready(&c->lm)) {
+        c->state = CH_PAUSED;
+        return g_cmd_start(g, i);
+    }
+    enter_running(g, i);
+    push_event(g, EV_CMD, i, 0, "resume");
+    return 0;
+}
+
+int g_cmd_stop_all(guardian_t *g) {
+    for (int i = 0; i < EDDY_CHANNELS; i++) g_cmd_pause(g, i);
+    return 0;
+}
+
+static void ig_compute(guardian_t *g, int i, double rate) {
+    int other = 1 - i;
+    double before[2], after[2];
+    for (int k = 0; k < EDDY_CHANNELS; k++) {
+        int flowing = g->ch[k].state == CH_RUNNING || g->ch[k].state == CH_PRIMING;
+        before[k] = flowing ? g->ch[k].rate : 0.0;
+        after[k] = before[k];
+    }
+    after[i] = rate;
+    g->ig.valid = 1;
+    g->ig.ch = i;
+    g->ig.target = other;
+    g->ig.from = before[i];
+    g->ig.to = rate;
+    ig_predict(&g->geom, before, after, other, G_IG_HORIZON_S, &g->ig.single);
+    g->ig.staged_steps = ig_stage(&g->geom, before, after, other, G_IG_MAX_DEV_PCT, G_IG_MAX_STEPS,
+                                  &g->ig.staged_interval_s, &g->ig.staged);
+}
+
+int g_cmd_set_rate(guardian_t *g, int i, double rate, int mode) {
+    g_channel_t *c = &g->ch[i];
+    if (rate < 0) return -EINVAL;
+    if (busy(c) || c->state == CH_PAUSED) return -EBUSY;
+    int other_flowing = g->ch[1 - i].state == CH_RUNNING || g->ch[1 - i].state == CH_PRIMING;
+    int flowing = c->state == CH_RUNNING || c->state == CH_PRIMING;
+    if (flowing && other_flowing) {
+        ig_compute(g, i, rate);
+        push_event(g, EV_IG, i, 0, mode == G_RATE_PREVIEW ? "preview" : "change");
+    }
+    if (mode == G_RATE_PREVIEW) return 0;
+    if (mode == G_RATE_STAGED && flowing && other_flowing && g->ig.staged_steps > 1) {
+        c->stage_left = g->ig.staged_steps;
+        c->stage_delta = (rate - c->rate) / g->ig.staged_steps;
+        c->stage_interval_s = g->ig.staged_interval_s;
+        c->stage_next_ms = g->t_ms; /* first step now */
+        return 0;
+    }
+    c->stage_left = 0;
+    c->rate = rate;
+    if (c->state == CH_RUNNING) {
+        doser_set_rate(&c->doser, rate);
+        channel_reset_detection(c, g->t_ms);
+    }
+    return 0;
+}
+
+static void raise_alarm(guardian_t *g, int i, uint32_t bits, const char *why) {
+    g_channel_t *c = &g->ch[i];
+    uint32_t fresh = bits & ~c->alarms;
+    if (!fresh) return;
+    c->alarms |= fresh;
+    if (c->state == CH_RUNNING || c->state == CH_PRIMING) {
+        doser_pause(&c->doser);
+        if (fresh & (AL_HARD_LIMIT | AL_THRESHOLD | AL_SD2 | AL_RESIDUAL | AL_CO_OCCLUSION))
+            doser_backoff(&c->doser, BACKOFF_ML);
+    }
+    c->state = CH_ALARM;
+    c->stage_left = 0;
+    push_event(g, EV_ALARM, i, fresh, why);
+}
+
+static const char *alarm_name(uint32_t bits) {
+    if (bits & AL_HARD_LIMIT) return "HARD_LIMIT";
+    if (bits & AL_RESIDUAL) return "RESIDUAL";
+    if (bits & AL_SD2) return "SD2";
+    if (bits & AL_THRESHOLD) return "THRESHOLD";
+    return "OCCLUSION";
+}
+
+static void channel_tick(guardian_t *g, int i, const press_sample_t *in, g_out_t *out) {
+    g_channel_t *c = &g->ch[i];
+    int flowing = c->state == CH_RUNNING || c->state == CH_PRIMING;
+    double q = flowing ? (c->state == CH_PRIMING ? G_PRIME_RATE_MLH : c->rate) : 0.0;
+
+    if (in->valid && in->t_ms > c->last_sample_ms) {
+        double dt_s = c->last_sample_ms ? (in->t_ms - c->last_sample_ms) / 1000.0 : 0.1;
+        c->last_sample_ms = in->t_ms;
+        c->last_p = in->mmhg;
+        lm_update(&c->lm, in->mmhg, q, dt_s);
+        c->hist[c->hist_head] = in->mmhg;
+        c->hist_head = (c->hist_head + 1) % G_HIST;
+        if (c->hist_n < G_HIST) c->hist_n++;
+        if (flowing) {
+            double r = (c->state == CH_RUNNING && lm_ready(&c->lm)) ? lm_residual(&c->lm) : 0.0;
+            uint32_t bits = det_update(&c->det, in->t_ms, in->mmhg, r);
+            if (c->state == CH_PRIMING) bits &= AL_HARD_LIMIT;
+            if (bits) raise_alarm(g, i, bits, alarm_name(bits));
+        } else if (in->mmhg >= HARD_LIMIT_MMHG) {
+            raise_alarm(g, i, AL_HARD_LIMIT, "HARD_LIMIT");
+        }
+    }
+
+    flowing = c->state == CH_RUNNING || c->state == CH_PRIMING;
+    if (flowing && c->last_sample_ms && g->t_ms > c->last_sample_ms + SENSOR_FAULT_MS)
+        raise_alarm(g, i, AL_SENSOR_FAULT, "SENSOR_FAULT");
+    if (flowing && !c->last_sample_ms && g->t_ms > c->started_ms + SENSOR_FAULT_MS)
+        raise_alarm(g, i, AL_SENSOR_FAULT, "SENSOR_FAULT");
+
+    if (c->state == CH_PRIMING) {
+        c->prime_left_s -= G_TICK_MS / 1000.0;
+        if (c->prime_left_s <= 0) {
+            enter_running(g, i);
+            push_event(g, EV_STATE, i, 0, "primed");
+        }
+    }
+
+    if (c->state == CH_RUNNING && c->stage_left > 0 && g->t_ms >= c->stage_next_ms) {
+        c->rate += c->stage_delta;
+        c->stage_left--;
+        if (c->stage_left == 0) c->rate = g->ig.to;
+        doser_set_rate(&c->doser, c->rate);
+        channel_reset_detection(c, g->t_ms);
+        c->stage_next_ms = g->t_ms + (uint64_t)(c->stage_interval_s * 1000.0);
+    }
+
+    out->steps[i] = doser_tick(&c->doser, G_TICK_MS);
+
+    if (doser_empty(&c->doser) && c->state != CH_EMPTY && c->state != CH_IDLE) {
+        c->alarms |= AL_EMPTY;
+        c->state = CH_EMPTY;
+        push_event(g, EV_ALARM, i, AL_EMPTY, "EMPTY");
+    }
+    if (lm_ready(&c->lm)) g->geom.tau_s[i] = lm_tau_s(&c->lm);
+}
+
+static void co_occlusion_check(guardian_t *g) {
+    g_channel_t *a = &g->ch[0], *b = &g->ch[1];
+    if (a->state != CH_RUNNING || b->state != CH_RUNNING) return;
+    if (a->hist_n < G_HIST || b->hist_n < G_HIST) return;
+    float pa[G_HIST], pb[G_HIST];
+    for (int k = 0; k < G_HIST; k++) {
+        pa[k] = a->hist[(a->hist_head + k) % G_HIST];
+        pb[k] = b->hist[(b->hist_head + k) % G_HIST];
+    }
+    if (co_occlusion(pa, pb, G_HIST)) {
+        raise_alarm(g, 0, AL_CO_OCCLUSION, "CO_OCCLUSION");
+        raise_alarm(g, 1, AL_CO_OCCLUSION, "CO_OCCLUSION");
+    }
+}
+
+void g_tick(guardian_t *g, uint64_t t_ms, const press_sample_t in[2], g_out_t *out) {
+    uint32_t before[EDDY_CHANNELS];
+    memset(out, 0, sizeof *out);
+    g->t_ms = t_ms;
+    for (int i = 0; i < EDDY_CHANNELS; i++) before[i] = g->ch[i].alarms;
+    for (int i = 0; i < EDDY_CHANNELS; i++) channel_tick(g, i, &in[i], out);
+    co_occlusion_check(g);
+    for (int i = 0; i < EDDY_CHANNELS; i++) {
+        out->new_alarms[i] = g->ch[i].alarms & ~before[i];
+        g_channel_t *c = &g->ch[i];
+        if (c->state == CH_RUNNING || c->state == CH_PRIMING || doser_backoff_pending(&c->doser))
+            out->motor_enable = 1;
+    }
+    g->heartbeat ^= 1;
+    out->heartbeat_level = g->heartbeat;
+}
+
+double g_delivered_ml(const guardian_t *g, int ch) { return doser_delivered_ml(&g->ch[ch].doser); }
+
+double g_remaining_ml(const guardian_t *g, int ch) { return doser_remaining_ml(&g->ch[ch].doser); }
+
+void g_state(const guardian_t *g, eddy_state_t *out) {
+    memset(out, 0, sizeof *out);
+    for (int i = 0; i < EDDY_CHANNELS; i++) {
+        const g_channel_t *c = &g->ch[i];
+        out->state[i] = (uint8_t)c->state;
+        out->rate[i] = c->rate;
+        out->delivered_ml[i] = g_delivered_ml(g, i);
+        out->remaining_ml[i] = g_remaining_ml(g, i);
+        out->alarms[i] = c->alarms;
+        out->syringe_ml[i] = (int)c->syringe->nominal_ml;
+    }
+}
+
+void g_restore(guardian_t *g, const eddy_state_t *s) {
+    for (int i = 0; i < EDDY_CHANNELS; i++) {
+        g_channel_t *c = &g->ch[i];
+        const syringe_t *syr = syringe_by_ml(s->syringe_ml[i]);
+        if (syr) c->syringe = syr;
+        double fill = s->delivered_ml[i] + s->remaining_ml[i];
+        doser_init(&c->doser, c->syringe, fill);
+        c->doser.position_steps = (int64_t)(s->delivered_ml[i] * c->doser.spm + 0.5);
+        c->rate = s->rate[i];
+        c->alarms = s->alarms[i];
+        ch_state_t st = (ch_state_t)s->state[i];
+        if (st == CH_RUNNING || st == CH_PRIMING) st = CH_PAUSED;
+        c->state = st;
+        doser_pause(&c->doser);
+        if (st == CH_IDLE) c->doser.mode = DOSER_IDLE;
+    }
+    push_event(g, EV_RESTORE, -1, 0, "state restored, channels paused");
+}
+
+void g_power_event(guardian_t *g, int mains_ok) {
+    if (mains_ok == g->mains_ok) return;
+    g->mains_ok = mains_ok;
+    for (int i = 0; i < EDDY_CHANNELS; i++) {
+        if (mains_ok) g->ch[i].alarms &= ~AL_POWER;
+        else g->ch[i].alarms |= AL_POWER;
+    }
+    push_event(g, EV_POWER, -1, AL_POWER, mains_ok ? "mains restored" : "on battery");
+}
