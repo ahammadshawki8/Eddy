@@ -1,0 +1,155 @@
+// Eddy dashboard server: bridges the controller's JSON-lines protocol to the browser.
+//   node dashboard/server.mjs --sim [--speed 1]     spawn the host simulator
+//   node dashboard/server.mjs --pi 192.168.1.50      connect to the Pi bridge on TCP 7070
+// Browser: http://localhost:8080. Telemetry arrives as Server-Sent Events on /events;
+// commands are POSTed to /cmd and forwarded as one line each. Losing the link never
+// sends a command on anyone's behalf.
+import http from 'node:http';
+import net from 'node:net';
+import { spawn as spawnChild } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { extname, join, dirname, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const PUBLIC = join(HERE, 'public');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+export async function startServer({ port = 8080, spawn, pi } = {}) {
+  const clients = new Set();
+  let lastTel = null;
+  let upstream = null; // { write(line) }
+  let closed = false;
+  let child = null;
+  let socket = null;
+  let retryTimer = null;
+
+  const broadcast = (line) => {
+    for (const res of clients) res.write(`data: ${line}\n\n`);
+  };
+  const link = (up, detail) => broadcast(JSON.stringify({ t: 'link', up, detail }));
+
+  const onData = (() => {
+    let buf = '';
+    return (chunk) => {
+      buf += chunk.toString('utf8');
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line) continue;
+        if (line.startsWith('{"t":"tel"')) lastTel = line;
+        broadcast(line);
+      }
+    };
+  })();
+
+  if (spawn) {
+    child = spawnChild(spawn.cmd, spawn.args ?? [], { stdio: ['pipe', 'pipe', 'inherit'] });
+    child.stdout.on('data', onData);
+    child.on('exit', (code) => {
+      upstream = null;
+      link(false, `controller exited (${code})`);
+    });
+    child.stdin.on('error', () => {});
+    upstream = { write: (l) => child.stdin.write(l + '\n') };
+  } else if (pi) {
+    const connect = () => {
+      if (closed) return;
+      socket = net.connect({ host: pi.host, port: pi.port ?? 7070 });
+      socket.on('connect', () => {
+        upstream = { write: (l) => socket.write(l + '\n') };
+        link(true, `connected to ${pi.host}`);
+      });
+      socket.on('data', onData);
+      socket.on('error', () => {});
+      socket.on('close', () => {
+        upstream = null;
+        link(false, `lost ${pi.host}, retrying`);
+        retryTimer = setTimeout(connect, 2000);
+      });
+    };
+    connect();
+  }
+
+  const server = http.createServer(async (req, res) => {
+    if (req.method === 'GET' && req.url === '/events') {
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+      res.write(`data: ${JSON.stringify({ t: 'link', up: !!upstream })}\n\n`);
+      if (lastTel) res.write(`data: ${lastTel}\n\n`);
+      clients.add(res);
+      req.on('close', () => clients.delete(res));
+      return;
+    }
+    if (req.method === 'POST' && req.url === '/cmd') {
+      let body = '';
+      req.on('data', (c) => { body += c; if (body.length > 4096) req.destroy(); });
+      req.on('end', () => {
+        let obj;
+        try { obj = JSON.parse(body); } catch { obj = null; }
+        if (!obj || typeof obj !== 'object' || typeof obj.c !== 'string') {
+          res.writeHead(400, { 'content-type': 'application/json' });
+          return res.end('{"error":"expected a JSON command object"}');
+        }
+        if (!upstream) {
+          res.writeHead(503, { 'content-type': 'application/json' });
+          return res.end('{"error":"controller not connected"}');
+        }
+        upstream.write(JSON.stringify(obj));
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end('{"ok":true}');
+      });
+      return;
+    }
+    if (req.method === 'GET') {
+      const url = decodeURIComponent(req.url.split('?')[0]);
+      const rel = normalize(url === '/' ? '/index.html' : url).replace(/^([/\\])+/, '');
+      const file = join(PUBLIC, rel);
+      if (!file.startsWith(PUBLIC + sep) && file !== PUBLIC) { res.writeHead(403); return res.end(); }
+      try {
+        const data = await readFile(file);
+        res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+        return res.end(data);
+      } catch {
+        res.writeHead(404);
+        return res.end('not found');
+      }
+    }
+    res.writeHead(405);
+    res.end();
+  });
+
+  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
+  return {
+    port: server.address().port,
+    close: async () => {
+      closed = true;
+      clearTimeout(retryTimer);
+      for (const res of clients) res.end();
+      if (child && child.exitCode === null) child.kill();
+      if (socket) socket.destroy();
+      await new Promise((r) => server.close(r));
+    },
+  };
+}
+
+// ---- CLI ----
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const args = process.argv.slice(2);
+  const get = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
+  const port = Number(get('--port') ?? 8080);
+  const opts = { port };
+  if (args.includes('--sim')) {
+    const exe = join(HERE, '..', 'build', process.platform === 'win32' ? 'hostsim.exe' : 'hostsim');
+    const simArgs = ['--speed', get('--speed') ?? '1'];
+    if (get('--journal')) simArgs.push('--journal', get('--journal'));
+    opts.spawn = { cmd: exe, args: simArgs };
+  } else if (get('--pi')) {
+    opts.pi = { host: get('--pi'), port: Number(get('--pi-port') ?? 7070) };
+  } else {
+    console.error('usage: node dashboard/server.mjs --sim [--speed X] | --pi <ip>');
+    process.exit(2);
+  }
+  const srv = await startServer(opts);
+  console.log(`Eddy dashboard on http://localhost:${srv.port}`);
+}

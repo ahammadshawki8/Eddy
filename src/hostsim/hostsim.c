@@ -71,6 +71,7 @@ typedef struct {
 static void emit(const char *line) {
     fputs(line, stdout);
     fputc('\n', stdout);
+    fflush(stdout); /* line buffering is not honoured on Windows */
 }
 
 static void journal_append(world_t *w, const jrec_t *r, size_t n) {

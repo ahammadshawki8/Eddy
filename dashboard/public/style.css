@@ -1,0 +1,143 @@
+:root {
+  --paper: #F7FBFD;
+  --ink: #0E2A5C;
+  --slate: #5B6B82;
+  --hair: #D6E3EE;
+  --drug-a: #12B5E5;
+  --drug-b: #6C5CE7;
+  --alarm-high: #D7263D;
+  --alarm-medium: #F2A900;
+  --ok: #138A5B;
+  --font: "Atkinson Hyperlegible", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: light; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.45 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+h2 { font-size: 1.05rem; margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+button {
+  border: 1.5px solid var(--hair);
+  background: #fff;
+  border-radius: 10px;
+  padding: .5rem .9rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--ink); }
+button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--drug-a); outline-offset: 2px; }
+
+.top {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem;
+  padding: 1rem clamp(1rem, 3vw, 2.5rem);
+}
+.brand { display: flex; align-items: baseline; gap: .9rem; }
+.wordmark { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; }
+.tagline { color: var(--slate); }
+.status { display: flex; gap: .5rem; flex-wrap: wrap; }
+.badge { border: 1.5px solid var(--hair); border-radius: 999px; padding: .2rem .75rem; font-size: .9rem; background: #fff; }
+.badge-sim { border-color: var(--drug-b); color: var(--drug-b); }
+.badge-off { color: var(--slate); }
+.badge-on { border-color: var(--ok); color: var(--ok); }
+.badge-battery { border-color: var(--alarm-medium); background: #FFF6DC; }
+
+/* Alarms follow standard priority colours and never depend on the avatar. */
+.alarm {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin: 0 clamp(1rem, 3vw, 2.5rem) 1rem;
+  padding: .9rem 1.2rem; border-radius: 12px;
+  color: #fff; background: var(--alarm-high); font-weight: 700; font-size: 1.1rem;
+}
+.alarm.medium { background: var(--alarm-medium); color: #2A1E00; }
+.alarm p { margin: 0; }
+.alarm button { background: transparent; border-color: currentColor; color: inherit; }
+.alarm.flash { animation: flash 1s steps(2, start) infinite; }
+@keyframes flash { 50% { filter: brightness(1.25); } }
+
+main { padding: 0 clamp(1rem, 3vw, 2.5rem) 2.5rem; display: grid; gap: 1.5rem; }
+
+/* The shared line is the page's one bold element. */
+.line { position: relative; }
+#schematic { width: 100%; height: auto; display: block; }
+.tube { fill: none; stroke: var(--hair); stroke-width: 18; stroke-linecap: round; }
+.flow { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 2 22; }
+.flow-a { stroke: var(--drug-a); }
+.flow-b { stroke: var(--drug-b); }
+.flow-s { stroke: url(#mix); }
+.flow.stopped { stroke-dasharray: none; opacity: .25; }
+.flow.blocked { stroke: var(--alarm-high); stroke-dasharray: none; opacity: .8; }
+.junction { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.patient-ring { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.patient text { font: 700 16px var(--font); fill: var(--ink); }
+.tube-label { font: 15px var(--font); fill: var(--slate); }
+.eddy {
+  position: absolute; left: 52%; top: 50%; transform: translate(-50%, -100%);
+  margin: 0; display: flex; flex-direction: column; align-items: center; width: 220px;
+  pointer-events: none;
+}
+.eddy img { width: clamp(72px, 9vw, 120px); height: auto; }
+.eddy figcaption {
+  background: #fff; border: 1.5px solid var(--hair); border-radius: 14px; padding: .35rem .7rem;
+  font-size: .9rem; text-align: center; max-width: 220px;
+}
+
+.channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+.channel {
+  background: #fff; border: 1.5px solid var(--hair); border-radius: 16px; padding: 1.1rem 1.25rem;
+  border-left: 8px solid var(--drug-a);
+}
+.channel[data-ch="B"] { border-left-color: var(--drug-b); }
+.channel.in-alarm { border-color: var(--alarm-high); border-left-color: var(--alarm-high); }
+.ch-head { display: flex; justify-content: space-between; align-items: center; }
+.ch-name { font-size: 1.2rem; }
+.pill { border-radius: 999px; padding: .1rem .7rem; font-size: .9rem; background: #EEF4F9; }
+.pill.RUNNING { background: #E1F6EC; color: var(--ok); }
+.pill.PRIMING { background: #E5F7FD; color: #0B7FA8; }
+.pill.ALARM, .pill.EMPTY { background: var(--alarm-high); color: #fff; }
+.ch-rate { margin: .4rem 0 .2rem; }
+.ch-rate .num { font-size: 3rem; font-weight: 800; letter-spacing: -.02em; }
+.ch-rate .unit { margin-left: .4rem; color: var(--slate); }
+.ch-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: 0 0 .6rem; }
+.ch-facts dt { color: var(--slate); font-size: .85rem; }
+.ch-facts dd { margin: 0; font-weight: 700; }
+.spark { width: 100%; height: 70px; display: block; margin-bottom: .8rem; }
+.ch-controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+.rate-field { display: flex; flex-direction: column; font-size: .85rem; color: var(--slate); }
+.rate-field input { width: 7rem; padding: .45rem .6rem; border: 1.5px solid var(--hair); border-radius: 10px; color: var(--ink); }
+.rate-field span { display: none; }
+.ch-buttons { display: flex; gap: .4rem; }
+.syringe-field { display: flex; flex-direction: column; font-size: .85rem; color: var(--slate); }
+.syringe-field select { padding: .45rem .5rem; border: 1.5px solid var(--hair); border-radius: 10px; color: var(--ink); background: #fff; }
+
+.lower { display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; }
+@media (max-width: 800px) { .lower { grid-template-columns: 1fr; } }
+.log ol { list-style: none; padding: 0; margin: .6rem 0 0; max-height: 260px; overflow: auto; }
+.log li { padding: .35rem 0; border-bottom: 1px solid var(--hair); display: grid; grid-template-columns: 5.5rem 1fr; gap: .5rem; }
+.log time { color: var(--slate); }
+.log li.alarm-ev { color: var(--alarm-high); font-weight: 700; }
+.simpanel { border: 1.5px dashed var(--drug-b); border-radius: 16px; padding: 1rem 1.1rem; }
+.simpanel .hint { color: var(--slate); font-size: .9rem; margin: .3rem 0 .8rem; }
+.simrow { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.simrow button.on { background: var(--alarm-high); border-color: var(--alarm-high); color: #fff; }
+
+dialog#ig { border: none; border-radius: 18px; padding: 1.4rem 1.5rem; max-width: 560px; color: var(--ink); }
+dialog#ig::backdrop { background: rgba(14, 42, 92, .35); }
+.ig-body { display: flex; gap: 1rem; align-items: flex-start; }
+.ig-body h2 { font-size: 1.2rem; margin-bottom: .3rem; }
+.ig-body p { margin: .3rem 0; }
+.ig-staged { color: var(--slate); }
+.ig-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+
+.toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: .6rem 1rem; border-radius: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .alarm.flash { animation: none; }
+}
