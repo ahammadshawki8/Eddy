@@ -3,6 +3,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const CH = ['A', 'B'];
 const HIST = 480; // telemetry points kept for the pressure scope (about 2 minutes at 4 Hz)
 const SPEEDS = [1, 10, 60, 600];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const state = {
   tel: null, sim: false, linkUp: false,
@@ -263,7 +264,6 @@ function renderFlow() {
   $('#flow-b').classList.toggle('blocked', t.ch[1].state === 'ALARM');
   state.flowRates = { A: ra, B: rb, S: ra + rb };
 }
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animate() {
   if (!reduceMotion && state.flowRates) {
     for (const [k, id] of [['A', '#flow-a'], ['B', '#flow-b'], ['S', '#flow-s']]) {
@@ -334,7 +334,16 @@ function renderEddy() {
   else if (Date.now() < state.successUntil) { pose = 'success'; text = 'Back to normal.'; }
   else if (t && t.ch.some((c) => c.state === 'RUNNING')) { pose = 'idle'; text = 'Watching both drugs in the shared line.'; }
   else if (t && t.ch.some((c) => c.state === 'PAUSED')) { pose = 'thinking'; text = 'Paused. Press Resume when the line is ready.'; }
-  if (img.getAttribute('href') !== `avatar/${pose}.png`) img.setAttribute('href', `avatar/${pose}.png`);
+  if (img.getAttribute('href') !== `avatar/${pose}.png`) {
+    img.setAttribute('href', `avatar/${pose}.png`);
+    if (!reduceMotion) {
+      img.classList.remove('pose-change');
+      void img.getBoundingClientRect(); // restart the pop animation
+      img.classList.add('pose-change');
+      setTimeout(() => img.classList.remove('pose-change'), 460);
+    }
+  }
+  img.classList.toggle('alerting', pose === 'alert' && !reduceMotion);
   say.textContent = text;
 }
 
