@@ -1,6 +1,6 @@
 {
   "mode": "sim",
-  "generated": "2026-12-09T19:33:08.878Z",
+  "generated": "2026-12-09T19:46:52.918Z",
   "results": [
     {
       "id": "H1",
@@ -11,9 +11,9 @@
       "test": "occlusion_low_flow",
       "where": "sim, rig",
       "status": "pass",
-      "measured": "alarm 13 s after blockage at 1 mL/h (RESIDUAL)",
-      "ts": "2026-12-09T19:33:03.890Z",
-      "seconds": 0.558
+      "measured": "alarm 14 s after blockage at 1 mL/h (RESIDUAL)",
+      "ts": "2026-12-09T19:46:48.138Z",
+      "seconds": 0.574
     },
     {
       "id": "H2",
@@ -25,8 +25,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "plunger backed off 0.046 mL after the alarm",
-      "ts": "2026-12-09T19:33:04.928Z",
-      "seconds": 1.037
+      "ts": "2026-12-09T19:46:49.209Z",
+      "seconds": 1.07
     },
     {
       "id": "H3",
@@ -38,8 +38,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "SENSOR_FAULT raised, channel stopped",
-      "ts": "2026-12-09T19:33:07.005Z",
-      "seconds": 2.076
+      "ts": "2026-12-09T19:46:51.035Z",
+      "seconds": 1.826
     },
     {
       "id": "H4",
@@ -75,8 +75,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "restored PAUSED, delivered volume kept to within 0.000 mL",
-      "ts": "2026-12-09T19:33:08.048Z",
-      "seconds": 1.043
+      "ts": "2026-12-09T19:46:52.099Z",
+      "seconds": 1.064
     },
     {
       "id": "H7",
@@ -100,8 +100,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "EMPTY alarm, 0.000 mL left",
-      "ts": "2026-12-09T19:33:08.318Z",
-      "seconds": 0.269
+      "ts": "2026-12-09T19:46:52.381Z",
+      "seconds": 0.282
     },
     {
       "id": "H9",
@@ -113,8 +113,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "rate change rejected while in alarm",
-      "ts": "2026-12-09T19:33:08.583Z",
-      "seconds": 0.264
+      "ts": "2026-12-09T19:46:52.642Z",
+      "seconds": 0.261
     },
     {
       "id": "H10",
@@ -126,8 +126,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "predicted +100% for drug A; 11 steps keep it within 9%; rate unchanged until confirmed",
-      "ts": "2026-12-09T19:33:08.878Z",
-      "seconds": 0.295
+      "ts": "2026-12-09T19:46:52.918Z",
+      "seconds": 0.276
     }
   ]
 }

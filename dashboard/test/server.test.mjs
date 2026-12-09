@@ -78,3 +78,57 @@ test('child exit keeps the server up and reports the link down', async () => {
     await srv.close();
   }
 });
+
+test('a text/plain POST is refused (no cross-site commands)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'eddy-'));
+  const child = fakeChild(dir);
+  const srv = await startServer({ port: 0, spawn: child });
+  try {
+    const res = await fetch(`http://127.0.0.1:${srv.port}/cmd`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{"c":"start","ch":"A"}' });
+    assert.equal(res.status, 415);
+    await wait(200);
+    assert.equal(existsSync(child.log), false);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('a POST from another origin is refused', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'eddy-'));
+  const child = fakeChild(dir);
+  const srv = await startServer({ port: 0, spawn: child });
+  try {
+    const res = await fetch(`http://127.0.0.1:${srv.port}/cmd`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example' }, body: '{"c":"start","ch":"A"}' });
+    assert.equal(res.status, 403);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('a new tab gets the link status after the replayed telemetry', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'eddy-'));
+  const child = fakeChild(dir);
+  const srv = await startServer({ port: 0, spawn: child });
+  try {
+    await wait(300);
+    await post(srv.port, '{"c":"exit_now"}');
+    await wait(500);
+    const ctrl = new AbortController();
+    const res = await fetch(`http://127.0.0.1:${srv.port}/events`, { signal: ctrl.signal });
+    const reader = res.body.getReader();
+    let text = '';
+    const deadline = Date.now() + 2000;
+    while (!/"t":"tel"[\s\S]*"t":"link"/.test(text) && Date.now() < deadline) {
+      const chunk = await Promise.race([reader.read(), wait(deadline - Date.now()).then(() => null)]);
+      if (!chunk || chunk.done) break;
+      text += new TextDecoder().decode(chunk.value);
+    }
+    ctrl.abort();
+    const lastLink = text.lastIndexOf('"t":"link"');
+    const lastTel = text.lastIndexOf('"t":"tel"');
+    assert.ok(lastTel >= 0 && lastLink > lastTel, 'link status must come after the replay');
+    assert.match(text.slice(lastLink), /"up":false/);
+  } finally {
+    await srv.close();
+  }
+});

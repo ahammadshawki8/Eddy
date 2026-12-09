@@ -23,6 +23,7 @@
 #define G_TICK_MS 10
 #define G_PRIME_S 180.0
 #define G_PRIME_RATE_MLH 10.0
+#define G_MAX_RATE_MLH 60.0
 #define G_SETTLE_MS 300000ull /* about 8 line time constants */
 #define G_HIST 300 /* 30 s of samples for co-occlusion */
 #define G_EVENTS 64
@@ -68,6 +69,8 @@ typedef struct {
     int stage_left;
     double stage_delta;
     double stage_interval_s;
+    double stage_target;   /* final rate of this channel's staged change */
+    int has_run;           /* the line has delivered before: never prime it again */
     uint64_t stage_next_ms;
 } g_channel_t;
 
@@ -88,6 +91,7 @@ typedef struct {
     uint64_t t_ms;
     int heartbeat;
     int mains_ok;
+    int dirty;      /* a command changed state: journal it on the next tick */
     int trial_mode; /* measurement only: log detector alarms, stop only on hard limit, sensor fault or empty */
     g_event_t events[G_EVENTS];
     int ev_head, ev_count;
@@ -99,6 +103,7 @@ typedef struct {
     int heartbeat_level;
     uint32_t new_alarms[EDDY_CHANNELS];
     int ig_pending;
+    int state_changed; /* journal a state snapshot now (alarm, state or rate change) */
 } g_out_t;
 
 void g_init(guardian_t *g, const syringe_t *s[2], const double fill_ml[2], const line_geom_t *geom);
@@ -111,6 +116,8 @@ int g_cmd_set_rate(guardian_t *g, int ch, double rate, int mode);
 void g_state(const guardian_t *g, eddy_state_t *out);
 void g_restore(guardian_t *g, const eddy_state_t *s);
 void g_power_event(guardian_t *g, int mains_ok);
+void g_set_trial_mode(guardian_t *g, int on);
+int g_cmd_new_syringe(guardian_t *g, int ch, int ml);
 double g_delivered_ml(const guardian_t *g, int ch);
 double g_remaining_ml(const guardian_t *g, int ch);
 int g_pop_event(guardian_t *g, g_event_t *e);

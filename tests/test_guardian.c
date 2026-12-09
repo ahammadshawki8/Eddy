@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <math.h>
 #include <string.h>
 
 #include "unit.h"
@@ -242,7 +243,132 @@ TEST(test_sd2_baseline_waits_for_settled_pressure) {
     ASSERT(f > 0 && (f - occl) < 2 * 60000);
 }
 
+
+TEST(test_resume_after_restore_never_primes) {
+    static rig_t r, r2;
+    rig_init(&r);
+    g_cmd_set_rate(&r.g, 0, 0.5, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 300);
+    eddy_state_t s;
+    g_state(&r.g, &s);
+    s.state[0] = CH_PAUSED;
+    rig_init(&r2);
+    g_restore(&r2.g, &s);
+    double before = g_delivered_ml(&r2.g, 0);
+    ASSERT(g_cmd_resume(&r2.g, 0) == 0);
+    ASSERT(r2.g.ch[0].state == CH_RUNNING);
+    rig_run(&r2, 180);
+    ASSERT_NEAR(g_delivered_ml(&r2.g, 0) - before, 0.5 * 180 / 3600.0, 0.003);
+}
+
+TEST(test_staged_target_survives_other_preview) {
+    static rig_t r;
+    rig_init(&r);
+    g_cmd_set_rate(&r.g, 0, 1.0, G_RATE_APPLY);
+    g_cmd_set_rate(&r.g, 1, 1.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    g_cmd_start(&r.g, 1);
+    rig_run(&r, G_PRIME_S + 60);
+    ASSERT(g_cmd_set_rate(&r.g, 0, 3.0, G_RATE_STAGED) == 0);
+    int steps = r.g.ig.staged_steps;
+    double interval = r.g.ig.staged_interval_s;
+    ASSERT(g_cmd_set_rate(&r.g, 1, 0.2, G_RATE_PREVIEW) == 0);
+    rig_run(&r, steps * interval + 10);
+    ASSERT_NEAR(r.g.ch[0].rate, 3.0, 1e-9);
+}
+
+TEST(test_alarm_marks_state_changed) {
+    static rig_t r;
+    rig_init(&r);
+    g_cmd_set_rate(&r.g, 0, 1.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 60);
+    r.sensor_dead[0] = 1;
+    int seen = 0;
+    for (int k = 0; k < 100 && !seen; k++) {
+        rig_run(&r, 0.01);
+        if (r.out.state_changed) seen = 1;
+    }
+    ASSERT(seen);
+}
+
+TEST(test_trial_mode_off_stops_latched_channels) {
+    static rig_t r;
+    rig_init(&r);
+    g_set_trial_mode(&r.g, 1);
+    g_cmd_set_rate(&r.g, 0, 5.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 300);
+    sim_set_occlusion(&r.sim, 0, 1);
+    rig_run(&r, 120);
+    ASSERT(r.g.ch[0].state == CH_RUNNING);
+    g_set_trial_mode(&r.g, 0);
+    ASSERT(r.g.ch[0].state == CH_ALARM);
+}
+
+TEST(test_resume_from_paused_clears_latched_bits) {
+    static rig_t r;
+    rig_init(&r);
+    g_set_trial_mode(&r.g, 1);
+    g_cmd_set_rate(&r.g, 0, 5.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 300);
+    sim_set_occlusion(&r.sim, 0, 1);
+    rig_run(&r, 120);
+    g_cmd_pause(&r.g, 0);
+    g_set_trial_mode(&r.g, 0);
+    sim_set_occlusion(&r.sim, 0, 0);
+    ASSERT(g_cmd_resume(&r.g, 0) == 0);
+    ASSERT(r.g.ch[0].alarms == 0);
+}
+
+TEST(test_rate_bounds) {
+    static rig_t r;
+    rig_init(&r);
+    ASSERT(g_cmd_set_rate(&r.g, 0, 1e6, G_RATE_APPLY) == -EINVAL);
+    ASSERT(g_cmd_set_rate(&r.g, 0, NAN, G_RATE_APPLY) == -EINVAL);
+    ASSERT(g_cmd_set_rate(&r.g, 0, INFINITY, G_RATE_APPLY) == -EINVAL);
+    ASSERT(g_cmd_set_rate(&r.g, 0, G_MAX_RATE_MLH, G_RATE_APPLY) == 0);
+}
+
+TEST(test_new_syringe_leaves_empty) {
+    static rig_t r;
+    rig_init(&r);
+    const syringe_t *s[2] = {syringe_by_ml(20), syringe_by_ml(20)};
+    double fill[2] = {0.6, 20.0};
+    line_geom_t geom = {{0.5, 0.5}, 1.0, {37.8, 37.8}};
+    g_init(&r.g, s, fill, &geom);
+    g_cmd_set_rate(&r.g, 0, 1.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 600);
+    ASSERT(r.g.ch[0].state == CH_EMPTY);
+    ASSERT(g_cmd_new_syringe(&r.g, 0, 20) == 0);
+    ASSERT(r.g.ch[0].state == CH_IDLE);
+    ASSERT(r.g.ch[0].alarms == 0);
+    ASSERT_NEAR(g_remaining_ml(&r.g, 0), 20.0, 0.001);
+}
+
+TEST(test_restore_drops_power_bit) {
+    static rig_t r;
+    rig_init(&r);
+    eddy_state_t s;
+    g_state(&r.g, &s);
+    s.alarms[1] = AL_POWER;
+    g_restore(&r.g, &s);
+    ASSERT((r.g.ch[1].alarms & AL_POWER) == 0);
+    ASSERT(g_cmd_start(&r.g, 1) == 0);
+}
+
 int main(void) {
+    RUN(test_resume_after_restore_never_primes);
+    RUN(test_staged_target_survives_other_preview);
+    RUN(test_alarm_marks_state_changed);
+    RUN(test_trial_mode_off_stops_latched_channels);
+    RUN(test_resume_from_paused_clears_latched_bits);
+    RUN(test_rate_bounds);
+    RUN(test_new_syringe_leaves_empty);
+    RUN(test_restore_drops_power_bit);
     RUN(test_sd2_baseline_waits_for_settled_pressure);
     RUN(test_trial_mode_logs_without_stopping);
     RUN(test_start_primes_then_runs);

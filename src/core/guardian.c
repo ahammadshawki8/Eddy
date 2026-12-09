@@ -1,6 +1,7 @@
 #include "guardian.h"
 
 #include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -63,6 +64,7 @@ static int busy(const g_channel_t *c) { return c->state == CH_ALARM || c->state 
 
 static void enter_running(guardian_t *g, int i) {
     g_channel_t *c = &g->ch[i];
+    c->has_run = 1;
     c->state = CH_RUNNING;
     doser_set_rate(&c->doser, c->rate);
     doser_start(&c->doser);
@@ -71,11 +73,15 @@ static void enter_running(guardian_t *g, int i) {
 
 int g_cmd_start(guardian_t *g, int i) {
     g_channel_t *c = &g->ch[i];
-    if (busy(c) || c->alarms) return -EBUSY;
+    if (busy(c) || (c->alarms & ~AL_POWER)) return -EBUSY;
     if (c->state == CH_RUNNING || c->state == CH_PRIMING) return 0;
     c->started_ms = g->t_ms;
-    if (!lm_ready(&c->lm)) {
+    g->dirty = 1;
+    /* Priming happens only before the line is connected: a fresh channel that has
+     * delivered nothing yet. Never after a pause, an alarm or a power restore. */
+    if (!lm_ready(&c->lm) && c->state == CH_IDLE && !c->has_run) {
         c->state = CH_PRIMING;
+        c->has_run = 1;
         c->prime_left_s = G_PRIME_S;
         doser_set_rate(&c->doser, G_PRIME_RATE_MLH);
         doser_start(&c->doser);
@@ -92,6 +98,7 @@ int g_cmd_pause(guardian_t *g, int i) {
         doser_pause(&c->doser);
         c->state = CH_PAUSED;
         c->stage_left = 0;
+        g->dirty = 1;
         push_event(g, EV_CMD, i, 0, "pause");
     }
     return 0;
@@ -100,17 +107,15 @@ int g_cmd_pause(guardian_t *g, int i) {
 int g_cmd_resume(guardian_t *g, int i) {
     g_channel_t *c = &g->ch[i];
     if (c->state == CH_EMPTY) return -EBUSY;
-    if (c->state == CH_ALARM) {
-        push_event(g, EV_CLEAR, i, c->alarms, "alarm acknowledged");
-        c->alarms = 0;
-    } else if (c->state != CH_PAUSED) {
-        return 0;
+    if (c->state != CH_ALARM && c->state != CH_PAUSED) return 0;
+    uint32_t latched = c->alarms & ~AL_POWER;
+    if (latched) {
+        push_event(g, EV_CLEAR, i, latched, "alarm acknowledged");
+        c->alarms &= AL_POWER;
     }
-    if (!lm_ready(&c->lm)) {
-        c->state = CH_PAUSED;
-        return g_cmd_start(g, i);
-    }
-    enter_running(g, i);
+    c->started_ms = g->t_ms;
+    g->dirty = 1;
+    enter_running(g, i); /* never primes: the line may already be connected */
     push_event(g, EV_CMD, i, 0, "resume");
     return 0;
 }
@@ -141,7 +146,7 @@ static void ig_compute(guardian_t *g, int i, double rate) {
 
 int g_cmd_set_rate(guardian_t *g, int i, double rate, int mode) {
     g_channel_t *c = &g->ch[i];
-    if (rate < 0) return -EINVAL;
+    if (!isfinite(rate) || rate < 0 || rate > G_MAX_RATE_MLH) return -EINVAL;
     if (busy(c) || c->state == CH_PAUSED) return -EBUSY;
     int other_flowing = g->ch[1 - i].state == CH_RUNNING || g->ch[1 - i].state == CH_PRIMING;
     int flowing = c->state == CH_RUNNING || c->state == CH_PRIMING;
@@ -154,11 +159,13 @@ int g_cmd_set_rate(guardian_t *g, int i, double rate, int mode) {
         c->stage_left = g->ig.staged_steps;
         c->stage_delta = (rate - c->rate) / g->ig.staged_steps;
         c->stage_interval_s = g->ig.staged_interval_s;
+        c->stage_target = rate;
         c->stage_next_ms = g->t_ms; /* first step now */
         return 0;
     }
     c->stage_left = 0;
     c->rate = rate;
+    g->dirty = 1;
     if (c->state == CH_RUNNING) {
         doser_set_rate(&c->doser, rate);
         channel_reset_detection(c, g->t_ms);
@@ -233,7 +240,7 @@ static void channel_tick(guardian_t *g, int i, const press_sample_t *in, g_out_t
     if (c->state == CH_RUNNING && c->stage_left > 0 && g->t_ms >= c->stage_next_ms) {
         c->rate += c->stage_delta;
         c->stage_left--;
-        if (c->stage_left == 0) c->rate = g->ig.to;
+        if (c->stage_left == 0) c->rate = c->stage_target;
         doser_set_rate(&c->doser, c->rate);
         channel_reset_detection(c, g->t_ms);
         c->stage_next_ms = g->t_ms + (uint64_t)(c->stage_interval_s * 1000.0);
@@ -266,7 +273,13 @@ static void co_occlusion_check(guardian_t *g) {
 
 void g_tick(guardian_t *g, uint64_t t_ms, const press_sample_t in[2], g_out_t *out) {
     uint32_t before[EDDY_CHANNELS];
+    ch_state_t st_before[EDDY_CHANNELS];
+    double rate_before[EDDY_CHANNELS];
     memset(out, 0, sizeof *out);
+    for (int i = 0; i < EDDY_CHANNELS; i++) {
+        st_before[i] = g->ch[i].state;
+        rate_before[i] = g->ch[i].rate;
+    }
     g->t_ms = t_ms;
     for (int i = 0; i < EDDY_CHANNELS; i++) before[i] = g->ch[i].alarms;
     for (int i = 0; i < EDDY_CHANNELS; i++) channel_tick(g, i, &in[i], out);
@@ -276,6 +289,12 @@ void g_tick(guardian_t *g, uint64_t t_ms, const press_sample_t in[2], g_out_t *o
         g_channel_t *c = &g->ch[i];
         if (c->state == CH_RUNNING || c->state == CH_PRIMING || doser_backoff_pending(&c->doser))
             out->motor_enable = 1;
+    }
+    out->state_changed = g->dirty;
+    g->dirty = 0;
+    for (int i = 0; i < EDDY_CHANNELS; i++) {
+        if (g->ch[i].alarms != before[i] || g->ch[i].state != st_before[i] || g->ch[i].rate != rate_before[i])
+            out->state_changed = 1;
     }
     g->heartbeat ^= 1;
     out->heartbeat_level = g->heartbeat;
@@ -307,14 +326,16 @@ void g_restore(guardian_t *g, const eddy_state_t *s) {
         doser_init(&c->doser, c->syringe, fill);
         c->doser.position_steps = (int64_t)(s->delivered_ml[i] * c->doser.spm + 0.5);
         c->rate = s->rate[i];
-        c->alarms = s->alarms[i];
+        c->alarms = s->alarms[i] & ~AL_POWER; /* power state is re-read, not restored */
         ch_state_t st = (ch_state_t)s->state[i];
+        c->has_run = s->delivered_ml[i] > 0 || st != CH_IDLE; /* restored lines are connected */
         if (st == CH_RUNNING || st == CH_PRIMING) st = CH_PAUSED;
         c->state = st;
         doser_pause(&c->doser);
         if (st == CH_IDLE) c->doser.mode = DOSER_IDLE;
     }
     push_event(g, EV_RESTORE, -1, 0, "state restored, channels paused");
+    g->dirty = 1;
 }
 
 void g_power_event(guardian_t *g, int mains_ok) {
@@ -325,4 +346,38 @@ void g_power_event(guardian_t *g, int mains_ok) {
         else g->ch[i].alarms |= AL_POWER;
     }
     push_event(g, EV_POWER, -1, AL_POWER, mains_ok ? "mains restored" : "on battery");
+}
+
+void g_set_trial_mode(guardian_t *g, int on) {
+    g->trial_mode = on;
+    if (on) return;
+    /* leaving trial mode: any channel still running with latched detector alarms stops now */
+    for (int i = 0; i < EDDY_CHANNELS; i++) {
+        g_channel_t *c = &g->ch[i];
+        uint32_t det = c->alarms & (AL_THRESHOLD | AL_SD2 | AL_RESIDUAL | AL_CO_OCCLUSION);
+        if (det && (c->state == CH_RUNNING || c->state == CH_PRIMING)) {
+            doser_pause(&c->doser);
+            doser_backoff(&c->doser, BACKOFF_ML);
+            c->state = CH_ALARM;
+            c->stage_left = 0;
+            push_event(g, EV_ALARM, i, det, "trial mode ended with alarms latched");
+        }
+    }
+    g->dirty = 1;
+}
+
+/* Fit a new, full syringe: allowed when the channel is idle or empty. Keeps the learned
+ * line model, so the next start runs at the set rate without priming. */
+int g_cmd_new_syringe(guardian_t *g, int ch, int ml) {
+    g_channel_t *c = &g->ch[ch];
+    const syringe_t *s = syringe_by_ml(ml);
+    if (!s) return -EINVAL;
+    if (c->state != CH_IDLE && c->state != CH_EMPTY) return -EBUSY;
+    c->syringe = s;
+    doser_init(&c->doser, s, s->nominal_ml);
+    c->alarms &= AL_POWER;
+    c->state = CH_IDLE;
+    push_event(g, EV_STATE, ch, 0, "new syringe fitted");
+    g->dirty = 1;
+    return 0;
 }

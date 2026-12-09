@@ -109,14 +109,8 @@ static void handle(world_t *w, const char *line) {
         if (!rc && proto_ig(&w->g, w->t, out, sizeof out) > 0) emit(out);
         break;
     case CMD_SYRINGE:
-        if (w->g.ch[c.ch].state == CH_IDLE && syringe_by_ml((int)c.value)) {
-            w->syringe_ml[c.ch] = (int)c.value;
-            const syringe_t *s = syringe_by_ml((int)c.value);
-            w->g.ch[c.ch].syringe = s;
-            doser_init(&w->g.ch[c.ch].doser, s, s->nominal_ml);
-        } else {
-            rc = -1;
-        }
+        rc = g_cmd_new_syringe(&w->g, c.ch, (int)c.value);
+        if (!rc) w->syringe_ml[c.ch] = (int)c.value;
         break;
     case CMD_OCCLUDE:
         sim_set_occlusion(&w->sim, c.ch, c.flag);
@@ -126,7 +120,7 @@ static void handle(world_t *w, const char *line) {
         break;
     case CMD_SPEED: w->speed = c.value; break;
     case CMD_POWER: g_power_event(&w->g, c.flag); break;
-    case CMD_TRIAL: w->g.trial_mode = c.flag; break;
+    case CMD_TRIAL: g_set_trial_mode(&w->g, c.flag); break; /* simulator only: the Pi bridge must not accept it */
     case CMD_SENSOR: w->sensor_dead[c.ch] = !c.flag; break;
     case CMD_REBOOT: {
         /* simulate a full power loss: lose all memory, recover from the journal */
@@ -216,7 +210,7 @@ int main(int argc, char **argv) {
                 j_encode_event(w.jseq++, w.t, (uint32_t)e.kind, e.ch, e.detail, &r);
                 journal_append(&w, &r, 1);
             }
-            if (w.t >= next_state) {
+            if (w.t >= next_state || go.state_changed) { /* snapshot at 1 Hz and on every change */
                 eddy_state_t st;
                 jrec_t r[2];
                 g_state(&w.g, &st);

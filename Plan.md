@@ -131,7 +131,7 @@ When the answers arrive: update this table, the C1 config, and the pitch wording
 | Raspberry Pi 4 B (QNX 8) | Everything | Main controller |
 | 2x A4988 | Pi GPIO (STEP/DIR), ENABLE via Arduino | Stepper drivers; ENABLE pulled up by default = motors off |
 | 2x HX710B + MPS20N0040D | Pi GPIO (bit-banged CLK/DATA) | Line pressure, one per channel |
-| Arduino | Pi heartbeat GPIO, A4988 ENABLE, buzzer | Independent safety supervisor |
+| Arduino | Pi heartbeat GPIO, A4988 ENABLE, buzzer | Independent safety supervisor. 10 kOhm pull-downs on D2 and D3, 10 kOhm pull-up on EN |
 | Owned motor driver + 2x gear motor | Arduino or Pi GPIO | Automatic tube clamps |
 | Resistor divider from 12 V rail | Pi GPIO (3.3 V max) | Mains-fail interrupt |
 | Battery + Schottky diodes | 12 V rail and Pi supply | Ride-through and power-cut demo |

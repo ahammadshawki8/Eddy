@@ -78,14 +78,26 @@ export async function startServer({ port = 8080, spawn, pi } = {}) {
   const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
-      res.write(`data: ${JSON.stringify({ t: 'link', up: !!upstream })}\n\n`);
       for (const l of recentEvt) res.write(`data: ${l}\n\n`);
       for (const l of recentTel) res.write(`data: ${l}\n\n`);
+      // link status last, so a replay of old telemetry never looks live
+      res.write(`data: ${JSON.stringify({ t: 'link', up: !!upstream })}\n\n`);
       clients.add(res);
       req.on('close', () => clients.delete(res));
       return;
     }
     if (req.method === 'POST' && req.url === '/cmd') {
+      // Commands only from this dashboard: JSON content type (forces a CORS preflight
+      // that we never approve) and, when the browser sends one, a local Origin.
+      const origin = req.headers.origin;
+      if (origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+        res.writeHead(403, { 'content-type': 'application/json' });
+        return res.end('{"error":"commands are accepted only from the local dashboard"}');
+      }
+      if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) {
+        res.writeHead(415, { 'content-type': 'application/json' });
+        return res.end('{"error":"expected application/json"}');
+      }
       let body = '';
       req.on('data', (c) => { body += c; if (body.length > 4096) req.destroy(); });
       req.on('end', () => {

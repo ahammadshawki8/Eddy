@@ -7,6 +7,8 @@
 //   D9  -> buzzer
 //   D13 -> on-board LED (lit while motors are allowed)
 //   GND -> Pi GND and A4988 GND
+// Fit 10 kOhm pull-down resistors from D2 and D3 to GND: if the Pi is off or unplugged,
+// floating inputs must read LOW (no enable request, no heartbeat edges), never HIGH.
 #include "supervisor_logic.h"
 
 const uint8_t PIN_HEARTBEAT = 2;
@@ -20,8 +22,8 @@ volatile uint32_t lastEdgeMs = 0;
 void onHeartbeat() { lastEdgeMs = millis(); }
 
 void setup() {
-  pinMode(PIN_HEARTBEAT, INPUT);
-  pinMode(PIN_ENABLE_REQ, INPUT);
+  pinMode(PIN_HEARTBEAT, INPUT);   // external 10 kOhm pull-down required
+  pinMode(PIN_ENABLE_REQ, INPUT);  // external 10 kOhm pull-down required
   pinMode(PIN_EN_OUT, OUTPUT);
   digitalWrite(PIN_EN_OUT, HIGH);  // drivers disabled
   pinMode(PIN_BUZZER, OUTPUT);

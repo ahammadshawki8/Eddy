@@ -12,6 +12,8 @@ const state = {
   mainsCut: false,
   pendingChange: null, // { ch, rate }
   silencedUntil: 0,
+  silencedKey: '',
+  lastTelAt: 0,
   successUntil: 0,
   lastAlarmKey: '',
 };
@@ -102,7 +104,7 @@ $('#mains').addEventListener('click', (e) => {
   send({ c: 'power', mains: !state.mainsCut });
 });
 $('#reboot').addEventListener('click', () => send({ c: 'reboot' }));
-$('#silence').addEventListener('click', () => { state.silencedUntil = Date.now() + 120000; renderAlarm(); });
+$('#silence').addEventListener('click', () => { state.silencedUntil = Date.now() + 120000; state.silencedKey = state.lastAlarmKey; renderAlarm(); });
 
 // ---------- transport ----------
 async function send(cmd) {
@@ -136,12 +138,13 @@ function onLink(up) {
   const el = $('#link');
   el.textContent = up ? (state.sim ? 'Simulator connected' : 'Pump connected') : 'Pump not connected';
   el.className = `badge ${up ? 'badge-on' : 'badge-off'}`;
+  renderAlarm();
 }
 
 function onTel(t) {
   state.tel = t;
   state.sim = t.sim;
-  onLink(true);
+  state.lastTelAt = Date.now();
   $('#sim-badge').hidden = !t.sim;
   $('#simpanel').hidden = !t.sim;
   const p = $('#power');
@@ -172,7 +175,7 @@ function renderChannel(c) {
   $('[data-act="start"]', card).disabled = !can(['IDLE']);
   $('[data-act="pause"]', card).disabled = !can(['RUNNING', 'PRIMING']);
   $('[data-act="resume"]', card).disabled = !can(['PAUSED', 'ALARM']);
-  $('select[name="syringe"]', card).disabled = c.state !== 'IDLE';
+  $('select[name="syringe"]', card).disabled = !['IDLE', 'EMPTY'].includes(c.state);
   $('select[name="syringe"]', card).value = String(c.syringe);
   drawSpark($('.spark', card), state.hist[c.id], c.id === 'A' ? '--drug-a' : '--drug-b');
 }
@@ -253,6 +256,9 @@ function renderAlarm() {
     if (HIGH.has(a)) high = true;
   }));
   if (t.power !== 'MAINS') items.push('Mains power lost: running on battery.');
+  const quietFor = Math.round((Date.now() - state.lastTelAt) / 1000);
+  if (!state.linkUp) { items.push('Pump not connected: this screen is not live.'); }
+  else if (quietFor > 2) { items.push(`No data from the pump for ${quietFor} s: this screen may be out of date.`); }
   if (!items.length) {
     box.hidden = true;
     clearInterval(beepTimer); beepTimer = null;
@@ -260,9 +266,11 @@ function renderAlarm() {
   }
   box.hidden = false;
   box.className = `alarm ${high ? 'flash' : 'medium'}`;
-  $('#alarm-text').textContent = items.join(' ') + (high ? ' Check the line, then press Resume.' : '');
-  const key = items.join('|');
-  const silenced = Date.now() < state.silencedUntil;
+  const empty = t.ch.some((c) => c.alarms.includes('EMPTY'));
+  const action = empty ? ' Fit a new syringe (choose its size on the channel).' : ' Check the line, then press Resume.';
+  $('#alarm-text').textContent = items.join(' ') + (high ? action : '');
+  const key = items.filter((x) => !x.startsWith('No data')).join('|');
+  const silenced = Date.now() < state.silencedUntil && key === state.silencedKey; /* new alarms are never pre-silenced */
   if (key !== state.lastAlarmKey) { state.lastAlarmKey = key; if (!silenced) beep(); }
   if (!beepTimer && !silenced) beepTimer = setInterval(() => { if (Date.now() >= state.silencedUntil) beep(); }, 10000);
   if (silenced) { clearInterval(beepTimer); beepTimer = null; }
@@ -326,3 +334,6 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 4000);
 }
+
+// stale-data watchdog: re-check the banner every second
+setInterval(renderAlarm, 1000);
