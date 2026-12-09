@@ -212,18 +212,18 @@ If Saturday finishes everything, Sunday's in-person day is dropped and the rest 
 
 **Software head start (Shawki, 10 to 11 Dec), in order**
 - [ ] QNX SDP 8.0 on the laptop + a virtual QNX target (QEMU or VM)
-- [ ] Rig simulator: a process that pretends to be the hardware (pressure from syringe/tubing compliance, flow, occlusion on command, transport delay along the line), so every feature is testable without the Pi
-- [ ] Hardware abstraction: one interface for "read pressure", "step motor", "power-fail event"; simulator and real-Pi backends behind it
+- [x] Rig simulator: a process that pretends to be the hardware (pressure from syringe/tubing compliance, flow, occlusion on command, transport delay along the line), so every feature is testable without the Pi
+- [x] Hardware abstraction: one interface for "read pressure", "step motor", "power-fail event"; simulator and real-Pi backends behind it
 - [ ] `/dev/press0..1` resource manager (real HX710B bit-bang backend written now, tested on Saturday)
-- [ ] doser (SCHED_FIFO, timer pulses), guardian (threshold detector, STOP authority)
-- [ ] C2 line model, C3 detectors (threshold, 2xSD, residual, co-occlusion)
-- [ ] C1 Interaction Guard (transport model, warning, staged change)
+- [x] doser (SCHED_FIFO, timer pulses), guardian (threshold detector, STOP authority)
+- [x] C2 line model, C3 detectors (threshold, 2xSD, residual, co-occlusion)
+- [x] C1 Interaction Guard (transport model, warning, staged change)
 - [ ] `/dev/journal`, power-fail handler, stateful paused resume; custom IFS in the virtual target
 - [ ] HAM recovery and secpol policy (verify in the virtual target; T1 on the Pi confirms)
-- [ ] Web dashboard with the Eddy avatar states
-- [ ] Safety-case runner and fault-injection tests (run against the simulator first)
-- [ ] Trial logger + CSV export; analysis scripts for the charts
-- [ ] Arduino supervisor firmware and gear-motor clamp control
+- [x] Web dashboard with the Eddy avatar states
+- [x] Safety-case runner and fault-injection tests (run against the simulator first)
+- [x] Trial logger + CSV export; analysis scripts for the charts
+- [x] Arduino supervisor firmware and gear-motor clamp control
 - [ ] Cross-compile everything for the Pi (aarch64)
 
 **Field-day checklists**
@@ -406,7 +406,9 @@ Never cut: C1, C2, C3 sweep at 0.5 and 1 mL/h, C5, C6, the real-hardware demo.
 
 ## 16. Current status
 
-Phase: design locked, Tier 0 not started. No hardware bought. No code written.
+Software head start mostly done on branch `feat/software` (10 Dec): portable C control core with 60+ host tests (rig simulator, doser, RLS line model, detectors, Interaction Guard, journal, guardian), host simulator, one-screen dashboard with the Eddy avatar, trial runner + charts, live safety case (7 of 7 simulator checks pass; 3 need the rig or QNX), Arduino supervisor (compiles), incident narrative tool. QNX processes (resource manager, dosers, guardian, bridge, HAM, secpol, IFS) are blocked on installing the QNX SDP; the HX710B bench tool is written but not yet compiled. Simulated sweep: Eddy alarm median 40 / 23 / 14 s at 0.25 / 0.5 / 1 mL/h, 2xSD 60 / 43 / 38 s, fixed threshold none / none / 62 min (simulated, not bench data).
+
+How to run: `make test`; `make hostsim`; `node dashboard/server.mjs --sim` then http://localhost:8080; `node safety/run_safety.mjs --sim`; `node tools/trials/run_trials.mjs --sim --rate 1 --n 10 --out data/sim_trials.csv`; `python tools/analysis/plot_trials.py data/sim_trials.csv docs/results`.
 
 ## 17. Progress log
 
@@ -427,3 +429,4 @@ Phase: design locked, Tier 0 not started. No hardware bought. No code written.
 | 9 Dec 2026 | Shawki | Parts ordered online on Thursday for delivery to Ashfaq (electronics) and Shawki (syringes); T2/T3 can run on Friday at Ashfaq's home; store visits only as fallback |
 | 9 Dec 2026 | Shawki | Final schedule: electronics ordered online tonight; Ashfaq buys hardware and fluid parts on 10 Dec; Discord sessions on 10 and 11 Dec nights for Pi setup and sensor tests; build day Sat 12 Dec at BUET; Sun 13 Dec kept as a backup day; submit Mon or Tue |
 | 9 Dec 2026 | Shawki | Printed chassis designed in Blender (`hardware/cad/`): motor mount, end block, carriage, flange clamps, clamp cam; about 240 g. Needs the architecture-friend review, then STLs to the printer friend by 10 Dec evening |
+| 10 Dec 2026 | Shawki | Software head start: core + simulator + dashboard + trials + safety case + Arduino supervisor + narrative tool (branch feat/software). Waiting on QNX SDP install for the QNX processes |
