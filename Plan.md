@@ -191,6 +191,15 @@ Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; cou
 
 Order matters: finish a tier before starting the next. If behind, cut from the bottom of the cut list (section 11). Hardware and software run in parallel inside each tier.
 
+**10 Dec meetup at BUET (both of you, laptops and all hardware together):**
+- 10:00: call BDTronics (01974 277 797, opens 10:00, closed Friday) and ElectronicsBD (+880 1641-757175, support from 10:30) to confirm stock and walk-in pickup. Walk-in is not confirmed on either website.
+- Morning, Ashfaq: one trip to BDTronics, 77/1 Fakirapool, Motijheel (2x HX710B, 2x 17HS4023, 2x A4988, 2x 5-8 mm couplers), then Nawabpur hardware market nearby (M8 rod, nuts, washers, 608 bearings, grease, L-brackets, screws, wood base), plus small parts (buzzer, LEDs, buttons, caps, resistors, Schottky diodes). Backup for electronics: ElectronicsBD, Shop 440-441, 3rd floor, Farmview Supermarket, Farmgate.
+- Morning, Shawki: flash QNX on the Pi at BUET, run the T1 checks, set up the toolchain, start the HX710B reader.
+- Syringes, stopcocks and extension lines: surgical shops and pharmacies around Dhaka Medical College / Bakshibazar, next to BUET (walk; stock not verified).
+- Afternoon: T2 and T3 together on the real sensors, then Tier 1 build.
+- Buy everything on 10 Dec rather than after the gate: BDTronics is closed on Friday, and every fallback swaps only the sensor, so the rest of the parts are needed either way.
+- 3D prints cannot be ready on 10 Dec: use a hand-made wooden carriage first, and send the print files once the carriage design is tested.
+
 **Where the hardware lives:** all hardware is at Ashfaq's home; Shawki has no Pi. Shawki develops against a virtual QNX target and a simulated sensor, cross-compiles for the Pi, and sends binaries to Ashfaq to run. Real-hardware integration and debugging happen in person at Ashfaq's home in planned sessions:
 - Session 1, 11 Dec evening: pressure driver, doser and first end-to-end occlusion alarm on the real rig
 - Session 2, 13 Dec (rental pump day): two channels, Interaction Guard dye test, power-cut recovery, HAM, secpol, Arduino supervisor
