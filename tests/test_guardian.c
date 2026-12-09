@@ -360,7 +360,22 @@ TEST(test_restore_drops_power_bit) {
     ASSERT(g_cmd_start(&r.g, 1) == 0);
 }
 
+
+TEST(test_no_false_alarm_after_long_idle) {
+    static rig_t r;
+    rig_init(&r);
+    rig_run(&r, 8 * 60); /* pumps idle, sensors reporting noise */
+    g_cmd_set_rate(&r.g, 0, 1.0, G_RATE_APPLY);
+    g_cmd_set_rate(&r.g, 1, 2.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    g_cmd_start(&r.g, 1);
+    rig_run(&r, G_PRIME_S + 20 * 60);
+    ASSERT(r.g.ch[0].alarms == 0);
+    ASSERT(r.g.ch[1].alarms == 0);
+}
+
 int main(void) {
+    RUN(test_no_false_alarm_after_long_idle);
     RUN(test_resume_after_restore_never_primes);
     RUN(test_staged_target_survives_other_preview);
     RUN(test_alarm_marks_state_changed);

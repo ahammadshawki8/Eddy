@@ -209,7 +209,9 @@ static void channel_tick(guardian_t *g, int i, const press_sample_t *in, g_out_t
         double dt_s = c->last_sample_ms ? (in->t_ms - c->last_sample_ms) / 1000.0 : 0.1;
         c->last_sample_ms = in->t_ms;
         c->last_p = in->mmhg;
-        lm_update(&c->lm, in->mmhg, q, dt_s);
+        /* learn only while flowing: an idle line carries no information, and fitting
+         * pure sensor noise corrupts the model (false alarms after a long idle) */
+        if (flowing) lm_update(&c->lm, in->mmhg, q, dt_s);
         c->hist[c->hist_head] = in->mmhg;
         c->hist_head = (c->hist_head + 1) % G_HIST;
         if (c->hist_n < G_HIST) c->hist_n++;
