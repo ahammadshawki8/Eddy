@@ -19,6 +19,7 @@ cmd //c "call $SDPENV >nul && cd /d $VMW && mkqnximage --type=qemu --ssh-ident=n
   echo "lib/libham.so.2=usr/lib/libham.so.2"
   echo "[uid=0 gid=0 perms=755] bin/ham=usr/sbin/ham"
   echo "[uid=0 gid=0 perms=755] bin/hamctrl=usr/sbin/hamctrl"
+  [ "$MODE" = demo ] && echo "[uid=0 gid=0 perms=644] eddy/demo=../../qnx/vm/run_on_boot.sh"
 } > "$VM/local/snippets/system_files.custom"
 grep -q run_on_boot "$VM/local/snippets/post_start.custom" || \
   printf '\nsh /system/eddy/run_on_boot.sh\n' >> "$VM/local/snippets/post_start.custom"
@@ -31,6 +32,14 @@ rm -f qemu.out
   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:7070-:7070 -device virtio-net-pci,netdev=n0 \
   -serial file:qemu.out -display none -monitor none &
 QPID=$!
+if [ "$MODE" = demo ]; then
+  # MODE=demo: Eddy under HAM on the simulated rig; the VM keeps running.
+  # Dashboard: node dashboard/server.mjs --pi 127.0.0.1   Stop: taskkill //F //IM qemu-system-x86_64.exe
+  i=0; until grep -q EDDY_DEMO_READY qemu.out 2>/dev/null || [ $i -ge 120 ]; do sleep 2; i=$((i+1)); done
+  grep -E "EDDY ON QNX|ham|simrig|press_rm|doser|guardian|bridge|EDDY_DEMO_READY" qemu.out | tail -12
+  grep -q EDDY_DEMO_READY qemu.out
+  exit $?
+fi
 # KEEP=1 leaves the VM running (bridge on localhost:7070 for: node dashboard/server.mjs --pi 127.0.0.1)
 i=0; until grep -q PROCS_DONE qemu.out 2>/dev/null || [ $i -ge 450 ]; do sleep 2; i=$((i+1)); done
 [ -z "$KEEP" ] && kill $QPID 2>/dev/null

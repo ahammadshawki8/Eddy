@@ -2,6 +2,16 @@
 # Runs on the QNX VM at the end of boot (from post_start.custom). Output goes to
 # the serial console, which VirtualBox logs to output/console.log on the host.
 echo "=== EDDY ON QNX: $(uname -a)"
+if [ -e /system/eddy/demo ]; then
+    # demo mode: Eddy on the simulated rig under HAM, bridge on TCP 7070, no tests
+    ham > /data/ham.log 2>&1 &
+    sleep 2
+    /system/eddy/eddy_ham -sim -d /system/eddy -j /data/eddy.journal
+    sleep 2
+    pidin -F "%a %p %P %J %N" | grep -E "ham|simrig|press_rm|doser|guardian|bridge"
+    echo "EDDY_DEMO_READY"
+    exit 0
+fi
 fail=0
 for t in /system/eddy/test_*; do
     echo "== $t"
