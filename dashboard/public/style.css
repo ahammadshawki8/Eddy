@@ -75,9 +75,9 @@ button { font: inherit; color: inherit; }
   background: #fff; box-shadow: var(--shadow); color: var(--ink);
 }
 .brand { justify-self: start; display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; padding: .3rem .5rem; border-radius: 12px; }
-.brand:hover { background: var(--field); }
-.brand .badge { width: 38px; height: 38px; border-radius: 11px; background: #E3F6FD; display: grid; place-items: center; overflow: hidden; }
-.brand .badge .eddy { width: 34px; height: 34px; }
+.brand:hover .wordmark { color: var(--drug-b); }
+.brand .badge { width: 48px; height: 48px; display: grid; place-items: center; overflow: visible; }
+.brand .badge .eddy { width: 48px; height: 48px; }
 .brand .names { display: flex; flex-direction: column; line-height: 1.1; }
 .wordmark { font-size: 1.12rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 .brand .sub { font-size: .74rem; font-weight: 500; color: var(--muted); }
@@ -270,7 +270,7 @@ dialog#ig::backdrop { background: rgba(7, 30, 80, .45); backdrop-filter: blur(3p
 .eddy .shadow { fill: rgba(14, 42, 92, .10); transform-box: fill-box; transform-origin: center; }
 .eddy .eye { fill: #0E2A5C; }
 .eddy .ol { stroke: #123F78; stroke-width: 3.2; stroke-linejoin: round; paint-order: stroke fill; }
-.brand .badge .eddy .ol { stroke-width: 4; }
+.brand .badge .eddy .ol { stroke-width: 3.6; }
 .eddy .glint { fill: #fff; }
 .eddy .sheen { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 2.4; stroke-linecap: round; }
 .eddy .eyes, .eddy .tuft, .eddy .whole, .eddy .face, .eddy .eyes > g { transform-box: fill-box; }
