@@ -35,7 +35,7 @@ In newborn intensive care two or three syringe pumps often feed one IV line. Whe
         whose doser stops answering and raises SENSOR_FAULT when pressure samples stop.
 ```
 
-Only the guardian may command a doser; the bridge only talks to the guardian.
+Only the guardian may command a doser; the bridge only talks to the guardian. The QNX security policy enforces this: the network-facing bridge has no right to connect to a doser channel.
 
 ## Evidence of QNX use
 
@@ -47,6 +47,7 @@ Only the guardian may command a doser; the bridge only talks to the guardian.
 | Real-time scheduling (`SCHED_FIFO`, `SCHED_SPORADIC`) | [`src/qnx/qnx_common.c`](src/qnx/qnx_common.c) `set_fifo()`, `set_sporadic()`; dosers 40, guardian 35, sampler 30, bridge sporadic |
 | High Availability Manager (`ham_attach`, `ham_condition(CONDDEATH)`, `ham_action_restart`) | [`src/qnx/eddy_ham.c`](src/qnx/eddy_ham.c) `watch()` |
 | Direct hardware access (`ThreadCtl(_NTO_TCTL_IO)`, `mmap_device_memory`, `InterruptDisable`, `ClockCycles`) | [`src/qnx/gpio_bcm2711.c`](src/qnx/gpio_bcm2711.c) `gpio_open()`, `hx_read_frame()` (HX710B bit-bang, clock-high phase timed in ns) |
+| Security policy (secpol): one type per process, enforced at boot | [`qnx/secpol/eddy.secpol`](qnx/secpol/eddy.secpol) (recorded by `secpolgenerate`, then `bridge_t` loses `channel_connect:doser_t`); [`qnx/vm/secpol.sh`](qnx/vm/secpol.sh) |
 | Power-loss journal and recovery | [`src/qnx/guardian_proc.c`](src/qnx/guardian_proc.c) `journal_write()` (fsync), `recover()`; [`src/core/journal.c`](src/core/journal.c) |
 | QNX images | [`qnx/vm/run_qemu.sh`](qnx/vm/run_qemu.sh) builds a QNX 8 x86_64 image with `mkqnximage`; the Pi runs the QNX 8 quick start image |
 
@@ -72,6 +73,7 @@ All numbers below are from the simulator or the QNX virtual target and are label
 | Line A blocked | occlusion alarm |
 | All processes killed (power cut) | restored from the journal, channel A PAUSED |
 | press_rm and guardian killed under HAM | HAM restarted both; the guardian restored from the journal |
+| Security policy enforced (`--secpol=secure`) | Eddy runs; a `bridge_t` process opening a doser channel gets "Operation not permitted"; `guardian_t` connects |
 
 The 10 core unit-test programs also pass on QNX 8 (199 checks on the host build).
 

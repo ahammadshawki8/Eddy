@@ -206,7 +206,7 @@ All hardware stays at Ashfaq's home until Saturday. Shawki builds as much softwa
 If Saturday finishes everything, Sunday's in-person day is dropped and the rest happens from home. Fallback if the delivery has not arrived by Saturday morning: Ashfaq picks up at BDTronics, 77/1 Fakirapool, Motijheel (opens 10:00) on the way to BUET.
 
 **Software head start (Shawki, 10 to 11 Dec), in order**
-- [ ] QNX SDP 8.0 on the laptop + a virtual QNX target (QEMU or VM)
+- [x] QNX SDP 8.0 on the laptop + a virtual QNX target (QEMU or VM)
 - [x] Rig simulator: a process that pretends to be the hardware (pressure from syringe/tubing compliance, flow, occlusion on command, transport delay along the line), so every feature is testable without the Pi
 - [x] Hardware abstraction: one interface for "read pressure", "step motor", "power-fail event"; simulator and real-Pi backends behind it
 - [ ] `/dev/press0..1` resource manager (real HX710B bit-bang backend written now, tested on Saturday)
@@ -214,12 +214,12 @@ If Saturday finishes everything, Sunday's in-person day is dropped and the rest 
 - [x] C2 line model, C3 detectors (threshold, 2xSD, residual, co-occlusion)
 - [x] C1 Interaction Guard (transport model, warning, staged change)
 - [ ] `/dev/journal`, power-fail handler, stateful paused resume; custom IFS in the virtual target
-- [ ] HAM recovery and secpol policy (verify in the virtual target; T1 on the Pi confirms)
+- [x] HAM recovery and secpol policy (verify in the virtual target; T1 on the Pi confirms)
 - [x] Web dashboard with the Eddy avatar states
 - [x] Safety-case runner and fault-injection tests (run against the simulator first)
 - [x] Trial logger + CSV export; analysis scripts for the charts
 - [x] Arduino supervisor firmware and gear-motor clamp control
-- [ ] Cross-compile everything for the Pi (aarch64)
+- [x] Cross-compile everything for the Pi (aarch64)
 
 **Field-day checklists**
 
@@ -257,7 +257,7 @@ Sunday bench (10:00 to 17:00):
 - [ ] Ask the medical friend and the BUET Biomedical Engineering department about borrowing a syringe pump for a few hours (no rental)
 
 **Shawki**
-- [ ] Install the QNX SDP 8.0 toolchain on the laptop and set up a virtual QNX target (QEMU or VM) for development without the Pi
+- [x] Install the QNX SDP 8.0 toolchain on the laptop and set up a virtual QNX target (QEMU or VM) for development without the Pi
 - [ ] Write the step-by-step flashing guide and the T1 check commands for Ashfaq
 - [ ] First HX710B reader (mmap'd GPIO bit-bang, frame validation, timestamped samples) plus a test binary that logs readings and clock-high timing; cross-compile for the Pi (aarch64) and send it to Ashfaq
 - [ ] T2 (Ashfaq runs it): HX710B must track linearly to 250 mmHg or more with no clipping
@@ -430,3 +430,4 @@ How to run: `make test`; `make hostsim`; `node dashboard/server.mjs --sim` then 
 | 10 Dec 2026 | Shawki | QNX SDP 8.0 installed (free non-commercial licence). Whole Eddy core cross-compiles for aarch64le and x86_64 with -Werror (`make -C qnx`). On a QNX 8.0 x86_64 VM under QEMU (`sh qnx/vm/run_qemu.sh`): all 10 core test programs pass (183 checks) and eddysim raises the RESIDUAL occlusion alarm about 14 s (simulated) after the block. VirtualBox and QEMU-WHPX hang on this PC (Hyper-V on); QEMU software CPU works. Next: Pi 4 image, QNX-native processes (Tasks 15 to 17) |
 | 10 Dec 2026 | Shawki | Eddy split into QNX processes (simrig, press_rm resource manager at /dev/eddy/press0-1, doser A/B at FIFO 40, guardian at FIFO 35 on a 10 ms timer pulse with fsync journal, bridge on TCP 7070, eddyctl) plus eddy_super, our own supervisor, because HAM is not in the free licence. VM test (`sh qnx/vm/run_qemu.sh`) all pass: doser killed -> channel paused; press_rm killed -> SENSOR_FAULT within 3 s; power cut -> restored PAUSED from journal; eddy_super restarts crashed processes within 2 s. Found and fixed a core false alarm: after an interrupted prime the residual detector trusted a half-learned model; it now waits for the line to settle (block then detected in about 224 s in that case, normal path still about 14 s). Pi 4 image install blocked by a libyuv entitlement error; trying an unmanaged install |
 | 10 Dec 2026 | Shawki | HAM and the Pi 4 quickstart image installed after all (libyuv dependency installed first with the command-line tool). eddy_ham registers every Eddy process with QNX HAM (death condition, restart action); VM test: HAM restarted press_rm and the guardian, which restored from the journal. Pi image (12.5 GB unpacked) streamed to D:/Eddy/qnx_rpi4_eddy.img.gz (2.3 GB) for Raspberry Pi Imager; docs/pi-setup.md has the flash and deploy steps |
+| 10 Dec 2026 | Shawki | Security policy: recorded with secpolgenerate (--secpol=open) while Eddy ran with one type per process, then bridge_t lost channel_connect:doser_t. Enforced boot (--secpol=secure): Eddy runs, bridge_t -> doser refused (Operation not permitted), guardian_t -> doser allowed. Dashboard connected end to end to Eddy on the QNX VM (MODE=demo, bridge on localhost:7070); README rewritten with the QNX evidence table |
