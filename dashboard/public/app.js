@@ -1,9 +1,12 @@
-// Eddy mission control: renders the controller's telemetry and sends commands.
+// Eddy monitor: renders the controller's telemetry and sends commands.
+import { mountEddies, setEddyState } from './eddy-avatar.js';
 const $ = (sel, root = document) => root.querySelector(sel);
 const CH = ['A', 'B'];
 const HIST = 480; // telemetry points kept for the pressure scope (about 2 minutes at 4 Hz)
 const SPEEDS = [1, 10, 60, 600];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const [, eddyLive, eddyDialog] = mountEddies(); // [header badge, diagram, dialog]
+setEddyState(eddyDialog, 'explain');
 
 const state = {
   tel: null, sim: false, linkUp: false,
@@ -169,6 +172,7 @@ function friendlyError(d) {
 
 function onLink(up) {
   state.linkUp = up;
+  state.replayDone = true;
   const el = $('#link');
   $('span', el).textContent = up ? (state.sim ? 'Simulator live' : 'Pump live') : 'Not connected';
   el.className = `st${up ? ' live' : ''}`;
@@ -338,25 +342,16 @@ function renderAlarm() {
 // ---------- Eddy ----------
 function renderEddy() {
   const t = state.tel;
-  const img = $('#eddy-img'), say = $('#eddy-say');
+  const say = $('#eddy-say');
   let pose = 'idle', text = 'Waiting for the pumps to start.';
   const anyAlarm = t && t.ch.some((c) => c.alarms.some((a) => a !== 'POWER'));
-  if (dlg.open) { pose = 'explaining'; text = 'Here is what that change would do to the other drug.'; }
-  else if (anyAlarm) { pose = 'alert'; text = 'I raised an alarm. Details are in the red bar.'; }
-  else if (t && t.ch.some((c) => c.state === 'PRIMING')) { pose = 'processing'; text = 'Priming and learning how this line behaves.'; }
+  if (dlg.open) { pose = 'explain'; text = 'Here is what that change would do to the other drug.'; }
+  else if (anyAlarm) { pose = 'alert'; text = 'I raised an alarm. Details are in the banner below.'; }
+  else if (t && t.ch.some((c) => c.state === 'PRIMING')) { pose = 'process'; text = 'Priming and learning how this line behaves.'; }
   else if (Date.now() < state.successUntil) { pose = 'success'; text = 'Back to normal.'; }
   else if (t && t.ch.some((c) => c.state === 'RUNNING')) { pose = 'idle'; text = 'Watching both drugs in the shared line.'; }
-  else if (t && t.ch.some((c) => c.state === 'PAUSED')) { pose = 'thinking'; text = 'Paused. Press Resume when the line is ready.'; }
-  if (img.getAttribute('href') !== `avatar/${pose}.png`) {
-    img.setAttribute('href', `avatar/${pose}.png`);
-    if (!reduceMotion) {
-      img.classList.remove('pose-change');
-      void img.getBoundingClientRect(); // restart the pop animation
-      img.classList.add('pose-change');
-      setTimeout(() => img.classList.remove('pose-change'), 460);
-    }
-  }
-  img.classList.toggle('alerting', pose === 'alert' && !reduceMotion);
+  else if (t && t.ch.some((c) => c.state === 'PAUSED')) { pose = 'think'; text = 'Paused. Press Resume when the line is ready.'; }
+  setEddyState(eddyLive, pose);
   say.textContent = text;
 }
 
@@ -379,7 +374,8 @@ function describe(e) {
   }
 }
 function onEvent(e) {
-  if (e.kind === 'CLEAR' || e.kind === 'RESTORE') state.successUntil = Date.now() + 6000;
+  // replayed history (before the link status arrives) must not make Eddy react
+  if (state.replayDone && (e.kind === 'CLEAR' || e.kind === 'RESTORE')) state.successUntil = Date.now() + 6000;
   $('#events .empty')?.remove();
   const li = document.createElement('li');
   li.className = `fresh k-${e.kind.toLowerCase()}`;

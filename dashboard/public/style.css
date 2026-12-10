@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; }
 .brand { justify-self: start; display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; padding: .3rem .5rem; border-radius: 12px; }
 .brand:hover { background: var(--field); }
 .brand .badge { width: 38px; height: 38px; border-radius: 11px; background: #E3F6FD; display: grid; place-items: center; overflow: hidden; }
-.brand .badge img { width: 32px; height: 32px; object-fit: contain; transform: translateY(1px); }
+.brand .badge .eddy { width: 34px; height: 34px; }
 .brand .names { display: flex; flex-direction: column; line-height: 1.1; }
 .wordmark { font-size: 1.12rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 .brand .sub { font-size: .74rem; font-weight: 500; color: var(--muted); }
@@ -187,12 +187,6 @@ button { font: inherit; color: inherit; }
 .patient-orbit { fill: none; stroke: #C9D6E4; stroke-width: 1.2; stroke-dasharray: 3 6; transform-box: fill-box; transform-origin: center; animation: orbit 18s linear infinite; }
 @keyframes orbit { to { transform: rotate(360deg); } }
 .patient text { font: 700 16px var(--font); fill: var(--navy); }
-.eddy-holo { transform-box: fill-box; transform-origin: 50% 100%; animation: eddy-float 3.6s ease-in-out infinite; }
-@keyframes eddy-float { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-7px) rotate(1.5deg); } }
-.eddy-holo.pose-change { animation: eddy-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes eddy-pop { 0% { transform: scale(.82) translateY(4px); } 100% { transform: scale(1) translateY(0); } }
-.eddy-holo.alerting { animation: eddy-shake .5s ease-in-out infinite; }
-@keyframes eddy-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
 .bubble { height: 100%; display: flex; align-items: flex-end; justify-content: center; }
 .bubble p { margin: 0; padding: .35rem .8rem; border-radius: 12px; background: var(--navy); color: #fff; font: 600 14px/1.3 var(--font); text-align: center; }
 .line-stats { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: .6rem; margin: 0; padding-top: .6rem; border-top: 1px solid var(--line); }
@@ -232,6 +226,8 @@ button { font: inherit; color: inherit; }
 dialog#ig { border: 0; border-radius: 20px; padding: 1.3rem 1.4rem; max-width: 600px; color: var(--ink); background: #fff; box-shadow: 0 30px 80px rgba(7, 30, 80, .4); }
 dialog#ig::backdrop { background: rgba(7, 30, 80, .45); backdrop-filter: blur(3px); }
 .ig-top { display: flex; align-items: center; gap: .9rem; }
+.ig-eddy { width: 76px; height: 76px; flex: none; }
+.ig-eddy .eddy { width: 100%; height: 100%; }
 .ig-kicker { margin: 0; color: #0B6E92; font-weight: 700; font-size: .8rem; }
 #ig-title { font-size: 1.3rem; }
 .ig-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: 1rem 0 .6rem; }
@@ -263,6 +259,57 @@ dialog#ig::backdrop { background: rgba(7, 30, 80, .45); backdrop-filter: blur(3p
   .log ol { max-height: 260px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .alarm, .alarm.flash .alarm-dot, .patient-orbit, .log li.fresh, .eddy-holo, .st.live .led, .state.RUNNING::before { animation: none !important; }
+  .alarm, .alarm.flash .alarm-dot, .patient-orbit, .log li.fresh, .st.live .led, .state.RUNNING::before { animation: none !important; }
   .booting .card { opacity: 1; transform: none; }
+}
+
+/* ---------- Eddy, vector avatar ---------- */
+.eddy-stage { width: 100%; height: 100%; }
+.eddy-stage .eddy { width: 100%; height: 100%; overflow: visible; }
+.eddy .shadow { fill: rgba(14, 42, 92, .10); transform-box: fill-box; transform-origin: center; }
+.eddy .eye { fill: #0E2A5C; }
+.eddy .eyes, .eddy .tuft, .eddy .whole, .eddy .face { transform-box: fill-box; }
+.eddy .eyes { transform-origin: center; }
+.eddy .tuft { transform-origin: 20% 100%; }
+.eddy .whole { transform-origin: 50% 100%; }
+.eddy .happy-eyes path, .eddy .m-smile, .eddy .m-flat { fill: none; stroke: #0E2A5C; stroke-width: 2.6; stroke-linecap: round; }
+.eddy .m-big, .eddy .m-o { fill: #0E2A5C; }
+.eddy .happy-eyes, .eddy .mouth { display: none; }
+/* default expression */
+.eddy .m-smile { display: inline; }
+.eddy.s-think .m-smile, .eddy.s-process .m-smile, .eddy.s-explain .m-smile, .eddy.s-alert .m-smile { display: none; }
+.eddy.s-think .m-flat, .eddy.s-process .m-flat { display: inline; }
+.eddy.s-explain .m-big { display: inline; }
+.eddy.s-alert .m-o { display: inline; }
+.eddy.s-success .eyes { display: none; }
+.eddy.s-success .happy-eyes { display: inline; }
+
+/* motion: the static logo never moves */
+.eddy:not(.static) .whole { animation: e-float 3.6s ease-in-out infinite; }
+.eddy:not(.static) .shadow { animation: e-shadow 3.6s ease-in-out infinite; }
+.eddy:not(.static) .eyes { animation: e-blink 4.8s infinite; }
+.eddy:not(.static) .tuft { animation: e-sway 3.6s ease-in-out infinite; }
+@keyframes e-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes e-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.8); opacity: .6; } }
+@keyframes e-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes e-sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+/* thinking: eyes glance left and right */
+.eddy.s-think .eyes { animation: e-glance 3.2s ease-in-out infinite; }
+@keyframes e-glance { 0%, 100% { transform: translateX(0); } 25%, 40% { transform: translateX(-2.5px); } 60%, 75% { transform: translateX(2.5px); } }
+/* processing: eyes look up and around, swirl spins a little faster */
+.eddy.s-process .eyes { animation: e-scan 2.4s ease-in-out infinite; }
+.eddy.s-process .tuft { animation: e-sway 1.2s ease-in-out infinite; }
+@keyframes e-scan { 0%, 100% { transform: translate(0, -1.5px); } 33% { transform: translate(-2.5px, -2.5px); } 66% { transform: translate(2.5px, -2.5px); } }
+/* explaining: a small nod */
+.eddy.s-explain .whole { animation: e-nod 1.8s ease-in-out infinite; }
+@keyframes e-nod { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg) translateY(-1px); } 60% { transform: rotate(2deg); } }
+/* alert: wide eyes and a quick shake */
+.eddy.s-alert .eyes { animation: none; transform: scale(1.15); }
+.eddy.s-alert .whole { animation: e-shake .45s ease-in-out infinite; }
+@keyframes e-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+/* success: a happy hop */
+.eddy.s-success .whole { animation: e-hop .9s cubic-bezier(.3, 1.4, .5, 1) infinite; }
+@keyframes e-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px); } }
+@media (prefers-reduced-motion: reduce) {
+  .eddy *, .eddy .whole, .eddy .eyes, .eddy .tuft, .eddy .shadow { animation: none !important; }
 }

@@ -374,7 +374,28 @@ TEST(test_no_false_alarm_after_long_idle) {
     ASSERT(r.g.ch[1].alarms == 0);
 }
 
+
+TEST(test_no_co_occlusion_from_resume_transient) {
+    static rig_t r;
+    rig_init(&r);
+    g_cmd_set_rate(&r.g, 0, 1.0, G_RATE_APPLY);
+    g_cmd_set_rate(&r.g, 1, 2.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    g_cmd_start(&r.g, 1);
+    rig_run(&r, G_PRIME_S + 600);
+    g_cmd_pause(&r.g, 0);
+    g_cmd_pause(&r.g, 1);
+    rig_run(&r, 300); /* pressures decay while paused */
+    g_cmd_resume(&r.g, 0);
+    g_cmd_resume(&r.g, 1);
+    sim_set_occlusion(&r.sim, 0, 1); /* only line A is blocked */
+    rig_run(&r, 120);
+    ASSERT((r.g.ch[1].alarms & AL_CO_OCCLUSION) == 0);
+    ASSERT(r.g.ch[1].state == CH_RUNNING);
+}
+
 int main(void) {
+    RUN(test_no_co_occlusion_from_resume_transient);
     RUN(test_no_false_alarm_after_long_idle);
     RUN(test_resume_after_restore_never_primes);
     RUN(test_staged_target_survives_other_preview);

@@ -262,6 +262,9 @@ static void co_occlusion_check(guardian_t *g) {
     g_channel_t *a = &g->ch[0], *b = &g->ch[1];
     if (a->state != CH_RUNNING || b->state != CH_RUNNING) return;
     if (a->hist_n < G_HIST || b->hist_n < G_HIST) return;
+    /* only once both lines have settled after a start, resume or rate change: two ordinary
+     * start-up rises must not look like one shared blockage */
+    if (!a->det.base_done || !b->det.base_done) return;
     float pa[G_HIST], pb[G_HIST];
     for (int k = 0; k < G_HIST; k++) {
         pa[k] = a->hist[(a->hist_head + k) % G_HIST];

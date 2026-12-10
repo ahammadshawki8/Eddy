@@ -26,7 +26,7 @@
 
   <div class="app">
     <header class="top">
-      <a class="brand" href="/"><span class="badge"><img src="avatar/idle.png" alt=""></span><span class="names"><span class="wordmark">Eddy</span><span class="sub">Infusion monitor</span></span></a>
+      <a class="brand" href="/"><span class="badge" data-eddy="static"></span><span class="names"><span class="wordmark">Eddy</span><span class="sub">Infusion monitor</span></span></a>
       <nav class="tabs" aria-label="Views">
         <a class="tab active" aria-current="page" href="/"><svg class="ic" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-6h4v-2h-5.2L14 14.6 10 1.4 5.6 11H3z"/></svg>Monitor</a>
         <a class="tab" href="safety.html"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5zm-1 13-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 8z"/></svg>Safety case</a>
@@ -71,7 +71,7 @@
             <circle r="46" class="patient-orbit"/>
             <text y="6" text-anchor="middle">Baby</text>
           </g>
-          <image id="eddy-img" href="avatar/idle.png" x="250" y="92" width="100" height="100" class="eddy-holo"/>
+          <foreignObject x="246" y="86" width="108" height="112"><div xmlns="http://www.w3.org/1999/xhtml" id="eddy-stage" class="eddy-stage" data-eddy="live"></div></foreignObject>
           <foreignObject x="150" y="34" width="300" height="60">
             <div xmlns="http://www.w3.org/1999/xhtml" class="bubble"><p id="eddy-say">Waiting for the pumps to start.</p></div>
           </foreignObject>
@@ -155,7 +155,7 @@
 
   <dialog id="ig">
     <div class="ig-top">
-      <img src="avatar/explaining.png" alt="" width="80" height="80">
+      <div class="ig-eddy" data-eddy="live"></div>
       <div>
         <p class="ig-kicker">Interaction Guard</p>
         <h2 id="ig-title"></h2>

@@ -59,7 +59,7 @@
 <body class="scroll">
   <div class="page">
     <header class="top">
-      <a class="brand" href="/"><span class="badge"><img src="avatar/idle.png" alt=""></span><span class="names"><span class="wordmark">Eddy</span><span class="sub">Infusion monitor</span></span></a>
+      <a class="brand" href="/"><span class="badge" data-eddy="static"></span><span class="names"><span class="wordmark">Eddy</span><span class="sub">Infusion monitor</span></span></a>
       <nav class="tabs" aria-label="Views">
         <a class="tab" href="/"><svg class="ic" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-6h4v-2h-5.2L14 14.6 10 1.4 5.6 11H3z"/></svg>Monitor</a>
         <a class="tab active" aria-current="page" href="safety.html"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5zm-1 13-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 8z"/></svg>Safety case</a>
@@ -100,6 +100,8 @@
   </div>
 
   <script type="module">
+    import { mountEddies } from './eddy-avatar.js';
+    mountEddies();
     const $ = (s) => document.querySelector(s);
     const ago = (iso) => {
       if (!iso) return '';
