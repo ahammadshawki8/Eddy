@@ -5,78 +5,153 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Eddy safety case</title>
   <link rel="icon" href="avatar/success.png">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
   <link rel="stylesheet" href="style.css">
   <style>
-    .safety { max-width: 1180px; margin: 0 auto; padding: var(--gap) clamp(12px, 2vw, 28px) 2rem; }
-    .safety .top { margin-bottom: 1rem; }
-    .page-title { color: rgba(255,255,255,.85); font-weight: 600; margin-left: .4rem; }
-    .sheet { background: #fff; border-radius: 16px; padding: 1.2rem 1.4rem; box-shadow: 0 18px 40px rgba(7,30,80,.22); }
-    .safety .top a { color: #fff; }
-    .summary { display: flex; align-items: center; gap: 1rem; margin: .2rem 0 1.2rem; color: var(--slate); }
-    .summary strong { color: var(--ink); font-size: 1.4rem; }
-    .hz { display: grid; grid-template-columns: 3.2rem 1fr minmax(200px, 300px); gap: .2rem 1rem; padding: .85rem 0; border-top: 1.5px solid var(--hair); }
-    .hz-id { font-weight: 800; font-size: 1.1rem; }
-    .hz h2 { font-size: 1rem; }
-    .hz p { margin: .15rem 0; }
-    .hz .cat, .hz .code { color: var(--slate); font-size: .85rem; }
-    .hz .code { font-family: ui-monospace, Consolas, monospace; }
-    .result { text-align: right; }
-    .res-pill { display: inline-block; border-radius: 999px; padding: .1rem .7rem; font-weight: 700; font-size: .85rem; }
-    .res-pass { background: #E1F6EC; color: var(--ok); }
-    .res-fail { background: var(--alarm-high); color: #fff; }
-    .res-not { background: #EEF3F8; color: var(--slate); }
-    .result p { font-size: .85rem; }
-    a { color: var(--ink); }
-    @media (max-width: 800px) { .hz { grid-template-columns: 1fr; } .result { text-align: left; } }
+    .page { min-height: 100vh; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) clamp(12px, 1.6vw, 24px) 2rem; max-width: 1320px; margin: 0 auto; }
+    .hero-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.6rem; padding: 1.3rem 1.5rem; }
+    .score { position: relative; width: 132px; height: 132px; }
+    .score svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .score .track { fill: none; stroke: var(--field); stroke-width: 10; }
+    .score .fill { fill: none; stroke: var(--drug-a); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray .9s ease; }
+    .score .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .score .big { font: 600 2rem var(--mono); line-height: 1; }
+    .score .of { color: var(--muted); font-size: .8rem; }
+    .hero-text h1 { margin: 0 0 .3rem; font-size: 1.6rem; letter-spacing: -.01em; }
+    .hero-text p { margin: 0; color: var(--muted); max-width: 60ch; line-height: 1.5; }
+    .counts { display: grid; gap: .5rem; }
+    .count { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: .5rem .8rem; border-radius: 12px; background: var(--field); min-width: 210px; }
+    .count b { font: 600 1.2rem var(--mono); }
+    .count span { color: var(--muted); font-size: .85rem; display: inline-flex; align-items: center; gap: .45rem; }
+    .count i { width: 8px; height: 8px; border-radius: 50%; }
+    .i-pass { background: var(--drug-a); } .i-fail { background: var(--alarm); } .i-not { background: var(--faint); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: #fff; }
+    .filters { display: flex; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .14); }
+    .filters button { border: 0; background: transparent; color: rgba(255, 255, 255, .85); padding: .32rem .9rem; border-radius: 9px; font-weight: 600; font-size: .88rem; cursor: pointer; }
+    .filters button.on { background: #fff; color: var(--navy); }
+    .runhint { font-size: .82rem; color: rgba(255, 255, 255, .8); }
+    .runhint code { font-family: var(--mono); background: rgba(255, 255, 255, .16); padding: .12rem .45rem; border-radius: 6px; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: var(--gap); }
+    .hz { display: flex; flex-direction: column; gap: .6rem; padding: 1rem 1.1rem; }
+    .hz-head { display: flex; align-items: flex-start; gap: .7rem; }
+    .hz-id { flex: none; font: 600 .8rem var(--mono); padding: .25rem .5rem; border-radius: 8px; background: var(--navy); color: #fff; }
+    .hz-title { flex: 1; font-size: 1rem; line-height: 1.35; margin: 0; }
+    .pill { flex: none; font-size: .78rem; font-weight: 600; padding: .2rem .65rem; border-radius: 999px; }
+    .pill.pass { background: color-mix(in srgb, var(--drug-a) 15%, #fff); color: #0B6E92; }
+    .pill.fail { background: var(--alarm); color: #fff; }
+    .pill.not { background: var(--field); color: var(--muted); }
+    .cat { margin: 0; color: var(--muted); font-size: .82rem; }
+    .result { border-radius: 12px; padding: .6rem .75rem; background: var(--field); }
+    .result .lbl { display: block; font-size: .72rem; color: var(--muted); margin-bottom: .15rem; }
+    .result .val { font: 600 .9rem var(--mono); color: var(--ink); }
+    .hz.pass .result { background: color-mix(in srgb, var(--drug-a) 9%, #fff); }
+    .hz.fail { box-shadow: 0 0 0 2px var(--alarm), var(--shadow); }
+    .mit { margin: 0; font-size: .9rem; line-height: 1.45; }
+    .mit b { font-weight: 600; }
+    .foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: auto; padding-top: .5rem; border-top: 1px solid var(--line); }
+    .code { font: 500 .74rem var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .when { font-size: .75rem; color: var(--faint); white-space: nowrap; }
+    .empty-state { color: #fff; opacity: .85; padding: 2rem 0; text-align: center; }
+    @media (max-width: 800px) { .hero-card { grid-template-columns: 1fr; justify-items: start; } }
   </style>
 </head>
 <body class="scroll">
-  <div class="safety">
+  <div class="page">
     <header class="top">
-      <div class="brand">
-        <img src="avatar/success.png" alt="" width="34" height="34">
-        <span class="wordmark">Eddy</span>
-        <span class="page-title">Live safety case</span>
-      </div>
-      <a href="/">Back to the bedside view</a>
+      <span class="brand"><i class="mark" aria-hidden="true"></i><span class="wordmark">Eddy</span><span class="sub">Infusion monitor</span></span>
+      <nav class="tabs" aria-label="Views">
+        <a class="tab" href="/">Monitor</a>
+        <a class="tab active" href="safety.html" aria-current="page">Safety case</a>
+      </nav>
+      <div class="status"><span id="mode" class="st">Loading</span><span id="gen" class="st mono"></span></div>
     </header>
-    <div class="sheet">
-      <p class="summary" id="summary">Loading results.</p>
-      <div id="list"></div>
+
+    <section class="card hero-card">
+      <div class="score" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle id="ring" class="fill" cx="60" cy="60" r="50" pathLength="100"/></svg>
+        <div class="mid"><span id="big" class="big">0</span><span id="of" class="of">of 0 run</span></div>
+      </div>
+      <div class="hero-text">
+        <h1 id="headline">Loading the safety case</h1>
+        <p>Each hazard from the FDA / UPenn Generic Infusion Pump hazard categories is mapped to the code that mitigates it and to an automated test that deliberately breaks something and checks Eddy's response.</p>
+      </div>
+      <div class="counts">
+        <div class="count"><span><i class="i-pass"></i>Passing</span><b id="n-pass">0</b></div>
+        <div class="count"><span><i class="i-fail"></i>Failing</span><b id="n-fail">0</b></div>
+        <div class="count"><span><i class="i-not"></i>Needs rig or QNX</span><b id="n-not">0</b></div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="filters" role="tablist" aria-label="Filter hazards">
+        <button type="button" class="on" data-f="all">All</button>
+        <button type="button" data-f="pass">Passing</button>
+        <button type="button" data-f="fail">Failing</button>
+        <button type="button" data-f="not">Needs rig or QNX</button>
+      </div>
+      <span class="runhint">Re-run: <code>node safety/run_safety.mjs --sim</code></span>
     </div>
+
+    <section id="grid" class="grid" aria-live="polite"></section>
   </div>
+
   <script type="module">
+    const $ = (s) => document.querySelector(s);
     const ago = (iso) => {
       if (!iso) return '';
       const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-      return m < 1 ? 'verified just now' : `verified ${m} min ago`;
+      if (m < 1) return 'verified just now';
+      if (m < 60) return `verified ${m} min ago`;
+      const h = Math.round(m / 60);
+      return h < 48 ? `verified ${h} h ago` : `verified ${Math.round(h / 24)} days ago`;
     };
-    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-    async function load() {
-      let data;
-      try { data = await (await fetch('safety-results.json', { cache: 'no-store' })).json(); }
-      catch { document.getElementById('summary').textContent = 'No results yet. Run: node safety/run_safety.mjs --sim'; return; }
-      const pass = data.results.filter((r) => r.status === 'pass').length;
-      const fail = data.results.filter((r) => r.status === 'fail').length;
-      const notRun = data.results.length - pass - fail;
-      const sum = document.getElementById('summary');
-      sum.replaceChildren(el('strong', '', `${pass} of ${data.results.length - notRun} checks pass`),
-        el('span', '', `${fail} failing, ${notRun} need the ${data.mode === 'sim' ? 'real rig or QNX target' : 'other target'}. Mode: ${data.mode === 'sim' ? 'simulator' : data.mode}. ${ago(data.generated)}.`));
-      const list = document.getElementById('list');
-      list.replaceChildren(...data.results.map((r) => {
-        const row = el('article', 'hz');
-        row.append(el('div', 'hz-id', r.id));
-        const mid = el('div');
-        mid.append(el('h2', '', r.hazard), el('p', 'cat', r.category), el('p', '', `Mitigation: ${r.mitigation}`), el('p', 'code', r.code));
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const kind = (r) => (r.status === 'pass' ? 'pass' : r.status === 'fail' ? 'fail' : 'not');
+    let data = null, filter = 'all';
+
+    function render() {
+      const grid = $('#grid');
+      const rows = data.results.filter((r) => filter === 'all' || kind(r) === filter);
+      if (!rows.length) { grid.replaceChildren(el('p', 'empty-state', 'Nothing in this view.')); return; }
+      grid.replaceChildren(...rows.map((r) => {
+        const k = kind(r);
+        const card = el('article', `card hz ${k}`);
+        const head = el('div', 'hz-head');
+        head.append(el('span', 'hz-id', r.id), el('h2', 'hz-title', r.hazard),
+          el('span', `pill ${k}`, k === 'pass' ? 'Pass' : k === 'fail' ? 'Fail' : 'Not run here'));
         const res = el('div', 'result');
-        const cls = r.status === 'pass' ? 'res-pass' : r.status === 'fail' ? 'res-fail' : 'res-not';
-        res.append(el('span', `res-pill ${cls}`, r.status === 'pass' ? 'Pass' : r.status === 'fail' ? 'Fail' : 'Not run here'),
-          el('p', '', r.measured), el('p', 'cat', ago(r.ts)));
-        row.append(mid, res);
-        return row;
+        res.append(el('span', 'lbl', k === 'not' ? 'Where it runs' : 'Measured'), el('span', 'val', r.measured));
+        const mit = el('p', 'mit');
+        mit.append(el('b', '', 'Mitigation: '), document.createTextNode(r.mitigation));
+        const foot = el('div', 'foot');
+        foot.append(el('span', 'code', r.code), el('span', 'when', ago(r.ts)));
+        card.append(head, el('p', 'cat', r.category), res, mit, foot);
+        return card;
       }));
     }
+
+    async function load() {
+      try { data = await (await fetch('safety-results.json', { cache: 'no-store' })).json(); }
+      catch { $('#headline').textContent = 'No results yet'; return; }
+      const pass = data.results.filter((r) => kind(r) === 'pass').length;
+      const fail = data.results.filter((r) => kind(r) === 'fail').length;
+      const not = data.results.length - pass - fail;
+      const run = pass + fail;
+      $('#big').textContent = pass;
+      $('#of').textContent = `of ${run} run`;
+      $('#ring').style.strokeDasharray = `${run ? (pass / run) * 100 : 0} 100`;
+      $('#headline').textContent = fail ? `${fail} safety check${fail > 1 ? 's' : ''} failing` : `All ${run} checks pass in the ${data.mode === 'sim' ? 'simulator' : data.mode}`;
+      $('#n-pass').textContent = pass; $('#n-fail').textContent = fail; $('#n-not').textContent = not;
+      $('#mode').textContent = data.mode === 'sim' ? 'Simulator results' : `${data.mode} results`;
+      $('#gen').textContent = ago(data.generated);
+      render();
+    }
+    document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {
+      filter = b.dataset.f;
+      document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b));
+      if (data) render();
+    }));
     load();
     setInterval(load, 30000);
   </script>
