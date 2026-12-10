@@ -404,8 +404,9 @@ setInterval(renderAlarm, 1000);
 window.addEventListener('resize', () => CH.forEach(drawSpark));
 
 // boot sequence: the single orchestrated entrance
+// waits for the opening animation (if it plays) so the cards rise as the blue clears
 document.body.classList.add('booting');
-requestAnimationFrame(() => requestAnimationFrame(() => {
+(window.eddyIntro?.reveal || Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
   document.body.classList.add('booted');
   document.body.classList.remove('booting');
-}));
+})));

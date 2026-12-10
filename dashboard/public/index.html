@@ -179,6 +179,9 @@
   <div id="toast" class="toast" role="status" hidden></div>
   <script type="module">
     import { setupTour } from './tour.js';
+    import { playIntro } from './intro.js';
+    const intro = playIntro();
+    window.eddyIntro = intro;
     setupTour({
       key: 'eddy.tour.monitor.v1',
       steps: [
@@ -193,7 +196,7 @@
         { target: '.status', place: 'below', pose: 'explain', title: 'System status', text: 'Connection, power source and the clock. The tour button here replays this tour any time.' },
         { target: '.tabs .tab:not(.active)', place: 'below', pose: 'success', title: 'The safety case', text: 'Every hazard I guard against, with the test that proves it. Open it next.', done: 'Got it' },
       ],
-    });
+    }, { after: intro.done, delay: intro.played ? 450 : 700 });
   </script>
   <script src="app.js" type="module"></script>
 </body>

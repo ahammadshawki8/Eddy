@@ -183,9 +183,9 @@ export function createTour({ key, steps }) {
 }
 
 // Wire a navbar button and the first-visit start.
-export function setupTour(config, { delay = 700 } = {}) {
+export function setupTour(config, { delay = 700, after = Promise.resolve() } = {}) {
   const tour = createTour(config);
   document.querySelector('#tour-btn')?.addEventListener('click', () => tour.start());
-  if (tour.shouldAutoStart()) setTimeout(() => tour.start(), delay);
+  if (tour.shouldAutoStart()) after.then(() => setTimeout(() => tour.start(), delay));
   return tour;
 }
