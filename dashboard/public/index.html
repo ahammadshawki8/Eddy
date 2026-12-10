@@ -39,12 +39,6 @@
       </div>
     </header>
 
-    <div id="alarm" class="alarm" role="alert" hidden>
-      <span class="alarm-dot" aria-hidden="true"></span>
-      <p id="alarm-text"></p>
-      <button id="silence" type="button" class="btn btn-quiet"><svg class="ic"><use href="#i-mute"/></svg>Silence 2 min</button>
-    </div>
-
     <main class="board">
       <section class="pumps" aria-label="Pump channels">
         <article class="card pump" data-ch="A"></article>
@@ -82,6 +76,11 @@
             <div xmlns="http://www.w3.org/1999/xhtml" class="bubble"><p id="eddy-say">Waiting for the pumps to start.</p></div>
           </foreignObject>
         </svg>
+        <div id="alarm" class="alarm" role="alert" hidden>
+          <span class="alarm-dot" aria-hidden="true"></span>
+          <p id="alarm-text"></p>
+          <button id="silence" type="button" class="btn btn-quiet"><svg class="ic"><use href="#i-mute"/></svg>Silence 2 min</button>
+        </div>
         <dl class="line-stats">
           <div><dt>Total flow</dt><dd id="ls-total">0.00 mL/h</dd></div>
           <div><dt>Time to reach baby</dt><dd id="ls-transit">stopped</dd></div>

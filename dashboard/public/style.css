@@ -95,7 +95,15 @@ button { font: inherit; color: inherit; }
 .board { flex: 1 1 0; min-height: 0; display: grid; gap: var(--gap); grid-template-columns: minmax(360px, 1fr) minmax(330px, 1.15fr) minmax(250px, .68fr); }
 
 /* ---------- alarm (standard colours, never via the avatar) ---------- */
-.alarm { display: flex; align-items: center; gap: .8rem; padding: .6rem 1rem; border-radius: 14px; background: var(--alarm); color: #fff; font-weight: 700; }
+.alarm {
+  /* floats over the dashboard: an alarm never moves or resizes the cards */
+  position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 12px;
+  display: flex; align-items: center; gap: .8rem; padding: .75rem 1rem; border-radius: 14px;
+  background: var(--alarm); color: #fff; font-weight: 700;
+  box-shadow: 0 18px 40px rgba(7, 30, 80, .30);
+  animation: alarm-in .25s ease-out;
+}
+@keyframes alarm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .alarm.medium { background: var(--amber); color: #2A1A00; }
 .alarm p { margin: 0; flex: 1; }
 .alarm-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; flex: none; }
@@ -148,7 +156,7 @@ button { font: inherit; color: inherit; }
 .main-act { margin-left: auto; min-width: 112px; }
 
 /* ---------- shared line ---------- */
-.core { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .4rem; }
+.core { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .4rem; }
 #schematic { width: 100%; height: 100%; display: block; }
 .tube { fill: none; stroke: #EEF3F8; stroke-width: 22; stroke-linecap: round; }
 .flow { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 18; }
@@ -240,6 +248,6 @@ dialog#ig::backdrop { background: rgba(7, 30, 80, .45); backdrop-filter: blur(3p
   .log ol { max-height: 260px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .alarm.flash .alarm-dot, .patient-orbit, .log li.fresh, .eddy-holo, .st.live .led, .state.RUNNING::before { animation: none !important; }
+  .alarm, .alarm.flash .alarm-dot, .patient-orbit, .log li.fresh, .eddy-holo, .st.live .led, .state.RUNNING::before { animation: none !important; }
   .booting .card { opacity: 1; transform: none; }
 }
