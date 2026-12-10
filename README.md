@@ -77,6 +77,8 @@ All numbers below are from the simulator or the QNX virtual target and are label
 
 The 10 core unit-test programs also pass on QNX 8 (199 checks on the host build).
 
+**Incident narrative:** after an alarm, [`tools/narrative/narrate.mjs`](tools/narrative/narrate.mjs) turns the black-box journal into a plain-English report through a language model (OpenRouter, Groq or the Claude API), then checks that every number in the text appears in the journal's fact table. Sample for a simulated incident: [`docs/results/sample_incident_simulated.md`](docs/results/sample_incident_simulated.md).
+
 ## Build and run
 
 **QNX version:** QNX SDP 8.0 (free non-commercial licence). **Targets:** Raspberry Pi 4 (aarch64le, QNX 8 quick start image) and QEMU x86_64 (`mkqnximage`). **Toolchain:** `qcc` (GCC 12.2) from SDP 8.0.

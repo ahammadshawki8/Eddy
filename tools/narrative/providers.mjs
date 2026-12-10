@@ -3,13 +3,13 @@
 // the fact table afterwards (facts.mjs unsupportedNumbers), and the table is
 // appended verbatim.
 //
-//   OpenRouter  OPENROUTER_API_KEY   model: NARRATIVE_MODEL or "openrouter/auto"
+//   OpenRouter  OPENROUTER_API_KEY   model: NARRATIVE_MODEL or "anthropic/claude-sonnet-5.5"
 //   Groq        GROQ_API_KEY         model: NARRATIVE_MODEL or "llama-3.3-70b-versatile"
 //   Claude      `ant auth login` or ANTHROPIC_API_KEY (model claude-opus-5-5)
 // Pick one with --provider or NARRATIVE_PROVIDER; otherwise the first with a key wins.
 
 export const OPENAI_COMPATIBLE = {
-  openrouter: { url: 'https://openrouter.ai/api/v1/chat/completions', keyVar: 'OPENROUTER_API_KEY', model: 'openrouter/auto' },
+  openrouter: { url: 'https://openrouter.ai/api/v1/chat/completions', keyVar: 'OPENROUTER_API_KEY', model: 'anthropic/claude-sonnet-5.5' },
   groq: { url: 'https://api.groq.com/openai/v1/chat/completions', keyVar: 'GROQ_API_KEY', model: 'llama-3.3-70b-versatile' },
 };
 
@@ -36,7 +36,7 @@ export async function completeOpenAICompatible({ provider, system, user, env = p
     body: JSON.stringify({
       model,
       temperature: 0.2,
-      max_tokens: 800,
+      max_tokens: 2000,
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: user },
