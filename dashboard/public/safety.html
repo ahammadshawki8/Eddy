@@ -137,7 +137,7 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app contained">
     <header class="top">
       <a class="brand" href="/"><span class="badge" data-eddy="static"></span><span class="names"><span class="wordmark">Eddy</span><span class="sub">Infusion monitor</span></span></a>
       <nav class="tabs" aria-label="Views">
@@ -147,6 +147,7 @@
       <div class="status" aria-label="System status">
         <span id="mode" class="st">Loading</span>
         <span class="st clockwrap"><span class="lbl">Last run</span><span id="gen" class="mono"></span></span>
+        <button id="tour-btn" class="tour-btn" type="button" aria-label="Take the guided tour" title="Take the tour"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm-1 11h2v2h-2zm1-9a3.5 3.5 0 0 1 1.2 6.8c-.3.1-.2.4-.2.7v.5h-2v-.6c0-1.1.5-1.9 1.4-2.3A1.5 1.5 0 1 0 10.5 9.5h-2A3.5 3.5 0 0 1 12 6z"/></svg></button>
       </div>
     </header>
 
@@ -215,6 +216,18 @@
 
   <script type="module">
     import { mountEddies, setEddyState } from './eddy-avatar.js';
+    import { setupTour } from './tour.js';
+    setupTour({
+      key: 'eddy.tour.safety.v1',
+      steps: [
+        { pose: 'explain', title: 'The safety case', text: 'Each hazard an infusion pump can cause is paired with the code that guards against it and a test that breaks something on purpose.' },
+        { target: '.lp-head', place: 'right', pose: 'success', title: 'The score', text: 'How many of the checks that can run here are passing. Checks that need the real rig or QNX are counted separately.' },
+        { target: '.folders', place: 'right', pose: 'think', title: 'Folders', text: 'Filter to passing, failing or not-run checks, like folders in an inbox. Search works on hazards, code and test names.' },
+        { target: '#list', place: 'right', pose: 'explain', title: 'The hazards', text: 'Pick one to read it. Arrow keys move through the list.' },
+        { target: '.r-main', place: 'left', pose: 'explain', title: 'What was measured', text: 'The test result, how the hazard is mitigated, and the exact functions in the code that do it.' },
+        { target: '.r-side', place: 'left', pose: 'success', title: 'Verification', text: 'Which test ran, where it can run, how long it took and when it last passed.', done: 'Got it' },
+      ],
+    }, { delay: 900 });
     const [, senderEddy] = mountEddies();
 
     const $ = (s) => document.querySelector(s);

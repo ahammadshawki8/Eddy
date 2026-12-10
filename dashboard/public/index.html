@@ -36,6 +36,7 @@
         <span id="power" class="st"><svg class="ic" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="pw">Mains</span></span>
         <span class="st clockwrap"><span class="lbl">Sim time</span><span id="clock" class="mono">00:00:00</span></span>
         <span id="sim-badge" class="sim-chip" hidden>Simulated</span>
+        <button id="tour-btn" class="tour-btn" type="button" aria-label="Take the guided tour" title="Take the tour"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm-1 11h2v2h-2zm1-9a3.5 3.5 0 0 1 1.2 6.8c-.3.1-.2.4-.2.7v.5h-2v-.6c0-1.1.5-1.9 1.4-2.3A1.5 1.5 0 1 0 10.5 9.5h-2A3.5 3.5 0 0 1 12 6z"/></svg></button>
       </div>
     </header>
 
@@ -176,6 +177,24 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module">
+    import { setupTour } from './tour.js';
+    setupTour({
+      key: 'eddy.tour.monitor.v1',
+      steps: [
+        { pose: 'explain', title: 'Hi, I am Eddy', text: 'I watch over two syringe pumps that share one IV line to a newborn. Let me show you around. It takes about a minute.' },
+        { target: '.pump[data-ch="A"]', place: 'right', pose: 'explain', title: 'Pump A', text: 'Each pump shows its rate, how much is left in the syringe and a live pressure trace. Pick a rate below and press Start.' },
+        { target: '.pump[data-ch="B"]', place: 'right', pose: 'explain', title: 'Pump B', text: 'The second drug, in royal blue. If you change one pump while the other is running, I first predict what the change does to the other drug.' },
+        { target: '#schematic', place: 'left', pose: 'process', title: 'The shared line', text: 'Both drugs meet at the junction and travel together to the baby. I live here and say what is happening right now.' },
+        { target: '.line-stats', when: () => document.querySelector('#alarm').hidden, place: 'above', pose: 'think', title: 'Line at a glance', text: 'Total flow, how long a change takes to reach the baby, and the mix of the two drugs entering the line.' },
+        { target: '#alarm', place: 'above', pose: 'alert', title: 'An alarm is active', text: 'When something goes wrong, the alarm appears here and says what to check. The affected pump stops and waits for Resume. Silence mutes it for two minutes.' },
+        { target: '.log', place: 'left', pose: 'think', title: 'Events', text: 'Every alarm, recovery and rate change is logged here with its time, newest first.' },
+        { target: '#simpanel', place: 'left', pose: 'alert', title: 'Try to break it', text: 'In the simulator you can block a line, fail a sensor, cut the mains or pull the plug, and watch how I respond.' },
+        { target: '.status', place: 'below', pose: 'explain', title: 'System status', text: 'Connection, power source and the clock. The tour button here replays this tour any time.' },
+        { target: '.tabs .tab:not(.active)', place: 'below', pose: 'success', title: 'The safety case', text: 'Every hazard I guard against, with the test that proves it. Open it next.', done: 'Got it' },
+      ],
+    });
+  </script>
   <script src="app.js" type="module"></script>
 </body>
 </html>
