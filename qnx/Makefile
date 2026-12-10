@@ -14,7 +14,7 @@ CORE_H   := $(wildcard $(CORE)/*.h)
 TESTS    := $(patsubst ../tests/%.c,$(OUT)/%,$(filter-out ../tests/test_supervisor.c,$(wildcard ../tests/test_*.c)))
 
 .PHONY: all clean tests procs
-PROCS := $(OUT)/simrig $(OUT)/press_rm $(OUT)/doser $(OUT)/guardian $(OUT)/bridge $(OUT)/eddyctl $(OUT)/eddy_super $(OUT)/eddy_ham
+PROCS := $(OUT)/simrig $(OUT)/press_rm $(OUT)/doser $(OUT)/guardian $(OUT)/bridge $(OUT)/eddyctl $(OUT)/eddy_super $(OUT)/eddy_ham $(OUT)/clamp
 all: $(OUT)/hxbench $(OUT)/eddysim $(TESTS) $(PROCS)
 tests: $(TESTS)
 procs: $(PROCS)
@@ -56,6 +56,9 @@ $(OUT)/eddy_super: ../src/qnx/eddy_super.c $(QC) ../src/qnx/ipc.h | $(OUT)
 
 $(OUT)/eddy_ham: ../src/qnx/eddy_ham.c $(QC) ../src/qnx/ipc.h | $(OUT)
 	$(QCC) $(CFLAGS) -o $@ ../src/qnx/eddy_ham.c $(QC) -lham
+
+$(OUT)/clamp: ../src/qnx/clamp_proc.c $(QC) $(GPIO) ../src/qnx/ipc.h | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ ../src/qnx/clamp_proc.c $(QC) $(GPIO)
 
 clean:
 	rm -rf $(OUT)

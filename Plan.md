@@ -209,11 +209,11 @@ If Saturday finishes everything, Sunday's in-person day is dropped and the rest 
 - [x] QNX SDP 8.0 on the laptop + a virtual QNX target (QEMU or VM)
 - [x] Rig simulator: a process that pretends to be the hardware (pressure from syringe/tubing compliance, flow, occlusion on command, transport delay along the line), so every feature is testable without the Pi
 - [x] Hardware abstraction: one interface for "read pressure", "step motor", "power-fail event"; simulator and real-Pi backends behind it
-- [ ] `/dev/press0..1` resource manager (real HX710B bit-bang backend written now, tested on Saturday)
+- [x] `/dev/press0..1` resource manager (real HX710B bit-bang backend written now, tested on Saturday)
 - [x] doser (SCHED_FIFO, timer pulses), guardian (threshold detector, STOP authority)
 - [x] C2 line model, C3 detectors (threshold, 2xSD, residual, co-occlusion)
 - [x] C1 Interaction Guard (transport model, warning, staged change)
-- [ ] `/dev/journal`, power-fail handler, stateful paused resume; custom IFS in the virtual target
+- [ ] `/dev/journal`, power-fail handler, stateful paused resume; custom IFS in the virtual target (done except the custom IFS: journal with fsync, power-fail pin polled by the guardian, PAUSED restore all verified on QNX)
 - [x] HAM recovery and secpol policy (verify in the virtual target; T1 on the Pi confirms)
 - [x] Web dashboard with the Eddy avatar states
 - [x] Safety-case runner and fault-injection tests (run against the simulator first)
@@ -258,11 +258,11 @@ Sunday bench (10:00 to 17:00):
 
 **Shawki**
 - [x] Install the QNX SDP 8.0 toolchain on the laptop and set up a virtual QNX target (QEMU or VM) for development without the Pi
-- [ ] Write the step-by-step flashing guide and the T1 check commands for Ashfaq
-- [ ] First HX710B reader (mmap'd GPIO bit-bang, frame validation, timestamped samples) plus a test binary that logs readings and clock-high timing; cross-compile for the Pi (aarch64) and send it to Ashfaq
+- [x] Write the step-by-step flashing guide and the T1 check commands for Ashfaq
+- [x] First HX710B reader (mmap'd GPIO bit-bang, frame validation, timestamped samples) plus a test binary that logs readings and clock-high timing; cross-compile for the Pi (aarch64) and send it to Ashfaq
 - [ ] T2 (Ashfaq runs it): HX710B must track linearly to 250 mmHg or more with no clipping
 - [ ] T3 (Ashfaq runs it): HX710B timing under CPU load: no high phase over 40 us, no corrupt frames
-- [ ] Start the hardware-independent code against a simulated sensor: line model, Interaction Guard maths, journal, doser logic, detectors, dashboard
+- [x] Start the hardware-independent code against a simulated sensor: line model, Interaction Guard maths, journal, doser logic, detectors, dashboard
 - [ ] Record go / no-go in the progress log; if both T2 and T3 fail, stop and re-plan
 - [x] Add an open-source LICENSE to the repo (MIT, done 9 Dec)
 - [ ] Medical friend is asking an authorized SCANU nurse or doctor; answers due Fri 11 Dec. Do not wait: build on the working assumptions in section 6a, then update them when the answers arrive
@@ -279,10 +279,10 @@ Sunday bench (10:00 to 17:00):
 - [ ] Calibrate steps/mL by weight per syringe brand
 
 **Shawki**
-- [ ] `/dev/press0..1` resource manager (from the Tier 0 reader, secpol_resmgr_attach)
+- [x] `/dev/press0..1` resource manager (from the Tier 0 reader, secpol_resmgr_attach)
 - [ ] doser process (SCHED_FIFO, timer pulses, calibrated steps/mL)
-- [ ] guardian with the fixed-threshold detector and STOP authority
-- [ ] Gear-motor clamp control for automated trials
+- [x] guardian with the fixed-threshold detector and STOP authority
+- [x] Gear-motor clamp control for automated trials
 - [ ] One occlusion alarm demonstrated end to end
 - [ ] Commit and push
 
@@ -296,13 +296,13 @@ Sunday bench (10:00 to 17:00):
 - [ ] Start the slow overnight trials (13 to 14 Dec)
 
 **Shawki**
-- [ ] C2 learned line model (RLS during priming)
-- [ ] C3 model-residual detector + Doesburg 2xSD + co-occlusion correlation
-- [ ] C1 Interaction Guard (transport model, warning, staged change)
+- [x] C2 learned line model (RLS during priming)
+- [x] C3 model-residual detector + Doesburg 2xSD + co-occlusion correlation
+- [x] C1 Interaction Guard (transport model, warning, staged change)
 - [ ] C5 power-fail handler, `/dev/journal`, custom IFS, stateful paused resume
-- [ ] C6 HAM recovery, secpol policy, Arduino heartbeat supervisor firmware
-- [ ] Web dashboard (frontend + backend) with Eddy avatar states (section 4 UI row and the brand rules)
-- [ ] Trial logging and CSV export for the measurements
+- [x] C6 HAM recovery, secpol policy, Arduino heartbeat supervisor firmware
+- [x] Web dashboard (frontend + backend) with Eddy avatar states (section 4 UI row and the brand rules)
+- [x] Trial logging and CSV export for the measurements
 - [ ] Commit and push
 
 ### Tier 3: evidence (13 to 14 Dec)
@@ -313,15 +313,15 @@ Sunday bench (10:00 to 17:00):
 - [ ] Record all raw demo clips from the shot list
 
 **Shawki**
-- [ ] Fault-injection suite + C7 safety-case dashboard
+- [x] Fault-injection suite + C7 safety-case dashboard
 - [ ] Analyse the sweep and dye data: charts with error bars
 - [ ] Export the open dataset (CSV + short data README)
-- [ ] QNX feature -> file -> function table and build instructions (QNX version, target, toolchain)
+- [x] QNX feature -> file -> function table and build instructions (QNX version, target, toolchain)
 - [ ] Commit and push
 
 ### Tier 4: polish (14 Dec, only if Tier 3 is done)
 **Shawki**
-- [ ] C8 incident narrative on the laptop from the exported journal
+- [x] C8 incident narrative on the laptop from the exported journal
 - [ ] C4 zero-slack start and back-off
 - [ ] DFPlayer spoken alarm via the Arduino (optional)
 

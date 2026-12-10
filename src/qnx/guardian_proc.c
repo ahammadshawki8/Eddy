@@ -41,6 +41,7 @@ static uint32_t jseq;
 static int press_fd[2] = {-1, -1};
 static int doser_coid[2] = {-1, -1};
 static int sim_coid = -1;
+static int clamp_coid = -1;
 static int doser_down[2];
 static press_sample_t in[2];
 static uint64_t t_now, next_tel, next_state;
@@ -187,6 +188,14 @@ static void sim_ctrl(int what, int ch, int on) {
     }
 }
 
+/* Real rig: ask the clamp process to pinch or release the tubing (trials). */
+static int clamp_ctrl(int ch, int on) {
+    msg_sim_ctrl_t m = {MSG_SIM_CTRL, SIM_OCCLUDE, (int16_t)ch, (int16_t)on};
+    if (connect_name(&clamp_coid, EDDY_NAME_CLAMP) == -1) return -1;
+    if (MsgSend(clamp_coid, &m, sizeof m, NULL, 0) == -1) { name_close(clamp_coid); clamp_coid = -1; return -1; }
+    return 0;
+}
+
 static void handle_cmd(const char *line, rep_guard_cmd_t *rep) {
     cmd_t c;
     char *o = rep->reply;
@@ -210,9 +219,14 @@ static void handle_cmd(const char *line, rep_guard_cmd_t *rep) {
         break;
     case CMD_SYRINGE: rc = g_cmd_new_syringe(&g, c.ch, (int)c.value); break;
     case CMD_OCCLUDE:
-        if (!use_sim) { snprintf(o, cap, "{\"t\":\"err\",\"detail\":\"occlude is simulator-only; use the clamp cam\"}"); rc = -2; break; }
-        sim_ctrl(SIM_OCCLUDE, c.ch, c.flag);
-        { char d[32]; snprintf(d, sizeof d, "occlude %s", c.flag ? "on" : "off"); push_evt("SIM", c.ch, d); }
+        if (use_sim) {
+            sim_ctrl(SIM_OCCLUDE, c.ch, c.flag);
+        } else if (clamp_ctrl(c.ch, c.flag) != 0) {
+            snprintf(o, cap, "{\"t\":\"err\",\"detail\":\"clamp process not running\"}");
+            rc = -2;
+            break;
+        }
+        { char d[32]; snprintf(d, sizeof d, "occlude %s", c.flag ? "on" : "off"); push_evt(use_sim ? "SIM" : "CLAMP", c.ch, d); }
         break;
     case CMD_SENSOR:
         if (!use_sim) { rc = -2; break; }
@@ -295,7 +309,10 @@ int main(int argc, char **argv) {
     timer_create(CLOCK_MONOTONIC, &ev, &tid);
     struct itimerspec its = {{0, 10000000}, {0, 10000000}};
     timer_settime(tid, 0, &its, NULL);
-    log_line("guardian", "running (%s), journal %s", use_sim ? "simulated rig" : "hardware", jpath);
+    /* CLOCK_MONOTONIC starts at boot on QNX: this is the boot-to-ready time (C5) */
+    log_line("guardian", "running (%s), journal %s, ready %llu ms after boot", use_sim ? "simulated rig" : "hardware", jpath,
+             (unsigned long long)now_ms());
+    { char d[64]; snprintf(d, sizeof d, "ready %llu ms after boot", (unsigned long long)now_ms()); push_evt("STATE", -1, d); }
 
     static rx_t m;
     static rep_guard_poll_t prep;

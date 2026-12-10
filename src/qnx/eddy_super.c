@@ -5,7 +5,7 @@
  * more than 5 times in 60 s is left down and reported: the guardian has already
  * paused the affected channel, so giving up can never cause dosing.
  *
- *   eddy_super [-sim] [-d dir] [-j journal] */
+ *   eddy_super [-sim] [-trials] [-d dir] [-j journal] */
 #include <errno.h>
 #include <signal.h>
 #include <spawn.h>
@@ -43,11 +43,10 @@ static void add(const char *name, const char *a1, const char *a2, const char *a3
     sprintf(path, "%s/%s", dir, name);
     c->name = name;
     c->argv[0] = path;
-    c->argv[1] = (char *)a1;
-    c->argv[2] = (char *)a2;
-    c->argv[3] = (char *)a3;
-    c->argv[4] = (char *)a4;
-    c->argv[5] = NULL;
+    const char *in[4] = {a1, a2, a3, a4};
+    int n = 1;
+    for (int i = 0; i < 4; i++) if (in[i]) c->argv[n++] = (char *)in[i]; /* skip unset options */
+    c->argv[n] = NULL;
 }
 
 static void start(child_t *c) {
@@ -79,10 +78,11 @@ static void on_death(child_t *c, int status) {
 }
 
 int main(int argc, char **argv) {
-    int sim = 0;
+    int sim = 0, trials = 0;
     const char *journal = EDDY_JOURNAL_PATH;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-sim")) sim = 1;
+        else if (!strcmp(argv[i], "-trials")) trials = 1;
         else if (!strcmp(argv[i], "-d") && i + 1 < argc) snprintf(dir, sizeof dir, "%s", argv[++i]);
         else if (!strcmp(argv[i], "-j") && i + 1 < argc) journal = argv[++i];
     }
@@ -91,8 +91,9 @@ int main(int argc, char **argv) {
     add("press_rm", s, NULL, NULL, NULL);
     add("doser", "-c", "A", s, NULL);
     add("doser", "-c", "B", s, NULL);
-    add("guardian", "-j", journal, s, NULL);
+    add("guardian", "-j", journal, s, trials ? "-trials" : NULL);
     add("bridge", NULL, NULL, NULL, NULL);
+    if (!sim) add("clamp", NULL, NULL, NULL, NULL); /* tube clamps exist only on the real rig */
     for (int i = 0; i < nkids; i++) {
         start(&kids[i]);
         struct timespec ts = {0, 300000000};

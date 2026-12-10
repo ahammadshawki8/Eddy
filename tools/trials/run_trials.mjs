@@ -56,7 +56,7 @@ function runTrial(trial) {
         try { m = JSON.parse(line); } catch { continue; }
         if (m.ts) nowTs = Math.max(nowTs, m.ts);
         if (m.t === 'evt' && m.kind === 'STATE' && m.detail === 'primed') primedAt = m.ts;
-        if (m.t === 'evt' && m.kind === 'SIM' && m.detail === 'occlude on') res.occlusion = m.ts;
+        if (m.t === 'evt' && (m.kind === 'SIM' || m.kind === 'CLAMP') && m.detail === 'occlude on') res.occlusion = m.ts;
         if (m.t === 'evt' && m.kind === 'ALARM' && m.ch === 'A' && res.occlusion !== null) {
           for (const a of m.alarms) {
             const key = DETECTOR_KEY[a];

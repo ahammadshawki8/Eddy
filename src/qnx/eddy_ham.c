@@ -4,7 +4,7 @@
  * exits once everything is registered; HAM (and HAM's own guardian) keep
  * watching. Start `ham` first. Without HAM, use eddy_super instead.
  *
- *   eddy_ham [-sim] [-d dir] [-j journal] */
+ *   eddy_ham [-sim] [-trials] [-d dir] [-j journal] */
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -32,10 +32,11 @@ static int watch(const char *ename, const char *line) {
 }
 
 int main(int argc, char **argv) {
-    int sim = 0;
+    int sim = 0, trials = 0;
     const char *dir = ".", *journal = EDDY_JOURNAL_PATH;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-sim")) sim = 1;
+        else if (!strcmp(argv[i], "-trials")) trials = 1;
         else if (!strcmp(argv[i], "-d") && i + 1 < argc) dir = argv[++i];
         else if (!strcmp(argv[i], "-j") && i + 1 < argc) journal = argv[++i];
     }
@@ -53,10 +54,11 @@ int main(int argc, char **argv) {
     rc |= watch("eddy_doserA", line);
     snprintf(line, sizeof line, "%s/doser -c B%s", dir, s);
     rc |= watch("eddy_doserB", line);
-    snprintf(line, sizeof line, "%s/guardian -j %s%s", dir, journal, s);
+    snprintf(line, sizeof line, "%s/guardian -j %s%s%s", dir, journal, s, trials ? " -trials" : "");
     rc |= watch("eddy_guardian", line);
     snprintf(line, sizeof line, "%s/bridge", dir);
     rc |= watch("eddy_bridge", line);
+    if (!sim) { snprintf(line, sizeof line, "%s/clamp", dir); rc |= watch("eddy_clamp", line); }
     ham_disconnect(0);
     return rc ? 1 : 0;
 }

@@ -20,6 +20,7 @@
 #define EDDY_NAME_DOSER_A "eddy_doserA"
 #define EDDY_NAME_DOSER_B "eddy_doserB"
 #define EDDY_NAME_SIMRIG "eddy_simrig"
+#define EDDY_NAME_CLAMP "eddy_clamp"   /* gear-motor tube clamps on the rig */
 #define EDDY_PRESS_PATH "/dev/eddy/press" /* + "0" or "1" */
 #define EDDY_JOURNAL_PATH "/data/eddy.journal"
 #define EDDY_BRIDGE_PORT 7070
