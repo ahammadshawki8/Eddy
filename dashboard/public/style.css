@@ -26,11 +26,7 @@
 html, body { height: 100%; }
 body {
   margin: 0; color: var(--ink); font: 15px/1.4 var(--font);
-  background:
-    radial-gradient(1200px 520px at 50% -8%, rgba(120, 214, 255, .38), transparent 70%),
-    radial-gradient(900px 600px at 50% 120%, rgba(8, 24, 70, .35), transparent 70%),
-    linear-gradient(180deg, #1D63CC 0%, #1955BC 45%, #1445A0 100%);
-  background-attachment: fixed;
+  background: #EAF1F8;
   overflow: hidden;
 }
 body.scroll { overflow: auto; }
@@ -64,12 +60,25 @@ button { font: inherit; color: inherit; }
 .chip.on { color: #fff; background: var(--c, var(--navy)); border-color: var(--c, var(--navy)); }
 
 /* ---------- layout ---------- */
+.app, .page { position: relative; isolation: isolate; }
+.app::before, .page::before {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 168px;
+  border-radius: 0 0 28px 28px;
+  background:
+    radial-gradient(600px 220px at 18% 0%, rgba(142, 241, 255, .45), transparent 70%),
+    radial-gradient(700px 260px at 85% 120%, rgba(10, 30, 90, .35), transparent 70%),
+    linear-gradient(120deg, #17A2DC 0%, #1C6ED6 55%, #1B4DAE 100%);
+  box-shadow: 0 10px 40px rgba(27, 77, 174, .25);
+}
+.page::before { left: 50%; width: 100vw; transform: translateX(-50%); }
 .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) clamp(12px, 1.6vw, 24px); }
 .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; color: #fff; }
-.brand { justify-self: start; display: inline-flex; align-items: center; gap: .6rem; padding: .28rem .85rem .28rem .7rem; border-radius: 12px; background: rgba(255, 255, 255, .14); }
-.wordmark { font-size: 1.2rem; font-weight: 700; letter-spacing: .01em; color: #fff; line-height: 1; }
-.brand .mark { width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, #8EF1FF, #12B5E5); box-shadow: 0 0 0 3px rgba(142, 241, 255, .2); }
-.brand .sub { font-size: .82rem; font-weight: 500; color: rgba(255, 255, 255, .72); padding-left: .6rem; border-left: 1px solid rgba(255, 255, 255, .25); line-height: 1; }
+.brand { justify-self: start; display: inline-flex; align-items: center; gap: .65rem; color: #fff; text-decoration: none; }
+.brand .badge { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(7, 30, 80, .25), 0 0 0 4px rgba(255, 255, 255, .18); overflow: hidden; }
+.brand .badge img { width: 34px; height: 34px; object-fit: contain; transform: translateY(1px); animation: eddy-float 3.6s ease-in-out infinite; }
+.brand .names { display: flex; flex-direction: column; line-height: 1.05; }
+.wordmark { font-size: 1.28rem; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+.brand .sub { font-size: .75rem; font-weight: 500; color: rgba(255, 255, 255, .78); }
 .tabs { display: flex; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .14); }
 .tab { padding: .32rem 1rem; border-radius: 9px; color: rgba(255, 255, 255, .85); text-decoration: none; font-weight: 600; font-size: .9rem; }
 .tab:hover { color: #fff; }
@@ -236,6 +245,6 @@ dialog#ig::backdrop { background: rgba(7, 30, 80, .45); backdrop-filter: blur(3p
   .log ol { max-height: 260px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .alarm.flash .alarm-dot, .patient-orbit, .log li.fresh, .eddy-holo, .st.live .led, .state.RUNNING::before { animation: none !important; }
+  .alarm.flash .alarm-dot, .patient-orbit, .log li.fresh, .eddy-holo, .st.live .led, .state.RUNNING::before, .brand .badge img { animation: none !important; }
   .booting .card { opacity: 1; transform: none; }
 }
