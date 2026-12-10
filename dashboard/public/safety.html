@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <style>
     /* Two-pane inbox: hazard list on the left, the selected hazard on the right. */
-    .mail { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(330px, 400px) 1fr; gap: var(--gap); }
+    .mail { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(330px, 24vw, 470px) minmax(0, 1fr); gap: var(--gap); }
     .pane { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
     .quiet-scroll { overflow: auto; scrollbar-width: none; }
     .quiet-scroll::-webkit-scrollbar { display: none; }
@@ -77,42 +77,53 @@
     .iconbtn .ic { width: 18px; height: 18px; }
     .back { display: none; }
 
-    .r-body { flex: 1; min-height: 0; padding: 1.4rem clamp(1rem, 2.6vw, 2.4rem) 2rem; }
-    .r-inner { max-width: 860px; }
+    .reader { container-type: inline-size; }
+    .r-body { flex: 1; min-height: 0; padding: 1.6rem clamp(1.1rem, 2.4vw, 2.4rem) 2.2rem; }
+    .r-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem 2.6rem; align-items: start; max-width: 1240px; margin-inline: auto; }
+    .r-head { grid-column: 1 / -1; padding-bottom: 1.3rem; border-bottom: 1px solid var(--line); }
     .r-tags { display: flex; align-items: center; gap: .5rem; }
     .tag-id { font: 600 .8rem var(--mono); padding: .22rem .55rem; border-radius: 8px; background: var(--navy); color: #fff; }
     .pill { font-size: .78rem; font-weight: 600; padding: .2rem .7rem; border-radius: 999px; }
     .pill.pass { background: color-mix(in srgb, var(--drug-a) 15%, #fff); color: #0B6E92; }
     .pill.fail { background: var(--alarm); color: #fff; }
     .pill.not { background: var(--field); color: var(--muted); }
-    .r-title { margin: .75rem 0 .35rem; font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.25; letter-spacing: -.01em; font-weight: 600; }
-    .r-cat { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    .r-title { margin: .8rem 0 .4rem; font-size: clamp(1.35rem, 2.1vw, 2rem); line-height: 1.2; letter-spacing: -.015em; font-weight: 600; }
+    .r-cat { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
 
-    .sender { display: flex; align-items: center; gap: .7rem; margin: 1.2rem 0 1.3rem; padding: .7rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .sender .avatar { width: 40px; height: 40px; border-radius: 12px; background: #E3F6FD; display: grid; place-items: center; overflow: hidden; flex: none; }
-    .sender .avatar .eddy { width: 36px; height: 36px; }
-    .sender .who { font-weight: 600; font-size: .9rem; }
-    .sender .meta { color: var(--muted); font-size: .8rem; font-family: var(--mono); }
-    .sender .when { margin-left: auto; text-align: right; color: var(--muted); font-size: .8rem; line-height: 1.4; }
-
-    .result { border-radius: 14px; padding: .95rem 1.1rem; background: var(--field); }
+    .r-main { min-width: 0; display: grid; gap: 1.7rem; }
+    .result { border-radius: 16px; padding: 1.15rem 1.3rem 1.25rem; background: var(--field); }
     .result.pass { background: color-mix(in srgb, var(--drug-a) 10%, #fff); }
     .result.fail { background: color-mix(in srgb, var(--alarm) 8%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--alarm) 35%, #fff); }
-    .result .lbl { display: block; font-size: .76rem; color: var(--muted); margin-bottom: .25rem; }
-    .result .val { font: 600 1.05rem/1.4 var(--mono); color: var(--ink); }
+    .result .lbl { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .4rem; }
+    .result.pass .lbl { color: #0B6E92; }
+    .result.fail .lbl { color: var(--alarm); }
+    .result .val { font: 600 clamp(1.05rem, 1.5vw, 1.35rem)/1.4 var(--mono); color: var(--ink); }
 
-    .sec { margin-top: 1.4rem; }
-    .sec h3 { margin: 0 0 .45rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
-    .sec p { margin: 0; font-size: .97rem; line-height: 1.6; max-width: 68ch; }
-    .code-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
-    .code-list li { display: flex; align-items: center; gap: .55rem; padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--line); font: 500 .84rem var(--mono); color: var(--ink); overflow: hidden; }
+    .sec h3 { margin: 0 0 .55rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+    .sec p { margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 70ch; }
+    .code-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+    .code-list li { display: flex; align-items: center; gap: .6rem; padding: .6rem .8rem; border-radius: 10px; border: 1px solid var(--line); font: 500 .86rem var(--mono); color: var(--ink); overflow: hidden; }
     .code-list li .ic { width: 16px; height: 16px; color: var(--drug-b); }
     .code-list .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .code-list .fn { color: var(--drug-b); }
-    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; }
-    .fact { padding: .6rem .75rem; border-radius: 10px; background: var(--field); }
-    .fact span { display: block; font-size: .74rem; color: var(--muted); }
-    .fact b { font: 600 .88rem var(--mono); }
+
+    .r-side { min-width: 0; }
+    .side-card { border-radius: 16px; background: var(--field); padding: 1rem 1.1rem .4rem; }
+    .runner { display: flex; align-items: center; gap: .7rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
+    .runner .avatar { width: 44px; height: 44px; border-radius: 13px; background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; }
+    .runner .avatar .eddy { width: 40px; height: 40px; }
+    .runner .who { font-weight: 600; font-size: .92rem; }
+    .runner .meta { color: var(--muted); font: 500 .78rem var(--mono); word-break: break-all; }
+    .facts { margin: 0; }
+    .facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+    .facts div:last-child { border-bottom: 0; }
+    .facts dt { font-size: .8rem; color: var(--muted); }
+    .facts dd { margin: 0; font: 600 .86rem var(--mono); text-align: right; }
+
+    @container (min-width: 860px) {
+      .r-inner { grid-template-columns: minmax(0, 1fr) minmax(270px, 340px); }
+      .r-side { position: sticky; top: 0; }
+    }
 
     .r-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: .6rem; color: var(--muted); text-align: center; padding: 2rem; }
     .r-empty .eddy { width: 84px; height: 84px; }
@@ -176,18 +187,25 @@
         </div>
         <div id="r-body" class="r-body quiet-scroll" hidden>
           <article class="r-inner">
-            <div class="r-tags"><span id="r-id" class="tag-id"></span><span id="r-pill" class="pill"></span></div>
-            <h2 id="r-title" class="r-title"></h2>
-            <p id="r-cat" class="r-cat"></p>
-            <div class="sender">
-              <span class="avatar" data-eddy="static"></span>
-              <div><div class="who">Eddy safety runner</div><div id="r-test" class="meta"></div></div>
-              <div id="r-when" class="when"></div>
+            <header class="r-head">
+              <div class="r-tags"><span id="r-id" class="tag-id"></span><span id="r-pill" class="pill"></span></div>
+              <h2 id="r-title" class="r-title"></h2>
+              <p id="r-cat" class="r-cat"></p>
+            </header>
+            <div class="r-main">
+              <div id="r-result" class="result"><span id="r-lbl" class="lbl"></span><span id="r-val" class="val"></span></div>
+              <div class="sec"><h3>Mitigation</h3><p id="r-mit"></p></div>
+              <div class="sec"><h3>Where the mitigation lives</h3><ul id="r-code" class="code-list"></ul></div>
             </div>
-            <div id="r-result" class="result"><span id="r-lbl" class="lbl"></span><span id="r-val" class="val"></span></div>
-            <div class="sec"><h3>Mitigation</h3><p id="r-mit"></p></div>
-            <div class="sec"><h3>Where the mitigation lives</h3><ul id="r-code" class="code-list"></ul></div>
-            <div class="sec"><h3>Run details</h3><div id="r-facts" class="facts"></div></div>
+            <aside class="r-side" aria-label="Verification">
+              <div class="side-card">
+                <div class="runner">
+                  <span class="avatar" data-eddy="static"></span>
+                  <div><div class="who">Eddy safety runner</div><div id="r-test" class="meta"></div></div>
+                </div>
+                <dl id="r-facts" class="facts"></dl>
+              </div>
+            </aside>
           </article>
         </div>
         <div id="r-empty" class="r-empty"><span data-eddy="static"></span><span>Select a hazard to see its test and mitigation.</span></div>
@@ -257,9 +275,6 @@
       $('#r-title').textContent = r.hazard;
       $('#r-cat').textContent = r.category;
       $('#r-test').textContent = `test: ${r.test}`;
-      $('#r-when').replaceChildren(...(r.ts
-        ? [document.createTextNode(stamp(r.ts)), el('br'), document.createTextNode(ago(r.ts))]
-        : [document.createTextNode('Not run in this mode')]));
       setEddyState(senderEddy, k === 'pass' ? 'success' : k === 'fail' ? 'alert' : 'think');
       $('#r-result').className = `result ${k}`;
       $('#r-lbl').textContent = k === 'not' ? 'Where it runs' : 'Measured result';
@@ -279,8 +294,9 @@
         ['Runs in', r.where || ''],
         ['Duration', r.seconds != null ? `${Number(r.seconds).toFixed(2)} s` : 'Not run'],
         ['Last verified', r.ts ? stamp(r.ts) : 'Not run'],
+        ['Checked', r.ts ? ago(r.ts) : 'Not in this mode'],
       ];
-      $('#r-facts').replaceChildren(...facts.map(([a, b]) => { const f = el('div', 'fact'); f.append(el('span', '', a), el('b', '', b)); return f; }));
+      $('#r-facts').replaceChildren(...facts.map(([a, b]) => { const f = el('div'); f.append(el('dt', '', a), el('dd', '', b)); return f; }));
     }
 
     function select(id, user) {
