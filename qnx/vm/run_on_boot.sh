@@ -20,3 +20,6 @@ slay -f eddysim >/dev/null 2>&1
 echo "telemetry lines: $(grep -c '"tel"' /data/eddysim.log)"
 grep '"evt"' /data/eddysim.log | head -20
 echo "EDDY_DONE"
+
+# Multi-process test (real time, about 5 minutes); skip with: touch /data/skip_procs
+[ -x /system/eddy/procs_test.sh ] && [ ! -e /data/skip_procs ] && sh /system/eddy/procs_test.sh

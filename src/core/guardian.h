@@ -71,6 +71,7 @@ typedef struct {
     double stage_interval_s;
     double stage_target;   /* final rate of this channel's staged change */
     int has_run;           /* the line has delivered before: never prime it again */
+    int lm_trusted;        /* model was learned before running: residual may alarm at once */
     uint64_t stage_next_ms;
 } g_channel_t;
 

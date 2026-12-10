@@ -1,6 +1,6 @@
 {
   "mode": "sim",
-  "generated": "2026-12-09T19:46:52.918Z",
+  "generated": "2026-12-10T17:04:45.393Z",
   "results": [
     {
       "id": "H1",
@@ -12,8 +12,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "alarm 14 s after blockage at 1 mL/h (RESIDUAL)",
-      "ts": "2026-12-09T19:46:48.138Z",
-      "seconds": 0.574
+      "ts": "2026-12-10T17:04:40.646Z",
+      "seconds": 0.567
     },
     {
       "id": "H2",
@@ -25,7 +25,7 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "plunger backed off 0.046 mL after the alarm",
-      "ts": "2026-12-09T19:46:49.209Z",
+      "ts": "2026-12-10T17:04:41.717Z",
       "seconds": 1.07
     },
     {
@@ -38,8 +38,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "SENSOR_FAULT raised, channel stopped",
-      "ts": "2026-12-09T19:46:51.035Z",
-      "seconds": 1.826
+      "ts": "2026-12-10T17:04:43.548Z",
+      "seconds": 1.831
     },
     {
       "id": "H4",
@@ -75,8 +75,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "restored PAUSED, delivered volume kept to within 0.000 mL",
-      "ts": "2026-12-09T19:46:52.099Z",
-      "seconds": 1.064
+      "ts": "2026-12-10T17:04:44.591Z",
+      "seconds": 1.043
     },
     {
       "id": "H7",
@@ -100,8 +100,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "EMPTY alarm, 0.000 mL left",
-      "ts": "2026-12-09T19:46:52.381Z",
-      "seconds": 0.282
+      "ts": "2026-12-10T17:04:44.858Z",
+      "seconds": 0.267
     },
     {
       "id": "H9",
@@ -113,7 +113,7 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "rate change rejected while in alarm",
-      "ts": "2026-12-09T19:46:52.642Z",
+      "ts": "2026-12-10T17:04:45.119Z",
       "seconds": 0.261
     },
     {
@@ -126,8 +126,8 @@
       "where": "sim, rig",
       "status": "pass",
       "measured": "predicted +100% for drug A; 11 steps keep it within 9%; rate unchanged until confirmed",
-      "ts": "2026-12-09T19:46:52.918Z",
-      "seconds": 0.276
+      "ts": "2026-12-10T17:04:45.393Z",
+      "seconds": 0.274
     }
   ]
 }

@@ -394,7 +394,36 @@ TEST(test_no_co_occlusion_from_resume_transient) {
     ASSERT(r.g.ch[1].state == CH_RUNNING);
 }
 
+TEST(test_no_false_alarm_after_interrupted_prime) {
+    /* Seen on the QNX VM: doser died mid-prime (paused), resumed, then the
+     * pressure manager died (SENSOR_FAULT), resumed. The line was never blocked,
+     * so no occlusion alarm may follow. */
+    static rig_t r;
+    rig_init(&r);
+    g_cmd_set_rate(&r.g, 0, 1.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, 20);
+    g_cmd_pause(&r.g, 0);
+    rig_run(&r, 2);
+    ASSERT(g_cmd_resume(&r.g, 0) == 0);
+    rig_run(&r, 3);
+    r.sensor_dead[0] = 1;
+    rig_run(&r, 3);
+    ASSERT(r.g.ch[0].alarms & AL_SENSOR_FAULT);
+    r.sensor_dead[0] = 0;
+    rig_run(&r, 2);
+    ASSERT(g_cmd_resume(&r.g, 0) == 0);
+    rig_run(&r, G_PRIME_S + 120);
+    ASSERT((r.g.ch[0].alarms & ~AL_SENSOR_FAULT) == 0);
+    ASSERT(r.g.ch[0].state == CH_RUNNING);
+    /* a real blockage is still caught */
+    sim_set_occlusion(&r.sim, 0, 1);
+    rig_run(&r, 600);
+    ASSERT(r.g.ch[0].state == CH_ALARM);
+}
+
 int main(void) {
+    RUN(test_no_false_alarm_after_interrupted_prime);
     RUN(test_no_co_occlusion_from_resume_transient);
     RUN(test_no_false_alarm_after_long_idle);
     RUN(test_resume_after_restore_never_primes);

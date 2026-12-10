@@ -13,9 +13,13 @@ CORE_SRC := $(wildcard $(CORE)/*.c)
 CORE_H   := $(wildcard $(CORE)/*.h)
 TESTS    := $(patsubst ../tests/%.c,$(OUT)/%,$(filter-out ../tests/test_supervisor.c,$(wildcard ../tests/test_*.c)))
 
-.PHONY: all clean tests
-all: $(OUT)/hxbench $(OUT)/eddysim $(TESTS)
+.PHONY: all clean tests procs
+PROCS := $(OUT)/simrig $(OUT)/press_rm $(OUT)/doser $(OUT)/guardian $(OUT)/bridge $(OUT)/eddyctl $(OUT)/eddy_super
+all: $(OUT)/hxbench $(OUT)/eddysim $(TESTS) $(PROCS)
 tests: $(TESTS)
+procs: $(PROCS)
+QC := ../src/qnx/qnx_common.c
+GPIO := ../src/qnx/gpio_bcm2711.c
 
 $(OUT):
 	mkdir -p $(OUT)
@@ -28,6 +32,27 @@ $(OUT)/eddysim: ../src/hostsim/hostsim.c $(CORE_SRC) $(CORE_H) | $(OUT)
 
 $(OUT)/test_%: ../tests/test_%.c $(CORE_SRC) $(CORE_H) ../tests/unit.h | $(OUT)
 	$(QCC) $(CFLAGS) -o $@ $< $(CORE_SRC) -lm
+
+$(OUT)/simrig: ../src/qnx/simrig_proc.c $(QC) $(CORE)/rig_sim.c ../src/qnx/ipc.h | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ ../src/qnx/simrig_proc.c $(QC) $(CORE)/rig_sim.c -lm
+
+$(OUT)/press_rm: ../src/qnx/press_rm.c $(QC) $(GPIO) $(CORE)/hx710b.c ../src/qnx/ipc.h | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ ../src/qnx/press_rm.c $(QC) $(GPIO) $(CORE)/hx710b.c -lm
+
+$(OUT)/doser: ../src/qnx/doser_proc.c $(QC) $(GPIO) ../src/qnx/ipc.h | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ ../src/qnx/doser_proc.c $(QC) $(GPIO) -lm
+
+$(OUT)/guardian: ../src/qnx/guardian_proc.c $(QC) $(GPIO) $(CORE_SRC) $(CORE_H) ../src/qnx/ipc.h | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ ../src/qnx/guardian_proc.c $(QC) $(GPIO) $(CORE_SRC) -lm
+
+$(OUT)/bridge: ../src/qnx/bridge_proc.c $(QC) ../src/qnx/ipc.h | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ ../src/qnx/bridge_proc.c $(QC) -lsocket
+
+$(OUT)/eddyctl: ../src/qnx/eddyctl.c $(QC) ../src/qnx/ipc.h | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ ../src/qnx/eddyctl.c $(QC)
+
+$(OUT)/eddy_super: ../src/qnx/eddy_super.c $(QC) ../src/qnx/ipc.h | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ ../src/qnx/eddy_super.c $(QC)
 
 clean:
 	rm -rf $(OUT)

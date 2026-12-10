@@ -66,6 +66,10 @@ static void enter_running(guardian_t *g, int i) {
     g_channel_t *c = &g->ch[i];
     c->has_run = 1;
     c->state = CH_RUNNING;
+    /* A model still learning when the channel starts running (prime interrupted,
+     * resume after restore) fits the settling transient and over-predicts; its
+     * residual is trusted only once the pressure has settled. */
+    c->lm_trusted = lm_ready(&c->lm);
     doser_set_rate(&c->doser, c->rate);
     doser_start(&c->doser);
     channel_reset_detection(c, g->t_ms);
@@ -216,7 +220,8 @@ static void channel_tick(guardian_t *g, int i, const press_sample_t *in, g_out_t
         c->hist_head = (c->hist_head + 1) % G_HIST;
         if (c->hist_n < G_HIST) c->hist_n++;
         if (flowing) {
-            double r = (c->state == CH_RUNNING && lm_ready(&c->lm)) ? lm_residual(&c->lm) : 0.0;
+            int use_r = c->state == CH_RUNNING && lm_ready(&c->lm) && (c->lm_trusted || c->det.base_done);
+            double r = use_r ? lm_residual(&c->lm) : 0.0;
             uint32_t bits = det_update(&c->det, in->t_ms, in->mmhg, r);
             if (c->state == CH_PRIMING) bits &= AL_HARD_LIMIT;
             if (bits) raise_alarm(g, i, bits, alarm_name(bits));
