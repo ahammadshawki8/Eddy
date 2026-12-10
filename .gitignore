@@ -5,3 +5,5 @@ meeting-questions-medical-friend.md
 Eddy-questions-for-medical-friend.pdf
 __pycache__/
 Eddy-shopping-list-*.pdf
+.env
+.env.*
