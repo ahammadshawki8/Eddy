@@ -270,7 +270,6 @@ dialog#ig::backdrop { background: rgba(7, 30, 80, .45); backdrop-filter: blur(3p
 .eddy .shadow { fill: rgba(14, 42, 92, .10); transform-box: fill-box; transform-origin: center; }
 .eddy .eye { fill: #0E2A5C; }
 .eddy .glint { fill: #fff; }
-.eddy .blush { fill: #FF9EB5; opacity: .32; }
 .eddy .sheen { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 2.4; stroke-linecap: round; }
 .eddy .eyes, .eddy .tuft, .eddy .whole, .eddy .face, .eddy .eyes > g { transform-box: fill-box; }
 .eddy .eyes > g { transform-origin: center; }

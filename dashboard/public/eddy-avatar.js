@@ -46,8 +46,6 @@ export function eddySvg(extraClass = '') {
     <path class="sheen" d="M76 38 C86 50 86 67 77 78"/>
     <!-- face -->
     <g class="face">
-      <ellipse class="blush" cx="31" cy="66" rx="5" ry="2.8"/>
-      <ellipse class="blush" cx="63" cy="66" rx="5" ry="2.8"/>
       <g class="eyes">
         <g><ellipse class="eye" cx="38" cy="55" rx="3.9" ry="5.8"/><circle class="glint" cx="39.4" cy="52.6" r="1.3"/></g>
         <g><ellipse class="eye" cx="57" cy="55" rx="3.9" ry="5.8"/><circle class="glint" cx="58.4" cy="52.6" r="1.3"/></g>
