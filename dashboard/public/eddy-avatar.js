@@ -12,7 +12,7 @@ export function eddySvg(extraClass = '') {
     <radialGradient id="${id}-body" cx="38%" cy="32%" r="75%">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset=".62" stop-color="#F4FBFE"/>
-      <stop offset="1" stop-color="#CFEAF7"/>
+      <stop offset="1" stop-color="#B9DFF2"/>
     </radialGradient>
     <linearGradient id="${id}-swirl" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#7BE3FA"/>
@@ -35,14 +35,14 @@ export function eddySvg(extraClass = '') {
   <g class="whole">
     <!-- curling wave tuft -->
     <g class="tuft">
-      <path fill="url(#${id}-tuft)" d="M25 42 C21 24 34 8 52 7 C66 6 78 12 80 22 C81 28 77 32 73 31 C74 27 72 24 69 25 C64 27 56 28 46 28 C38 28 30 34 27 44 Z"/>
+      <path class="ol" fill="url(#${id}-tuft)" d="M25 42 C21 24 34 8 52 7 C66 6 78 12 80 22 C81 28 77 32 73 31 C74 27 72 24 69 25 C64 27 56 28 46 28 C38 28 30 34 27 44 Z"/>
       <path class="sheen" d="M31 32 C31 20 41 12 54 11"/>
     </g>
     <!-- body -->
-    <ellipse cx="48" cy="60" rx="33" ry="32" fill="url(#${id}-body)"/>
+    <ellipse class="ol" cx="48" cy="60" rx="33" ry="32" fill="url(#${id}-body)"/>
     <ellipse cx="36" cy="44" rx="10" ry="6" transform="rotate(-28 36 44)" fill="url(#${id}-gloss)"/>
     <!-- ribbon swirl wrapping the right side and the front -->
-    <path class="ribbon" fill="url(#${id}-swirl)" d="M71 30 C90 41 93 70 79 85 C67 97 45 99 28 91 C22 88 21 83 26 82 C45 87 63 81 72 69 C80 58 80 43 71 30 Z"/>
+    <path class="ribbon ol" fill="url(#${id}-swirl)" d="M71 30 C90 41 93 70 79 85 C67 97 45 99 28 91 C22 88 21 83 26 82 C45 87 63 81 72 69 C80 58 80 43 71 30 Z"/>
     <path class="sheen" d="M76 38 C86 50 86 67 77 78"/>
     <!-- face -->
     <g class="face">

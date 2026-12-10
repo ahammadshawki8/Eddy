@@ -269,6 +269,8 @@ dialog#ig::backdrop { background: rgba(7, 30, 80, .45); backdrop-filter: blur(3p
 .eddy-stage .eddy { width: 100%; height: 100%; }
 .eddy .shadow { fill: rgba(14, 42, 92, .10); transform-box: fill-box; transform-origin: center; }
 .eddy .eye { fill: #0E2A5C; }
+.eddy .ol { stroke: #123F78; stroke-width: 3.2; stroke-linejoin: round; paint-order: stroke fill; }
+.brand .badge .eddy .ol { stroke-width: 4; }
 .eddy .glint { fill: #fff; }
 .eddy .sheen { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 2.4; stroke-linecap: round; }
 .eddy .eyes, .eddy .tuft, .eddy .whole, .eddy .face, .eddy .eyes > g { transform-box: fill-box; }
