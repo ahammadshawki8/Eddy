@@ -9,55 +9,124 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
   <link rel="stylesheet" href="style.css">
   <style>
-    .page { min-height: 100vh; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) clamp(12px, 1.6vw, 24px) 2rem; max-width: 1320px; margin: 0 auto; }
-    .hero-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.6rem; padding: 1.3rem 1.5rem; }
-    .score { position: relative; width: 132px; height: 132px; }
-    .score svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .score .track { fill: none; stroke: var(--field); stroke-width: 10; }
-    .score .fill { fill: none; stroke: var(--drug-a); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray .9s ease; }
-    .score .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-    .score .big { font: 600 2rem var(--mono); line-height: 1; }
-    .score .of { color: var(--muted); font-size: .8rem; }
-    .hero-text h1 { margin: 0 0 .3rem; font-size: 1.6rem; letter-spacing: -.01em; }
-    .hero-text p { margin: 0; color: var(--muted); max-width: 60ch; line-height: 1.5; }
-    .counts { display: grid; gap: .5rem; }
-    .count { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: .5rem .8rem; border-radius: 12px; background: var(--field); min-width: 210px; }
-    .count b { font: 600 1.2rem var(--mono); }
-    .count span { color: var(--muted); font-size: .85rem; display: inline-flex; align-items: center; gap: .45rem; }
-    .count i { width: 8px; height: 8px; border-radius: 50%; }
-    .i-pass { background: var(--drug-a); } .i-fail { background: var(--alarm); } .i-not { background: var(--faint); }
-    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--ink); }
-    .filters { display: flex; padding: 3px; border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
-    .filters button { border: 0; background: transparent; color: var(--muted); padding: .32rem .9rem; border-radius: 9px; font-weight: 600; font-size: .88rem; cursor: pointer; }
-    .filters button.on { background: var(--navy); color: #fff; }
-    .runhint { font-size: .82rem; color: var(--muted); }
-    .runhint code { font-family: var(--mono); background: #fff; padding: .12rem .45rem; border-radius: 6px; color: var(--ink); border: 1px solid var(--line); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: var(--gap); }
-    .hz { display: flex; flex-direction: column; gap: .6rem; padding: 1rem 1.1rem; }
-    .hz-head { display: flex; align-items: flex-start; gap: .7rem; }
-    .hz-id { flex: none; font: 600 .8rem var(--mono); padding: .25rem .5rem; border-radius: 8px; background: var(--navy); color: #fff; }
-    .hz-title { flex: 1; font-size: 1rem; line-height: 1.35; margin: 0; }
-    .pill { flex: none; font-size: .78rem; font-weight: 600; padding: .2rem .65rem; border-radius: 999px; }
+    /* Two-pane inbox: hazard list on the left, the selected hazard on the right. */
+    .mail { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(330px, 400px) 1fr; gap: var(--gap); }
+    .pane { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+    .quiet-scroll { overflow: auto; scrollbar-width: none; }
+    .quiet-scroll::-webkit-scrollbar { display: none; }
+
+    /* list pane */
+    .lp-head { display: flex; align-items: center; gap: .85rem; padding: 1rem 1rem .8rem; }
+    .mini-ring { position: relative; width: 52px; height: 52px; flex: none; }
+    .mini-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .mini-ring .track { fill: none; stroke: var(--field); stroke-width: 7; }
+    .mini-ring .fill { fill: none; stroke: var(--drug-a); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray .8s ease; }
+    .mini-ring.has-fail .fill { stroke: var(--alarm); }
+    .mini-ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 .8rem var(--mono); }
+    .lp-title { margin: 0; font-size: 1.05rem; line-height: 1.25; }
+    .lp-sub { margin: .1rem 0 0; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+
+    .folders { display: grid; grid-template-columns: repeat(4, auto); gap: 2px; margin: 0 .75rem; padding: 3px; border-radius: 12px; background: var(--field); }
+    .folders button { display: flex; align-items: center; justify-content: center; gap: .35rem; border: 0; background: transparent; color: var(--muted); padding: .36rem .45rem; border-radius: 9px; font-weight: 600; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+    .folders button:hover { color: var(--ink); }
+    .folders button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(7, 30, 80, .12); }
+    .folders .n { font: 600 .74rem var(--mono); color: var(--faint); }
+    .folders button.on .n { color: var(--drug-b); }
+    .folders .fail-n.has { color: var(--alarm); }
+
+    .search { position: relative; display: block; margin: .7rem .75rem .4rem; }
+    .search .ic { position: absolute; left: .65rem; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--faint); }
+    .search input { width: 100%; height: 36px; padding: 0 .75rem 0 2.1rem; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: .88rem; color: var(--ink); }
+    .search input::placeholder { color: var(--faint); }
+    .search input:focus { outline: none; border-color: var(--drug-a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--drug-a) 18%, transparent); }
+
+    .list { flex: 1; min-height: 0; list-style: none; margin: 0; padding: .25rem .5rem .5rem; }
+    .row { position: relative; display: grid; grid-template-columns: 10px 1fr; gap: .65rem; padding: .7rem .75rem .7rem .6rem; border-radius: 12px; cursor: pointer; outline: none; }
+    .row + .row { margin-top: 2px; }
+    .row > div { min-width: 0; }
+    .row:hover { background: var(--field); }
+    .row:focus-visible { box-shadow: inset 0 0 0 2px var(--drug-a); }
+    .row[aria-selected="true"] { background: color-mix(in srgb, var(--drug-a) 11%, #fff); }
+    .row[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--drug-a); }
+    .row.fail[aria-selected="true"] { background: color-mix(in srgb, var(--alarm) 8%, #fff); }
+    .row.fail[aria-selected="true"]::before { background: var(--alarm); }
+    .row .dot { width: 9px; height: 9px; margin-top: .38rem; border-radius: 50%; background: var(--drug-a); }
+    .row.fail .dot { background: var(--alarm); }
+    .row.not .dot { background: transparent; box-shadow: inset 0 0 0 2px var(--faint); }
+    .row-top { display: flex; align-items: baseline; gap: .5rem; }
+    .rid { font: 600 .78rem var(--mono); color: var(--ink); }
+    .rstat { font-size: .74rem; font-weight: 600; color: #0B6E92; }
+    .row.fail .rstat { color: var(--alarm); }
+    .row.not .rstat { color: var(--muted); }
+    .rtime { margin-left: auto; font-size: .74rem; color: var(--faint); white-space: nowrap; }
+    .rtitle { margin-top: .15rem; font-size: .9rem; line-height: 1.35; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .row.fail .rtitle { font-weight: 600; }
+    .rcat { margin-top: .15rem; font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list .empty { padding: 2.2rem 1rem; text-align: center; color: var(--muted); font-size: .88rem; }
+
+    .lp-foot { padding: .6rem 1rem .8rem; border-top: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
+    .lp-foot code { white-space: nowrap; font-size: .74rem; font-family: var(--mono); background: var(--field); padding: .1rem .4rem; border-radius: 6px; color: var(--ink); }
+
+    /* reading pane */
+    .r-bar { display: flex; align-items: center; gap: .5rem; padding: .7rem 1rem; border-bottom: 1px solid var(--line); min-height: 54px; }
+    .r-pos { font-size: .82rem; color: var(--muted); }
+    .r-nav { margin-left: auto; display: flex; gap: .35rem; }
+    .iconbtn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+    .iconbtn:hover:not(:disabled) { background: var(--field); border-color: #C9D6E4; }
+    .iconbtn:disabled { opacity: .35; cursor: default; }
+    .iconbtn .ic { width: 18px; height: 18px; }
+    .back { display: none; }
+
+    .r-body { flex: 1; min-height: 0; padding: 1.4rem clamp(1rem, 2.6vw, 2.4rem) 2rem; }
+    .r-inner { max-width: 860px; }
+    .r-tags { display: flex; align-items: center; gap: .5rem; }
+    .tag-id { font: 600 .8rem var(--mono); padding: .22rem .55rem; border-radius: 8px; background: var(--navy); color: #fff; }
+    .pill { font-size: .78rem; font-weight: 600; padding: .2rem .7rem; border-radius: 999px; }
     .pill.pass { background: color-mix(in srgb, var(--drug-a) 15%, #fff); color: #0B6E92; }
     .pill.fail { background: var(--alarm); color: #fff; }
     .pill.not { background: var(--field); color: var(--muted); }
-    .cat { margin: 0; color: var(--muted); font-size: .82rem; }
-    .result { border-radius: 12px; padding: .6rem .75rem; background: var(--field); }
-    .result .lbl { display: block; font-size: .72rem; color: var(--muted); margin-bottom: .15rem; }
-    .result .val { font: 600 .9rem var(--mono); color: var(--ink); }
-    .hz.pass .result { background: color-mix(in srgb, var(--drug-a) 9%, #fff); }
-    .hz.fail { box-shadow: 0 0 0 2px var(--alarm), var(--shadow); }
-    .mit { margin: 0; font-size: .9rem; line-height: 1.45; }
-    .mit b { font-weight: 600; }
-    .foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: auto; padding-top: .5rem; border-top: 1px solid var(--line); }
-    .code { font: 500 .74rem var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .when { font-size: .75rem; color: var(--faint); white-space: nowrap; }
-    .empty-state { color: var(--muted); padding: 2rem 0; text-align: center; }
-    @media (max-width: 800px) { .hero-card { grid-template-columns: 1fr; justify-items: start; } }
+    .r-title { margin: .75rem 0 .35rem; font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.25; letter-spacing: -.01em; font-weight: 600; }
+    .r-cat { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+
+    .sender { display: flex; align-items: center; gap: .7rem; margin: 1.2rem 0 1.3rem; padding: .7rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .sender .avatar { width: 40px; height: 40px; border-radius: 12px; background: #E3F6FD; display: grid; place-items: center; overflow: hidden; flex: none; }
+    .sender .avatar .eddy { width: 36px; height: 36px; }
+    .sender .who { font-weight: 600; font-size: .9rem; }
+    .sender .meta { color: var(--muted); font-size: .8rem; font-family: var(--mono); }
+    .sender .when { margin-left: auto; text-align: right; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+
+    .result { border-radius: 14px; padding: .95rem 1.1rem; background: var(--field); }
+    .result.pass { background: color-mix(in srgb, var(--drug-a) 10%, #fff); }
+    .result.fail { background: color-mix(in srgb, var(--alarm) 8%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--alarm) 35%, #fff); }
+    .result .lbl { display: block; font-size: .76rem; color: var(--muted); margin-bottom: .25rem; }
+    .result .val { font: 600 1.05rem/1.4 var(--mono); color: var(--ink); }
+
+    .sec { margin-top: 1.4rem; }
+    .sec h3 { margin: 0 0 .45rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+    .sec p { margin: 0; font-size: .97rem; line-height: 1.6; max-width: 68ch; }
+    .code-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+    .code-list li { display: flex; align-items: center; gap: .55rem; padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--line); font: 500 .84rem var(--mono); color: var(--ink); overflow: hidden; }
+    .code-list li .ic { width: 16px; height: 16px; color: var(--drug-b); }
+    .code-list .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .code-list .fn { color: var(--drug-b); }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; }
+    .fact { padding: .6rem .75rem; border-radius: 10px; background: var(--field); }
+    .fact span { display: block; font-size: .74rem; color: var(--muted); }
+    .fact b { font: 600 .88rem var(--mono); }
+
+    .r-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: .6rem; color: var(--muted); text-align: center; padding: 2rem; }
+    .r-empty .eddy { width: 84px; height: 84px; }
+
+    @media (max-width: 900px) {
+      .mail { grid-template-columns: 1fr; }
+      .mail.reading .list-pane { display: none; }
+      .mail:not(.reading) .reader { display: none; }
+      .back { display: grid; }
+    }
   </style>
 </head>
-<body class="scroll">
-  <div class="page">
+<body>
+  <div class="app">
     <header class="top">
       <a class="brand" href="/"><span class="badge" data-eddy="static"></span><span class="names"><span class="wordmark">Eddy</span><span class="sub">Infusion monitor</span></span></a>
       <nav class="tabs" aria-label="Views">
@@ -70,70 +139,177 @@
       </div>
     </header>
 
-    <section class="card hero-card">
-      <div class="score" aria-hidden="true">
-        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle id="ring" class="fill" cx="60" cy="60" r="50" pathLength="100"/></svg>
-        <div class="mid"><span id="big" class="big">0</span><span id="of" class="of">of 0 run</span></div>
-      </div>
-      <div class="hero-text">
-        <h1 id="headline">Loading the safety case</h1>
-        <p>Each hazard from the FDA / UPenn Generic Infusion Pump hazard categories is mapped to the code that mitigates it and to an automated test that deliberately breaks something and checks Eddy's response.</p>
-      </div>
-      <div class="counts">
-        <div class="count"><span><i class="i-pass"></i>Passing</span><b id="n-pass">0</b></div>
-        <div class="count"><span><i class="i-fail"></i>Failing</span><b id="n-fail">0</b></div>
-        <div class="count"><span><i class="i-not"></i>Needs rig or QNX</span><b id="n-not">0</b></div>
-      </div>
-    </section>
+    <main id="mail" class="mail">
+      <section class="card pane list-pane" aria-label="Hazards">
+        <div class="lp-head">
+          <div id="ring" class="mini-ring" aria-hidden="true">
+            <svg viewBox="0 0 60 60"><circle class="track" cx="30" cy="30" r="25"/><circle id="ring-fill" class="fill" cx="30" cy="30" r="25" pathLength="100"/></svg>
+            <b id="ring-n">0</b>
+          </div>
+          <div>
+            <h1 id="headline" class="lp-title">Loading the safety case</h1>
+            <p class="lp-sub">Infusion-pump hazards (FDA / UPenn categories), each with a test that breaks something on purpose</p>
+          </div>
+        </div>
+        <div class="folders" role="tablist" aria-label="Filter hazards">
+          <button type="button" role="tab" class="on" data-f="all">All <span class="n" id="n-all">0</span></button>
+          <button type="button" role="tab" data-f="pass">Passing <span class="n" id="n-pass">0</span></button>
+          <button type="button" role="tab" data-f="fail">Failing <span class="n fail-n" id="n-fail">0</span></button>
+          <button type="button" role="tab" data-f="not">Not run <span class="n" id="n-not">0</span></button>
+        </div>
+        <label class="search">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+          <input id="q" type="search" placeholder="Search hazards, code or tests" aria-label="Search hazards" autocomplete="off">
+        </label>
+        <ul id="list" class="list quiet-scroll" role="listbox" aria-label="Hazard list"></ul>
+        <div class="lp-foot">Re-run: <code>node safety/run_safety.mjs --sim</code></div>
+      </section>
 
-    <div class="toolbar">
-      <div class="filters" role="tablist" aria-label="Filter hazards">
-        <button type="button" class="on" data-f="all">All</button>
-        <button type="button" data-f="pass">Passing</button>
-        <button type="button" data-f="fail">Failing</button>
-        <button type="button" data-f="not">Needs rig or QNX</button>
-      </div>
-      <span class="runhint">Re-run: <code>node safety/run_safety.mjs --sim</code></span>
-    </div>
-
-    <section id="grid" class="grid" aria-live="polite"></section>
+      <section id="reader" class="card pane reader" aria-live="polite">
+        <div class="r-bar">
+          <button id="back" class="iconbtn back" type="button" aria-label="Back to the list"><svg class="ic" viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+          <span id="pos" class="r-pos"></span>
+          <div class="r-nav">
+            <button id="prev" class="iconbtn" type="button" aria-label="Previous hazard"><svg class="ic" viewBox="0 0 24 24"><path d="m12 8-6 6 1.4 1.4 4.6-4.6 4.6 4.6L18 14z"/></svg></button>
+            <button id="next" class="iconbtn" type="button" aria-label="Next hazard"><svg class="ic" viewBox="0 0 24 24"><path d="m12 16 6-6-1.4-1.4-4.6 4.6-4.6-4.6L6 10z"/></svg></button>
+          </div>
+        </div>
+        <div id="r-body" class="r-body quiet-scroll" hidden>
+          <article class="r-inner">
+            <div class="r-tags"><span id="r-id" class="tag-id"></span><span id="r-pill" class="pill"></span></div>
+            <h2 id="r-title" class="r-title"></h2>
+            <p id="r-cat" class="r-cat"></p>
+            <div class="sender">
+              <span class="avatar" data-eddy="static"></span>
+              <div><div class="who">Eddy safety runner</div><div id="r-test" class="meta"></div></div>
+              <div id="r-when" class="when"></div>
+            </div>
+            <div id="r-result" class="result"><span id="r-lbl" class="lbl"></span><span id="r-val" class="val"></span></div>
+            <div class="sec"><h3>Mitigation</h3><p id="r-mit"></p></div>
+            <div class="sec"><h3>Where the mitigation lives</h3><ul id="r-code" class="code-list"></ul></div>
+            <div class="sec"><h3>Run details</h3><div id="r-facts" class="facts"></div></div>
+          </article>
+        </div>
+        <div id="r-empty" class="r-empty"><span data-eddy="static"></span><span>Select a hazard to see its test and mitigation.</span></div>
+      </section>
+    </main>
   </div>
 
   <script type="module">
-    import { mountEddies } from './eddy-avatar.js';
-    mountEddies();
+    import { mountEddies, setEddyState } from './eddy-avatar.js';
+    const [, senderEddy] = mountEddies();
+
     const $ = (s) => document.querySelector(s);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const kind = (r) => (r.status === 'pass' ? 'pass' : r.status === 'fail' ? 'fail' : 'not');
+    const STATUS = { pass: 'Pass', fail: 'Fail', not: 'Not run here' };
     const ago = (iso) => {
       if (!iso) return '';
       const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-      if (m < 1) return 'verified just now';
-      if (m < 60) return `verified ${m} min ago`;
+      if (m < 1) return 'just now';
+      if (m < 60) return `${m} min ago`;
       const h = Math.round(m / 60);
-      return h < 48 ? `verified ${h} h ago` : `verified ${Math.round(h / 24)} days ago`;
+      return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
     };
-    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-    const kind = (r) => (r.status === 'pass' ? 'pass' : r.status === 'fail' ? 'fail' : 'not');
-    let data = null, filter = 'all';
+    const stamp = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-    function render() {
-      const grid = $('#grid');
-      const rows = data.results.filter((r) => filter === 'all' || kind(r) === filter);
-      if (!rows.length) { grid.replaceChildren(el('p', 'empty-state', 'Nothing in this view.')); return; }
-      grid.replaceChildren(...rows.map((r) => {
+    let data = null, filter = 'all', query = '', selected = location.hash.slice(1) || null;
+
+    function visible() {
+      const q = query.trim().toLowerCase();
+      return data.results.filter((r) => (filter === 'all' || kind(r) === filter) &&
+        (!q || [r.id, r.hazard, r.category, r.mitigation, r.code, r.test].join(' ').toLowerCase().includes(q)));
+    }
+
+    function renderList() {
+      const list = $('#list');
+      const rows = visible();
+      if (!rows.length) { list.replaceChildren(el('li', 'empty', query ? 'No hazards match that search.' : 'Nothing in this folder.')); return rows; }
+      list.replaceChildren(...rows.map((r) => {
         const k = kind(r);
-        const card = el('article', `card hz ${k}`);
-        const head = el('div', 'hz-head');
-        head.append(el('span', 'hz-id', r.id), el('h2', 'hz-title', r.hazard),
-          el('span', `pill ${k}`, k === 'pass' ? 'Pass' : k === 'fail' ? 'Fail' : 'Not run here'));
-        const res = el('div', 'result');
-        res.append(el('span', 'lbl', k === 'not' ? 'Where it runs' : 'Measured'), el('span', 'val', r.measured));
-        const mit = el('p', 'mit');
-        mit.append(el('b', '', 'Mitigation: '), document.createTextNode(r.mitigation));
-        const foot = el('div', 'foot');
-        foot.append(el('span', 'code', r.code), el('span', 'when', ago(r.ts)));
-        card.append(head, el('p', 'cat', r.category), res, mit, foot);
-        return card;
+        const li = el('li', `row ${k}`);
+        li.setAttribute('role', 'option');
+        li.dataset.id = r.id;
+        const top = el('div', 'row-top');
+        top.append(el('span', 'rid', r.id), el('span', 'rstat', STATUS[k]), el('span', 'rtime', r.ts ? ago(r.ts) : r.where));
+        const main = el('div');
+        main.append(top, el('div', 'rtitle', r.hazard), el('div', 'rcat', r.category));
+        li.append(el('span', 'dot'), main);
+        li.addEventListener('click', () => select(r.id, true));
+        return li;
       }));
+      return rows;
+    }
+
+    function renderReader() {
+      const rows = visible();
+      const idx = rows.findIndex((r) => r.id === selected);
+      const r = idx >= 0 ? rows[idx] : null;
+      $('#r-body').hidden = !r;
+      $('#r-empty').hidden = !!r;
+      $('#prev').disabled = idx <= 0;
+      $('#next').disabled = idx < 0 || idx >= rows.length - 1;
+      $('#pos').textContent = r ? `${idx + 1} of ${rows.length}` : '';
+      if (!r) return;
+      const k = kind(r);
+      $('#r-id').textContent = r.id;
+      const pill = $('#r-pill'); pill.className = `pill ${k}`; pill.textContent = STATUS[k];
+      $('#r-title').textContent = r.hazard;
+      $('#r-cat').textContent = r.category;
+      $('#r-test').textContent = `test: ${r.test}`;
+      $('#r-when').replaceChildren(...(r.ts
+        ? [document.createTextNode(stamp(r.ts)), el('br'), document.createTextNode(ago(r.ts))]
+        : [document.createTextNode('Not run in this mode')]));
+      setEddyState(senderEddy, k === 'pass' ? 'success' : k === 'fail' ? 'alert' : 'think');
+      $('#r-result').className = `result ${k}`;
+      $('#r-lbl').textContent = k === 'not' ? 'Where it runs' : 'Measured result';
+      $('#r-val').textContent = r.measured;
+      $('#r-mit').textContent = r.mitigation;
+      $('#r-code').replaceChildren(...String(r.code || '').split(/,\s*/).filter(Boolean).map((c) => {
+        const li = el('li');
+        li.insertAdjacentHTML('beforeend', '<svg class="ic" viewBox="0 0 24 24"><path d="M8.6 16.6 4 12l4.6-4.6L7.2 6 1.2 12l6 6zm6.8 0L20 12l-4.6-4.6L16.8 6l6 6-6 6z"/></svg>');
+        const [file, fn] = c.split(':');
+        const path = el('span', 'path', file);
+        if (fn) path.append(el('span', 'fn', `:${fn}`));
+        li.append(path);
+        return li;
+      }));
+      const facts = [
+        ['Status', STATUS[k]],
+        ['Runs in', r.where || ''],
+        ['Duration', r.seconds != null ? `${Number(r.seconds).toFixed(2)} s` : 'Not run'],
+        ['Last verified', r.ts ? stamp(r.ts) : 'Not run'],
+      ];
+      $('#r-facts').replaceChildren(...facts.map(([a, b]) => { const f = el('div', 'fact'); f.append(el('span', '', a), el('b', '', b)); return f; }));
+    }
+
+    function select(id, user) {
+      const changed = id !== selected;
+      selected = id;
+      history.replaceState(null, '', id ? `#${id}` : location.pathname);
+      document.querySelectorAll('.row').forEach((li) => {
+        const on = li.dataset.id === id;
+        li.setAttribute('aria-selected', String(on));
+        li.tabIndex = on ? 0 : -1;
+        if (on && user) { li.focus({ preventScroll: true }); li.scrollIntoView({ block: 'nearest' }); }
+      });
+      if (user) $('#mail').classList.add('reading');
+      renderReader();
+      if (changed) $('#r-body').scrollTop = 0;
+    }
+
+    function step(d) {
+      const rows = visible();
+      if (!rows.length) return;
+      const i = rows.findIndex((r) => r.id === selected);
+      const n = rows[Math.min(rows.length - 1, Math.max(0, i < 0 ? 0 : i + d))];
+      select(n.id, true);
+    }
+
+    function refresh() {
+      const rows = renderList();
+      if (!rows.some((r) => r.id === selected)) selected = rows[0] ? rows[0].id : null;
+      select(selected, false);
     }
 
     async function load() {
@@ -143,20 +319,35 @@
       const fail = data.results.filter((r) => kind(r) === 'fail').length;
       const not = data.results.length - pass - fail;
       const run = pass + fail;
-      $('#big').textContent = pass;
-      $('#of').textContent = `of ${run} run`;
-      $('#ring').style.strokeDasharray = `${run ? (pass / run) * 100 : 0} 100`;
-      $('#headline').textContent = fail ? `${fail} safety check${fail > 1 ? 's' : ''} failing` : `All ${run} checks pass in the ${data.mode === 'sim' ? 'simulator' : data.mode}`;
-      $('#n-pass').textContent = pass; $('#n-fail').textContent = fail; $('#n-not').textContent = not;
+      $('#ring-n').textContent = `${pass}/${run}`;
+      $('#ring').classList.toggle('has-fail', fail > 0);
+      $('#ring-fill').style.strokeDasharray = `${run ? (pass / run) * 100 : 0} 100`;
+      $('#headline').textContent = fail ? `${fail} check${fail > 1 ? 's' : ''} failing` : `All ${run} checks pass in the ${data.mode === 'sim' ? 'simulator' : data.mode}`;
+      $('#n-all').textContent = data.results.length;
+      $('#n-pass').textContent = pass;
+      $('#n-fail').textContent = fail;
+      $('#n-fail').classList.toggle('has', fail > 0);
+      $('#n-not').textContent = not;
       $('#mode').textContent = data.mode === 'sim' ? 'Simulator results' : `${data.mode} results`;
-      $('#gen').textContent = ago(data.generated).replace('verified ', '');
-      render();
+      $('#gen').textContent = ago(data.generated);
+      refresh();
     }
+
     document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {
       filter = b.dataset.f;
       document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b));
-      if (data) render();
+      if (data) refresh();
     }));
+    $('#q').addEventListener('input', (e) => { query = e.target.value; if (data) refresh(); });
+    $('#prev').addEventListener('click', () => step(-1));
+    $('#next').addEventListener('click', () => step(1));
+    $('#back').addEventListener('click', () => $('#mail').classList.remove('reading'));
+    $('#list').addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); step(-1); }
+      if (e.key === 'Home') { e.preventDefault(); const r = visible()[0]; if (r) select(r.id, true); }
+      if (e.key === 'End') { e.preventDefault(); const v = visible(); if (v.length) select(v[v.length - 1].id, true); }
+    });
     load();
     setInterval(load, 30000);
   </script>
