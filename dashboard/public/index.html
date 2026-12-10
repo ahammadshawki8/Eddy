@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Eddy mission control</title>
+  <title>Eddy monitor</title>
   <link rel="icon" href="avatar/idle.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,149 +21,144 @@
     <symbol id="i-reboot" viewBox="0 0 24 24"><path d="M11 2h2v9h-2zM6.3 5.3l1.4 1.4A7 7 0 1 0 16.3 6.7l1.4-1.4A9 9 0 1 1 6.3 5.3z"/></symbol>
     <symbol id="i-sensor" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 9 9h-2a7 7 0 0 0-14 0H3a9 9 0 0 1 9-9zm0 4a5 5 0 0 1 5 5h-2a3 3 0 0 0-6 0H7a5 5 0 0 1 5-5zm-1 6h2v8h-2z"/></symbol>
     <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 6l8 6-8 6zm8 0 8 6-8 6z"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5zm-1 13-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 8z"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm12.6 0L18 10.4 19.4 9l1.4 1.4L19.4 12l1.4 1.4-1.4 1.4L18 13.4l-1.4 1.4-1.4-1.4 1.4-1.4-1.4-1.6z"/></symbol>
   </svg>
 
   <div class="app">
     <header class="top">
-      <div class="brand">
-        <span class="wordmark">Eddy</span>
-      </div>
-      <div class="status">
-        <span id="sim-badge" class="chip chip-sim" hidden>Simulated data</span>
-        <span id="clock" class="chip chip-mono">00:00:00</span>
-        <span id="power" class="chip">Mains power</span>
-        <span id="link" class="chip chip-off">Connecting</span>
-        <a class="chip chip-link" href="safety.html"><svg class="ic"><use href="#i-shield"/></svg>Safety case</a>
+      <span class="wordmark">Eddy</span>
+      <nav class="tabs" aria-label="Views">
+        <a class="tab active" href="/" aria-current="page">Monitor</a>
+        <a class="tab" href="safety.html">Safety case</a>
+      </nav>
+      <div class="status" aria-label="System status">
+        <span id="link" class="st"><i class="led"></i><span>Connecting</span></span>
+        <span id="power" class="st">Mains</span>
+        <span id="clock" class="st mono">00:00:00</span>
+        <span id="sim-badge" class="st sim" hidden>Simulated</span>
       </div>
     </header>
 
     <div id="alarm" class="alarm" role="alert" hidden>
       <span class="alarm-dot" aria-hidden="true"></span>
       <p id="alarm-text"></p>
-      <button id="silence" type="button" class="btn btn-ghost"><svg class="ic"><use href="#i-mute"/></svg>Silence 2 min</button>
+      <button id="silence" type="button" class="btn btn-quiet"><svg class="ic"><use href="#i-mute"/></svg>Silence 2 min</button>
     </div>
 
     <main class="board">
       <section class="pumps" aria-label="Pump channels">
-        <article class="pump" data-ch="A"></article>
-        <article class="pump" data-ch="B"></article>
+        <article class="card pump" data-ch="A"></article>
+        <article class="card pump" data-ch="B"></article>
       </section>
 
-      <section class="core panel" aria-label="Shared infusion line">
-        <svg id="schematic" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet">
+      <section class="card core" aria-label="Shared infusion line">
+        <header class="card-head">
+          <h2>Shared line</h2>
+          <span class="hint">Both drugs travel together to the baby</span>
+        </header>
+        <svg id="schematic" viewBox="0 30 600 340" preserveAspectRatio="xMidYMid meet">
           <defs>
             <linearGradient id="mix" gradientUnits="userSpaceOnUse" x1="300" y1="200" x2="505" y2="200">
               <stop offset="0" stop-color="var(--drug-a)"/>
               <stop offset="1" stop-color="var(--drug-b)"/>
             </linearGradient>
-            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" result="b"/>
-              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-            <radialGradient id="halo"><stop offset="0" stop-color="var(--drug-a)" stop-opacity=".35"/><stop offset="1" stop-color="var(--drug-a)" stop-opacity="0"/></radialGradient>
+            <radialGradient id="halo"><stop offset="0" stop-color="var(--drug-a)" stop-opacity=".22"/><stop offset="1" stop-color="var(--drug-a)" stop-opacity="0"/></radialGradient>
           </defs>
           <path class="tube" d="M 20 80 C 170 80, 190 200, 300 200"/>
           <path class="tube" d="M 20 320 C 170 320, 190 200, 300 200"/>
           <path class="tube" d="M 300 200 L 505 200"/>
-          <path id="flow-a" class="flow flow-a" filter="url(#glow)" d="M 20 80 C 170 80, 190 200, 300 200"/>
-          <path id="flow-b" class="flow flow-b" filter="url(#glow)" d="M 20 320 C 170 320, 190 200, 300 200"/>
-          <path id="flow-s" class="flow flow-s" filter="url(#glow)" d="M 300 200 L 505 200"/>
-          <text x="22" y="62" class="tube-label">A</text>
-          <text x="22" y="350" class="tube-label">B</text>
-          <circle cx="300" cy="200" r="70" fill="url(#halo)"/>
+          <path id="flow-a" class="flow flow-a" d="M 20 80 C 170 80, 190 200, 300 200"/>
+          <path id="flow-b" class="flow flow-b" d="M 20 320 C 170 320, 190 200, 300 200"/>
+          <path id="flow-s" class="flow flow-s" d="M 300 200 L 505 200"/>
+          <g class="tag"><rect x="8" y="50" width="26" height="20" rx="6" class="tag-a"/><text x="21" y="64" text-anchor="middle">A</text></g>
+          <g class="tag"><rect x="8" y="330" width="26" height="20" rx="6" class="tag-b"/><text x="21" y="344" text-anchor="middle">B</text></g>
+          <circle cx="300" cy="200" r="64" fill="url(#halo)"/>
           <circle cx="300" cy="200" r="6" class="junction"/>
           <g class="patient" transform="translate(545 200)">
-            <circle r="36" class="patient-ring"/>
-            <circle r="44" class="patient-orbit"/>
+            <circle r="38" class="patient-ring"/>
+            <circle r="46" class="patient-orbit"/>
             <text y="6" text-anchor="middle">Baby</text>
           </g>
-          <text x="402" y="232" class="tube-label" text-anchor="middle">shared line</text>
           <image id="eddy-img" href="avatar/idle.png" x="250" y="92" width="100" height="100" class="eddy-holo"/>
-          <foreignObject x="160" y="20" width="280" height="70">
+          <foreignObject x="150" y="34" width="300" height="60">
             <div xmlns="http://www.w3.org/1999/xhtml" class="bubble"><p id="eddy-say">Waiting for the pumps to start.</p></div>
           </foreignObject>
         </svg>
-        <div class="scope">
-          <div class="scope-head">
-            <span>Line pressure</span>
-            <span class="legend"><i class="sw sw-a"></i>A <b id="pa">0.0</b> <i class="sw sw-b"></i>B <b id="pb">0.0</b> mmHg</span>
+        <dl class="line-stats">
+          <div><dt>Total flow</dt><dd id="ls-total">0.00 mL/h</dd></div>
+          <div><dt>Time to reach baby</dt><dd id="ls-transit">stopped</dd></div>
+          <div class="mix-cell">
+            <dt>Mix entering the line</dt>
+            <dd><span class="mixbar"><i id="mix-a"></i><i id="mix-b"></i></span><span id="ls-mix" class="mono">0 / 0</span></dd>
           </div>
-          <canvas id="scope" aria-label="Line pressure for both channels over the last minutes"></canvas>
-        </div>
+        </dl>
       </section>
 
       <aside class="side">
-        <section id="simpanel" class="panel deck" hidden>
-          <h2>Simulator controls</h2>
+        <section class="card log">
+          <header class="card-head"><h2>Events</h2><span id="ev-count" class="hint"></span></header>
+          <ol id="events"><li class="empty">Nothing yet. Start a pump to begin.</li></ol>
+        </section>
+        <section id="simpanel" class="card deck" hidden>
+          <header class="card-head"><h2>Demo controls</h2><span class="hint">simulator only</span></header>
           <div class="tiles">
-            <button type="button" class="tile" data-occlude="A"><svg class="ic"><use href="#i-clamp"/></svg><span>Block line A</span></button>
-            <button type="button" class="tile" data-occlude="B"><svg class="ic"><use href="#i-clamp"/></svg><span>Block line B</span></button>
+            <button type="button" class="tile" data-occlude="A"><svg class="ic"><use href="#i-clamp"/></svg><span>Block A</span></button>
+            <button type="button" class="tile" data-occlude="B"><svg class="ic"><use href="#i-clamp"/></svg><span>Block B</span></button>
             <button type="button" class="tile" data-sensor="A"><svg class="ic"><use href="#i-sensor"/></svg><span>Fail sensor A</span></button>
             <button type="button" class="tile" id="mains"><svg class="ic"><use href="#i-bolt"/></svg><span>Cut mains</span></button>
-            <button type="button" class="tile" id="reboot"><svg class="ic"><use href="#i-reboot"/></svg><span>Pull plug, reboot</span></button>
+            <button type="button" class="tile" id="reboot"><svg class="ic"><use href="#i-reboot"/></svg><span>Pull plug</span></button>
             <button type="button" class="tile" id="speed"><svg class="ic"><use href="#i-speed"/></svg><span>Speed <b id="speed-val">1x</b></span></button>
           </div>
-        </section>
-        <section class="panel log">
-          <h2>Event feed</h2>
-          <ol id="events"><li class="empty">Nothing yet. Start a pump to begin.</li></ol>
         </section>
       </aside>
     </main>
   </div>
 
   <template id="pump-tpl">
-    <header class="pump-head">
-      <h2 class="pump-name"></h2>
+    <header class="card-head">
+      <h2 class="pump-name"><i class="dot"></i><span></span></h2>
       <span class="state"></span>
     </header>
-    <div class="pump-body">
-      <div class="gauge">
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          <circle class="g-track" cx="60" cy="60" r="50"/>
-          <circle class="g-fill" cx="60" cy="60" r="50" pathLength="100"/>
-        </svg>
-        <div class="g-center">
-          <span class="num rate"></span>
-          <span class="unit">mL/h</span>
+    <div class="hero">
+      <div class="rate-big"><span class="num rate">0.00</span><span class="unit">mL/h</span></div>
+      <div class="syringe">
+        <div class="syr-top"><span class="syr-left"></span><span class="syr-size"></span></div>
+        <div class="syr-bar"><i></i></div>
+        <div class="seg" role="radiogroup" aria-label="Syringe size">
+          <button type="button" role="radio" data-ml="10">10 mL</button>
+          <button type="button" role="radio" data-ml="20">20 mL</button>
+          <button type="button" role="radio" data-ml="50">50 mL</button>
         </div>
       </div>
-      <dl class="facts">
-        <div><dt>Delivered</dt><dd class="delivered"></dd></div>
-        <div><dt>Left</dt><dd class="remaining"></dd></div>
-        <div><dt>Pressure</dt><dd class="pressure"></dd></div>
-      </dl>
     </div>
-    <div class="rate-ctl" role="group" aria-label="Set rate">
-      <button type="button" class="btn btn-icon" data-step="-1" aria-label="Lower rate"><svg class="ic"><use href="#i-minus"/></svg></button>
-      <output class="pending">1.00</output>
-      <button type="button" class="btn btn-icon" data-step="1" aria-label="Raise rate"><svg class="ic"><use href="#i-plus"/></svg></button>
+    <div class="spark-wrap">
+      <canvas class="spark" aria-label="Line pressure, last two minutes"></canvas>
+      <span class="spark-val"><b class="pressure">0.0</b> mmHg</span>
+    </div>
+    <div class="stats">
+      <div><span class="lbl">Delivered</span><span class="val delivered">0.000 mL</span></div>
+      <div><span class="lbl">Line pressure</span><span class="val pressure2">0.0 mmHg</span></div>
+    </div>
+    <div class="controls">
+      <div class="stepper" role="group" aria-label="New rate">
+        <button type="button" data-step="-1" aria-label="Lower rate"><svg class="ic"><use href="#i-minus"/></svg></button>
+        <output class="pending">1.00</output>
+        <button type="button" data-step="1" aria-label="Raise rate"><svg class="ic"><use href="#i-plus"/></svg></button>
+      </div>
       <div class="presets">
-        <button type="button" class="chipbtn" data-preset="0.5">0.5</button>
-        <button type="button" class="chipbtn" data-preset="1">1</button>
-        <button type="button" class="chipbtn" data-preset="2">2</button>
-        <button type="button" class="chipbtn" data-preset="5">5</button>
+        <button type="button" class="chip" data-preset="0.5">0.5</button>
+        <button type="button" class="chip" data-preset="1">1</button>
+        <button type="button" class="chip" data-preset="2">2</button>
+        <button type="button" class="chip" data-preset="5">5</button>
       </div>
-      <button type="button" class="btn btn-primary set-rate">Set rate</button>
-    </div>
-    <div class="actions">
-      <button type="button" class="btn btn-go" data-act="start"><svg class="ic"><use href="#i-play"/></svg>Start</button>
-      <button type="button" class="btn" data-act="pause"><svg class="ic"><use href="#i-pause"/></svg>Pause</button>
-      <button type="button" class="btn" data-act="resume"><svg class="ic"><use href="#i-resume"/></svg>Resume</button>
-      <div class="seg" role="radiogroup" aria-label="Syringe size">
-        <button type="button" role="radio" data-ml="10">10</button>
-        <button type="button" role="radio" data-ml="20">20</button>
-        <button type="button" role="radio" data-ml="50">50</button>
-        <span class="seg-unit">mL</span>
-      </div>
+      <button type="button" class="btn set-rate">Set rate</button>
+      <button type="button" class="btn btn-primary main-act"><svg class="ic"><use href="#i-play"/></svg><span>Start</span></button>
     </div>
   </template>
 
   <dialog id="ig">
     <div class="ig-top">
-      <img src="avatar/explaining.png" alt="" width="84" height="84">
+      <img src="avatar/explaining.png" alt="" width="80" height="80">
       <div>
         <p class="ig-kicker">Interaction Guard</p>
         <h2 id="ig-title"></h2>
@@ -177,7 +172,7 @@
     <p id="ig-text"></p>
     <p id="ig-staged" class="ig-staged"></p>
     <div class="ig-actions">
-      <button type="button" id="ig-cancel" class="btn btn-ghost">Keep current rate</button>
+      <button type="button" id="ig-cancel" class="btn btn-quiet-dark">Keep current rate</button>
       <button type="button" id="ig-now" class="btn">Change now</button>
       <button type="button" id="ig-stage" class="btn btn-primary">Change in steps</button>
     </div>

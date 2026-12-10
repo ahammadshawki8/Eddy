@@ -26,14 +26,23 @@ const ALARM_TEXT = {
   EMPTY: 'syringe is empty',
 };
 const HIGH = new Set(Object.keys(ALARM_TEXT));
-const STATE_LABEL = { IDLE: 'READY', PRIMING: 'PRIMING', RUNNING: 'RUNNING', PAUSED: 'PAUSED', ALARM: 'ALARM', EMPTY: 'EMPTY' };
+const STATE_LABEL = { IDLE: 'Ready', PRIMING: 'Priming', RUNNING: 'Running', PAUSED: 'Paused', ALARM: 'Alarm', EMPTY: 'Empty' };
+const SHARED_LINE_ML = 1.0; // shared-line volume used by the rig and simulator
+const MAIN_ACT = {
+  IDLE: { c: 'start', label: 'Start', icon: 'i-play', cls: '' },
+  PRIMING: { c: 'pause', label: 'Pause', icon: 'i-pause', cls: 'act-pause' },
+  RUNNING: { c: 'pause', label: 'Pause', icon: 'i-pause', cls: 'act-pause' },
+  PAUSED: { c: 'resume', label: 'Resume', icon: 'i-resume', cls: 'act-resume' },
+  ALARM: { c: 'resume', label: 'Resume', icon: 'i-resume', cls: 'act-resume' },
+  EMPTY: { c: null, label: 'Fit syringe', icon: 'i-play', cls: '' },
+};
 
 // ---------- pump modules ----------
 const stepFor = (v, dir) => (dir > 0 ? (v < 1 ? 0.05 : v < 5 ? 0.1 : 0.5) : (v <= 1 ? 0.05 : v <= 5 ? 0.1 : 0.5));
 for (const ch of CH) {
   const card = $(`.pump[data-ch="${ch}"]`);
   card.append($('#pump-tpl').content.cloneNode(true));
-  $('.pump-name', card).textContent = `Pump ${ch}`;
+  $('.pump-name span', card).textContent = `Pump ${ch}`;
   const setPending = (v) => {
     state.pending[ch] = Math.min(60, Math.max(0, Math.round(v * 100) / 100));
     state.pendingTouched[ch] = true;
@@ -45,7 +54,7 @@ for (const ch of CH) {
   }));
   card.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => setPending(Number(b.dataset.preset))));
   $('.set-rate', card).addEventListener('click', () => { requestRateChange(ch, state.pending[ch]); state.pendingTouched[ch] = false; });
-  card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => send({ c: b.dataset.act, ch })));
+  $('.main-act', card).addEventListener('click', (e) => { const c = e.currentTarget.dataset.c; if (c) send({ c, ch }); });
   card.querySelectorAll('[data-ml]').forEach((b) => b.addEventListener('click', () => send({ c: 'syringe', ch, ml: Number(b.dataset.ml) })));
   renderPending(ch);
 }
@@ -161,8 +170,8 @@ function friendlyError(d) {
 function onLink(up) {
   state.linkUp = up;
   const el = $('#link');
-  el.textContent = up ? (state.sim ? 'Simulator live' : 'Pump live') : 'Not connected';
-  el.className = `chip ${up ? 'chip-on' : ''}`;
+  $('span', el).textContent = up ? (state.sim ? 'Simulator live' : 'Pump live') : 'Not connected';
+  el.className = `st${up ? ' live' : ''}`;
   renderAlarm();
 }
 
@@ -174,8 +183,8 @@ function onTel(t) {
   $('#simpanel').hidden = !t.sim;
   $('#clock').textContent = clock(t.ts);
   const p = $('#power');
-  p.textContent = t.power === 'MAINS' ? 'Mains power' : 'On battery';
-  p.className = `chip ${t.power === 'MAINS' ? '' : 'chip-battery'}`;
+  p.textContent = t.power === 'MAINS' ? 'Mains' : 'On battery';
+  p.className = `st${t.power === 'MAINS' ? '' : ' battery'}`;
   t.ch.forEach((c) => {
     const h = state.hist[c.id];
     h.push(Math.max(0, c.p));
@@ -183,9 +192,7 @@ function onTel(t) {
     if (!state.pendingTouched[c.id] && c.rate > 0) { state.pending[c.id] = c.rate; }
     renderPump(c);
   });
-  $('#pa').textContent = Math.max(0, t.ch[0].p).toFixed(1);
-  $('#pb').textContent = Math.max(0, t.ch[1].p).toFixed(1);
-  drawScope();
+  renderLineStats(t);
   renderFlow();
   renderAlarm();
   renderEddy();
@@ -197,57 +204,63 @@ function renderPump(c) {
   const st = $('.state', card);
   st.textContent = STATE_LABEL[c.state] ?? c.state;
   st.className = `state ${c.state}`;
+  const p = Math.max(0, c.p).toFixed(1);
   $('.delivered', card).textContent = `${c.delivered.toFixed(3)} mL`;
-  $('.remaining', card).textContent = `${c.remaining.toFixed(2)} mL`;
-  $('.pressure', card).textContent = `${Math.max(0, c.p).toFixed(1)} mmHg`;
+  $('.pressure', card).textContent = p;
+  $('.pressure2', card).textContent = `${p} mmHg`;
+  $('.syr-left', card).textContent = `${c.remaining.toFixed(2)} mL left`;
+  $('.syr-size', card).textContent = `of ${c.syringe} mL`;
   const frac = c.syringe > 0 ? Math.max(0, Math.min(1, c.remaining / c.syringe)) : 0;
-  $('.g-fill', card).style.strokeDashoffset = String(100 - frac * 100);
+  $('.syr-bar i', card).style.width = `${(frac * 100).toFixed(1)}%`;
   card.classList.toggle('in-alarm', c.alarms.some((a) => a !== 'POWER'));
-  const can = (s) => s.includes(c.state);
-  $('[data-act="start"]', card).disabled = !can(['IDLE']);
-  $('[data-act="pause"]', card).disabled = !can(['RUNNING', 'PRIMING']);
-  $('[data-act="resume"]', card).disabled = !can(['PAUSED', 'ALARM']);
-  const syrOk = ['IDLE', 'EMPTY'].includes(c.state);
-  card.querySelectorAll('[data-ml]').forEach((b) => {
-    b.setAttribute('aria-checked', String(Number(b.dataset.ml) === c.syringe));
-    b.disabled = !syrOk;
-  });
+  const editable = ['IDLE', 'EMPTY'].includes(c.state);
+  card.classList.toggle('editable', editable);
+  card.querySelectorAll('[data-ml]').forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.ml) === c.syringe)));
+  const act = MAIN_ACT[c.state] ?? MAIN_ACT.IDLE;
+  const btn = $('.main-act', card);
+  btn.dataset.c = act.c ?? '';
+  btn.disabled = !act.c;
+  btn.className = `btn btn-primary main-act ${act.cls}`;
+  $('span', btn).textContent = act.label;
+  $('use', btn).setAttribute('href', `#${act.icon}`);
+  drawSpark(c.id);
   renderPending(c.id);
 }
 
-function drawScope() {
-  const canvas = $('#scope');
+function drawSpark(id) {
+  const card = $(`.pump[data-ch="${id}"]`);
+  const canvas = $('.spark', card);
   const dpr = window.devicePixelRatio || 1;
-  const w = Math.max(50, Math.round(canvas.clientWidth * dpr)), h = Math.max(30, Math.round(canvas.clientHeight * dpr));
+  const w = Math.max(50, Math.round(canvas.clientWidth * dpr)), h = Math.max(20, Math.round(canvas.clientHeight * dpr));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, w, h);
-  const all = [...state.hist.A, ...state.hist.B];
-  const max = Math.max(10, ...all) * 1.15;
-  const css = getComputedStyle(document.documentElement);
-  ctx.strokeStyle = 'rgba(14,116,168,0.10)';
-  ctx.lineWidth = 1;
-  for (let i = 1; i < 4; i++) { const y = (h * i) / 4; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  for (const [id, v] of [['A', '--drug-a'], ['B', '--drug-b']]) {
-    const data = state.hist[id];
-    if (data.length < 2) continue;
-    ctx.strokeStyle = css.getPropertyValue(v).trim();
-    ctx.lineWidth = 2 * dpr;
-    ctx.shadowColor = ctx.strokeStyle;
-    ctx.shadowBlur = 4 * dpr;
-    ctx.beginPath();
-    data.forEach((p, i) => {
-      const x = w - (data.length - 1 - i) * (w / (HIST - 1));
-      const y = h - (p / max) * (h - 8 * dpr) - 4 * dpr;
-      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-    });
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-  }
-  ctx.fillStyle = 'rgba(91,107,130,0.95)';
-  ctx.font = `${11 * dpr}px ${css.getPropertyValue('--mono')}`;
-  ctx.textAlign = 'right';
-  ctx.fillText(`${max.toFixed(0)} mmHg`, w - 4 * dpr, 12 * dpr);
+  const data = state.hist[id];
+  if (data.length < 2) return;
+  const max = Math.max(10, ...data) * 1.25;
+  const color = getComputedStyle(card).getPropertyValue('--c').trim() || '#12B5E5';
+  const pts = data.map((p, i) => [w - (data.length - 1 - i) * (w / (HIST - 1)), h - (p / max) * (h - 10 * dpr) - 5 * dpr]);
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, color + '33');
+  grad.addColorStop(1, color + '00');
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.lineTo(pts[pts.length - 1][0], h); ctx.lineTo(pts[0][0], h); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.strokeStyle = color; ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round'; ctx.stroke();
+}
+
+function renderLineStats(t) {
+  const flow = (c) => (['RUNNING', 'PRIMING'].includes(c.state) ? (c.state === 'PRIMING' ? 10 : c.rate) : 0);
+  const a = flow(t.ch[0]), b = flow(t.ch[1]), total = a + b;
+  $('#ls-total').textContent = `${total.toFixed(2)} mL/h`;
+  $('#ls-transit').textContent = total > 0 ? `${Math.round((SHARED_LINE_ML / total) * 60)} min` : 'stopped';
+  const pa = total > 0 ? Math.round((a / total) * 100) : 0;
+  $('#mix-a').style.width = `${pa}%`;
+  $('#mix-b').style.width = `${total > 0 ? 100 - pa : 0}%`;
+  $('#ls-mix').textContent = total > 0 ? `${pa}% A / ${100 - pa}% B` : 'no flow';
 }
 
 // Flow animation speed follows each channel's rate; stopped lines go dark; blocked lines go red.
@@ -369,12 +382,14 @@ function onEvent(e) {
   if (e.kind === 'CLEAR' || e.kind === 'RESTORE') state.successUntil = Date.now() + 6000;
   $('#events .empty')?.remove();
   const li = document.createElement('li');
-  li.className = `fresh${e.kind === 'ALARM' ? ' alarm-ev' : ''}`;
+  li.className = `fresh k-${e.kind.toLowerCase()}`;
   const time = document.createElement('time');
   time.textContent = clock(e.ts);
   const span = document.createElement('span');
   span.textContent = describe(e);
-  li.append(time, span);
+  li.append(span, time);
+  state.evCount = (state.evCount ?? 0) + 1;
+  $('#ev-count').textContent = `${state.evCount}`;
   $('#events').prepend(li);
   while ($('#events').children.length > 200) $('#events').lastChild.remove();
 }
@@ -390,7 +405,7 @@ function toast(msg) {
 
 // stale-data watchdog
 setInterval(renderAlarm, 1000);
-window.addEventListener('resize', drawScope);
+window.addEventListener('resize', () => CH.forEach(drawSpark));
 
 // boot sequence: the single orchestrated entrance
 document.body.classList.add('booting');
