@@ -12,8 +12,8 @@ clearances
   M3 into carriage pilot hole: 5.0 mm
 
 syringes (barrel in the V, thumb in the retainer)
-  10ml: axis z = 58.0 mm, thumb bottom z = 48.0 (floor 45.0), rod 14.0 < slot 17.0 < thumb 20.0, full syringe needs carriage at x = 97 (ok), thumb stops 11.9 mm before the flange
-  20ml: axis z = 62.0 mm, thumb bottom z = 49.5 (floor 45.0), rod 18.5 < slot 21.5 < thumb 25.0, full syringe needs carriage at x = 88 (ok), thumb stops 11.9 mm before the flange
+  10ml: axis z = 59.4 mm, thumb bottom z = 49.6 (floor 45.0), rod 15.5 < slot 17.5 < thumb 19.5, full syringe needs carriage at x = 97 (ok), thumb stops 11.9 mm before the flange
+  20ml: axis z = 62.7 mm, thumb bottom z = 50.5 (floor 45.0), rod 19.9 < slot 22.2 < thumb 24.5, full syringe needs carriage at x = 88 (ok), thumb stops 11.9 mm before the flange
   50ml: axis z = 67.7 mm, thumb bottom z = 51.2 (floor 45.0), rod 26.0 < slot 29.0 < thumb 33.0, full syringe needs carriage at x = 68 (ok), thumb stops 11.9 mm before the flange
 
 lengths to cut from the 1 m M8 rod (per channel)

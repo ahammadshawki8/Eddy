@@ -98,13 +98,17 @@ TT_SHAFT_FLAT = 3.8  # distance across the two flats, VERIFY before printing
 PLA_DENSITY = 1.24  # g/cm^3
 FILL_FACTOR = 0.55  # walls + about 20% infill, rough estimate of solid fraction
 
-# Syringe sizes (BD Plastipak class; VERIFY each with calipers on the syringes you bought).
+# Syringe sizes. Published barrel bores (pump calibration tables: BD Plastipak, Terumo,
+# Norm-Ject): 10 mL 14.5 to 15.8 mm, 20 mL 19.1 to 20.2 mm. JMI (Bangladesh) is a Nipro
+# subsidiary; flange and thumb-press sizes are not published by any maker. Values below are
+# worst cases across that range: largest barrel and rod, smallest thumb-press, so the
+# retainer slot fits every brand in the range. Measure the bought syringes to confirm.
 # od: barrel OD, rod: plunger rod span, thumb: thumb-press diameter, flange: (long, short, thick),
 # slot: retainer slot width (must be wider than rod and narrower than thumb),
 # stroke: mm of plunger travel for the nominal volume, length: barrel length past the flange.
 SYRINGES = {
-    "10ml": dict(od=15.9, rod=14.0, thumb=20.0, flange=(38.0, 22.0, 2.0), slot=17.0, stroke=61.0, length=62.0),
-    "20ml": dict(od=21.5, rod=18.5, thumb=25.0, flange=(48.0, 26.0, 2.2), slot=21.5, stroke=70.0, length=78.0),
+    "10ml": dict(od=17.8, rod=15.5, thumb=19.5, flange=(38.0, 22.0, 2.0), slot=17.5, stroke=61.0, length=62.0),
+    "20ml": dict(od=22.5, rod=19.9, thumb=24.5, flange=(48.0, 26.0, 2.2), slot=22.2, stroke=70.0, length=78.0),
     "50ml": dict(od=29.5, rod=26.0, thumb=33.0, flange=(62.0, 32.0, 2.5), slot=29.0, stroke=90.0, length=98.0),
 }
 
