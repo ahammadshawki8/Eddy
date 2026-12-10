@@ -183,7 +183,7 @@ function onTel(t) {
   $('#simpanel').hidden = !t.sim;
   $('#clock').textContent = clock(t.ts);
   const p = $('#power');
-  p.textContent = t.power === 'MAINS' ? 'Mains' : 'On battery';
+  $('.pw', p).textContent = t.power === 'MAINS' ? 'Mains power' : 'On battery';
   p.className = `st${t.power === 'MAINS' ? '' : ' battery'}`;
   t.ch.forEach((c) => {
     const h = state.hist[c.id];

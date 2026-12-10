@@ -61,10 +61,13 @@
     <header class="top">
       <a class="brand" href="/"><span class="badge"><img src="avatar/idle.png" alt=""></span><span class="names"><span class="wordmark">Eddy</span><span class="sub">Infusion monitor</span></span></a>
       <nav class="tabs" aria-label="Views">
-        <a class="tab" href="/">Monitor</a>
-        <a class="tab active" href="safety.html" aria-current="page">Safety case</a>
+        <a class="tab" href="/"><svg class="ic" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-6h4v-2h-5.2L14 14.6 10 1.4 5.6 11H3z"/></svg>Monitor</a>
+        <a class="tab active" aria-current="page" href="safety.html"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5zm-1 13-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 8z"/></svg>Safety case</a>
       </nav>
-      <div class="status"><span id="mode" class="st">Loading</span><span id="gen" class="st mono"></span></div>
+      <div class="status" aria-label="System status">
+        <span id="mode" class="st">Loading</span>
+        <span class="st clockwrap"><span class="lbl">Last run</span><span id="gen" class="mono"></span></span>
+      </div>
     </header>
 
     <section class="card hero-card">
@@ -144,7 +147,7 @@
       $('#headline').textContent = fail ? `${fail} safety check${fail > 1 ? 's' : ''} failing` : `All ${run} checks pass in the ${data.mode === 'sim' ? 'simulator' : data.mode}`;
       $('#n-pass').textContent = pass; $('#n-fail').textContent = fail; $('#n-not').textContent = not;
       $('#mode').textContent = data.mode === 'sim' ? 'Simulator results' : `${data.mode} results`;
-      $('#gen').textContent = ago(data.generated);
+      $('#gen').textContent = ago(data.generated).replace('verified ', '');
       render();
     }
     document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {

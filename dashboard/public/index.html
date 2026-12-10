@@ -28,14 +28,14 @@
     <header class="top">
       <a class="brand" href="/"><span class="badge"><img src="avatar/idle.png" alt=""></span><span class="names"><span class="wordmark">Eddy</span><span class="sub">Infusion monitor</span></span></a>
       <nav class="tabs" aria-label="Views">
-        <a class="tab active" href="/" aria-current="page">Monitor</a>
-        <a class="tab" href="safety.html">Safety case</a>
+        <a class="tab active" aria-current="page" href="/"><svg class="ic" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-6h4v-2h-5.2L14 14.6 10 1.4 5.6 11H3z"/></svg>Monitor</a>
+        <a class="tab" href="safety.html"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5zm-1 13-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 8z"/></svg>Safety case</a>
       </nav>
       <div class="status" aria-label="System status">
         <span id="link" class="st"><i class="led"></i><span>Connecting</span></span>
-        <span id="power" class="st">Mains</span>
-        <span id="clock" class="st mono">00:00:00</span>
-        <span id="sim-badge" class="st sim" hidden>Simulated</span>
+        <span id="power" class="st"><svg class="ic" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="pw">Mains</span></span>
+        <span class="st clockwrap"><span class="lbl">Sim time</span><span id="clock" class="mono">00:00:00</span></span>
+        <span id="sim-badge" class="sim-chip" hidden>Simulated</span>
       </div>
     </header>
 
