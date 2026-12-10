@@ -1,0 +1,22 @@
+static assembly: 27 objects, all pairs checked
+travel sweep: carriage x = 38.5 to 156.0 mm, 60 positions x 3 syringe sizes = 180 poses
+self-test (retainer driven 6 mm past the stop): overlap 4189 mm3 -> detected
+
+clearances
+  carriage to coupler at start of travel: 2.0 mm
+  retainer to end block at end of travel: 1.0 mm
+  carriage body to inner guide nut at end of travel: 1.9 mm
+  motor shaft inside coupler: 12.5 mm (shaft assumed 24 mm; a 20 mm shaft still gives 8.5 mm)
+  lead screw inside coupler: 12.5 mm
+  M3 thread in motor: 4.0 mm (motor holes 4.5 mm deep)
+  M3 into carriage pilot hole: 5.0 mm
+
+syringes (barrel in the V, thumb in the retainer)
+  10ml: axis z = 58.0 mm, thumb bottom z = 48.0 (floor 45.0), rod 14.0 < slot 17.0 < thumb 20.0, full syringe needs carriage at x = 97 (ok), thumb stops 11.9 mm before the flange
+  20ml: axis z = 62.0 mm, thumb bottom z = 49.5 (floor 45.0), rod 18.5 < slot 21.5 < thumb 25.0, full syringe needs carriage at x = 88 (ok), thumb stops 11.9 mm before the flange
+  50ml: axis z = 67.7 mm, thumb bottom z = 51.2 (floor 45.0), rod 26.0 < slot 29.0 < thumb 33.0, full syringe needs carriage at x = 68 (ok), thumb stops 11.9 mm before the flange
+
+lengths to cut from the 1 m M8 rod (per channel)
+  lead screw 202 mm, guide rod 227 mm; two channels use 859 mm
+
+RESULT: PASS, no unexpected overlaps

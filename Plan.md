@@ -121,7 +121,7 @@ When the answers arrive: update this table, the C1 config, and the pitch wording
 
 ## 7. Hardware design
 
-**Mechanics (per channel):** NEMA17 17HS4023 -> rigid 5 to 8 mm coupler -> M8 threaded rod (1.25 mm pitch, self-locking) with a 608 bearing and grease -> 3D-printed plunger carriage with M8 nut trap -> syringe on a wooden cradle. Occlusion trials use 10 and 20 mL syringes (less force, and clinical guidance at low flow). About 0.26 uL per microstep at 1/16 stepping.
+**Mechanics (per channel):** NEMA17 17HS4401S (42 N.cm; the 17HS4023 was out of stock) -> rigid 5 to 8 mm coupler -> M8 threaded rod (1.25 mm pitch, self-locking) with an F688 flanged bearing and grease -> 3D-printed carriage with two M8 nut traps and a per-size plunger retainer -> syringe flange in a slot, barrel in a printed V (any 10 to 50 mL syringe). Virtual fit check in `hardware/cad/fit_check.py`. Occlusion trials use 10 and 20 mL syringes (less force, and clinical guidance at low flow). About 0.26 uL per microstep at 1/16 stepping.
 
 **Fluid path:** syringe A and syringe B -> extension lines -> 3-way stopcocks -> shared line -> pressure T per channel with a 10 cm or longer air stub to the MPS20N0040D sensor (dry-gas sensor; keep liquid out) -> outlet into a cup on a kitchen scale. Gear-motor cams pinch the tube for automated occlusion trials.
 
@@ -137,20 +137,16 @@ When the answers arrive: update this table, the C1 config, and the pitch wording
 | Battery + Schottky diodes | 12 V rail and Pi supply | Ride-through and power-cut demo |
 | Buzzer, LEDs, buttons | Pi GPIO | Local alarm and one-press resume |
 
-**Bill of materials (cap 6,000 BDT, about 5,900 planned):**
+**Bill of materials (cap 6,000 BDT; current plan about 9,100, over the cap, see the note below the table):**
 | Where | Item | BDT |
 |---|---|---|
-| BDTronics | 2x HX710B pressure module (buy first) | 1,300 |
-| BDTronics | 2x NEMA17 17HS4023 | 1,434 |
-| BDTronics | 2x A4988 | about 370 |
-| BDTronics | 2x rigid coupler 5 to 8 mm (confirm bore) + delivery | about 576 |
+| BDTronics (cart filled 10 Dec, not yet paid) | 2x HX710B 1,300; 2x NEMA17 17HS4401S 2,700; 2x A4988 372; 2x rigid coupler 5 to 8 mm 476; M8 rod 1 m, 20 nuts, 6 lock nuts, 16 washers; 3x F688ZZ; 16x M3 x 10; 4x 100 uF; 2 buzzers; 4 buttons; 6x SR260 Schottky; 15 LEDs; 30 resistors (220R, 1k, 10k); jumper packs M-M 65 and F-F 40 | 6,628 + delivery |
 | Surgical shop / Arogga / ePharma | 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines; food colouring | 500 |
-| Hardware market | M8 rod 1 m, nuts, washers, wood base, screws, 2 L-brackets, 2x 608 bearings, grease | 500 |
-| Local electronics | Buzzer, LEDs, buttons, 2x 100 uF caps, resistors, Schottky diodes | 150 |
-| 3D print (6 BDT/g) | Full printed chassis for two channels, see `hardware/cad/README.md` (about 240 g; about 200 g with 15% infill) | 1,200 to 1,450 |
+| Hardware market | Wooden base about 350 x 220 mm, 12 wood screws about 4 x 16 mm, grease | 200 |
+| 3D print (6 BDT/g) | Printed chassis for two channels, see `hardware/cad/README.md` (about 272 g without the 50 mL retainers) | about 1,650 |
 | Commercial pump | Not rented: the only rental offer is 7 days for 3,500 BDT. Borrow only (BUET Biomedical Engineering lab, the medical friend, a hospital biomedical department) | 0 |
 
-Backup shops: ElectronicsBD (17HS4401 1,080; A4988 120; pressure module 795; coupler 190), TechShopBD (A4988 140). Planned total without the rental: about 6,000 to 6,300 BDT with the full printed chassis (it replaces the wood carriage and L-brackets). To stay under 6,000: print at 15% infill and skip the large flange clamps if only 10 and 20 mL syringes are used. Motor upgrade to 17HS4401 (+726) only if test T5 fails.
+Over the cap: BDTronics 6,628 + delivery, fluid parts about 500, hardware shop about 200, printing about 1,650: about 9,100 BDT. The jump is the motors (17HS4023 out of stock; 17HS4401S is 1,350 each) and the printed chassis replacing the wooden cradle. Ways back toward the cap: ElectronicsBD 17HS4401 at 1,080 each (saves about 540), skip the 50 mL retainers, print at 15% infill, use owned jumper wires (saves 280). Backup shops: ElectronicsBD, TechShopBD.
 
 ## 8. Software architecture
 
@@ -234,8 +230,10 @@ Kit to bring on Saturday (Ashfaq unless noted): Raspberry Pi 4 + power supply + 
 
 Ordering online replaces the store visits. Delivery to Ashfaq's home means the sensors can be tested on Friday, before the field days. If anything has not arrived by Saturday morning, Ashfaq picks it up at BDTronics (77/1 Fakirapool, Motijheel, opens 10:00) on the way to BUET.
 
-- [ ] BDTronics (bdtronics.com, one order): 2x HX710B pressure module, 2x NEMA17 17HS4023, 2x A4988, 2x rigid coupler 5 to 8 mm (check the bore in the listing), 2x 608 bearings (if listed), 2x 100 uF caps, buzzer, 4 LEDs, 3 push buttons, resistor pack, 4x Schottky diodes (1N5819 or similar), extra jumper wires. Backup for anything out of stock: ElectronicsBD (electronics.com.bd)
-- [ ] Ashfaq, 10 Dec, hardware shop: 1 m M8 threaded rod, 20 M8 nuts, washers, 8x M3 x 12 screws, 4x M4 x 30 screws + nuts, 8 wood screws (about 4 x 16 mm), wood plank, grease, and 608 bearings if BDTronics has none
+- [ ] BDTronics order is in the cart (6,628 BDT, see the BOM row): pay and choose express delivery to Ashfaq. It now includes the M8 rod, nuts, washers, F688 bearings and M3 screws, so the hardware shop list is short. Backup for anything out of stock: ElectronicsBD (electronics.com.bd)
+- [ ] Ashfaq, 10 Dec, hardware shop: wooden base about 350 x 220 x 12 to 18 mm, 12 pan-head wood screws about 4 x 16 mm, grease, hacksaw blade for the M8 rod
+- [ ] Ashfaq, 10 Dec: measure one 10 mL and one 20 mL syringe (barrel OD, plunger rod width, thumb-press diameter, flange length x width x thickness) and send the numbers; the retainers are printed from them
+- [ ] 12 V supply for the steppers, at least 3 A, with a DC jack: check if owned; otherwise add to the BDTronics order
 - [ ] Ashfaq, 10 Dec, pharmacy or surgical shop: 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines (100 to 150 cm). Aquarium shop: 5 m clear thin tubing. Grocery: food colouring (2 colours)
 - [ ] Collect the printed parts from the friend at the BUET hall on Saturday
 

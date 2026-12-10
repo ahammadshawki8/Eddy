@@ -1,11 +1,14 @@
 """Eddy syringe-pump chassis: parametric parts for 3D printing.
 
 Run headless:
-  blender --background --python hardware/cad/build_parts.py
+  blender --background --factory-startup --python hardware/cad/build_parts.py
 
 Outputs STL files to hardware/cad/stl/ and preview renders to hardware/cad/renders/.
+fit_check.py imports this file and checks the same parts against models of the
+bought hardware, so any change here must be followed by a fit-check run.
+
 All dimensions are in millimetres. Coordinate frame for one pump channel:
-  X = along the lead screw (motor at x = 0, syringe nozzle at +X)
+  X = along the lead screw (motor face at x = 0, syringe nozzle at +X)
   Y = across the base board
   Z = up from the wooden base board (z = 0)
 """
@@ -22,33 +25,93 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STL_DIR = os.path.join(HERE, "stl")
 RENDER_DIR = os.path.join(HERE, "renders")
 
-# ---------------------------------------------------------------- parameters
+# ---------------------------------------------------------------- bought hardware (BDTronics listings, Dec 2026)
+# NEMA17 17HS4401S: 42.3 mm square, 40 mm body, 22 mm x 2 mm boss, 31 mm M3 pattern,
+# 5 mm shaft about 24 mm long (listing gives no shaft length; 20 to 24 is typical).
+MOTOR_SQ = 42.3
+MOTOR_LEN = 40.0
+MOTOR_BOSS_D = 22.0
+MOTOR_BOSS_T = 2.0
+MOTOR_SHAFT_D = 5.0
+MOTOR_SHAFT_L = 24.0
+MOTOR_THREAD_DEPTH = 4.5      # usable thread depth in the motor's M3 holes
+# Rigid coupler 5 to 8 mm: 14 mm OD x 25 mm.
+COUPLER_D = 14.0
+COUPLER_L = 25.0
+# F688ZZ flanged bearing: 8 bore, 16 OD, 5 wide including an 18 x 1.1 flange.
+BRG_D = 16.0
+BRG_W = 5.0
+BRG_FLANGE_D = 18.0
+BRG_FLANGE_W = 1.1
+# M8 hardware (DIN 934 nut 13 AF x 6.5; lock nut 8 thick; washer 16 OD x 1.6).
+M8_NUT_AF = 13.0
+M8_NUT_T = 6.5
+M8_LOCK_T = 8.0
+M8_WASHER_D = 16.0
+M8_WASHER_T = 1.6
+# M3 socket head cap screw x 10 (head 5.5 x 3).
+M3_LEN = 10.0
+M3_HEAD_D = 5.5
+M3_HEAD_H = 3.0
+
+# ---------------------------------------------------------------- printed-part parameters
 H = 28.0            # lead-screw axis height above the base board
 G = 34.0            # guide-rod Y offset from the lead screw
 S = 17.0            # syringe axis Y position
-ZS = 62.0           # syringe axis height (50 mL barrel resting in the U)
 L = 190.0           # X position of the end block's inner face
+EB_T = 17.0         # end block thickness along X
+V_APEX = 46.8       # bottom of the 90 degree barrel V; a 20 mL barrel then sits at about z = 62
+V_HALF = 17.0       # half width of the V where it turns into straight walls (34 mm opening)
 
 ROD_CLEAR = 8.8     # clearance hole for M8 threaded rod
 GUIDE_SLIDE = 9.0   # sliding fit on the guide rod (threaded rod is rough)
 NUT_AF = 13.4       # M8 nut across flats (13.0) + clearance
 NUT_DEPTH = 7.0     # M8 nut thickness (6.5) + clearance
-BEARING_D = 22.2    # 608 bearing outer diameter (22.0) + clearance
-BEARING_T = 7.2     # 608 bearing width (7.0) + clearance
+BRG_BORE = 16.15    # F688 outer ring press fit
+BRG_CBORE = 18.4    # flange recess
 NEMA_BOSS = 23.0    # NEMA17 pilot boss (22.0) + clearance
 NEMA_PITCH = 31.0   # NEMA17 bolt pattern
-M3 = 3.4
-M4 = 4.4
+PLATE_T = 8.0       # motor plate thickness
+M3 = 3.4            # M3 clearance
+M3_PILOT = 2.8      # M3 self-tapping pilot in PLA
+M3_CBORE_D = 6.2    # counterbore for an M3 head (5.5)
 WOOD_SCREW = 4.5
 
-U_LARGE = 31.0      # barrel opening that passes a 50 mL barrel (about 29 to 30 mm OD)
-U_SMALL = 24.0      # barrel opening for 10 and 20 mL syringes (about 16 to 22 mm OD)
+FLANGE_SLOT = 3.2   # syringe flange slot (flanges are about 1.5 to 2.5 mm thick)
+REAR_U = 30.0       # opening in the rear wall for the plunger rod (flange cannot pass)
+SLOT_HALF = 32.0    # flange slot half length across Y (fits a 62 mm 50 mL flange)
+HOLDER_HALF = 34.0  # end-block upper part half width across Y
+HOLDER_TOP = 78.0
+OPEN_FLOOR = 44.0   # bottom of the rear U and of the flange slot
+
+# Carriage: push face at x = 24 (relative), plunger retainer bolts to it.
+ARM_TOP = 86.0
+ARM_HALF = 29.0
+THUMB_GAP = 4.0
+RET_DEPTH = 9.0     # retainer thickness along X
+RET_SCREW_Y = 25.0  # retainer screws at S +/- this
+RET_SCREW_Z = 64.0
 
 TT_SHAFT_D = 5.5    # TT gear-motor output shaft (double-D), VERIFY before printing
 TT_SHAFT_FLAT = 3.8  # distance across the two flats, VERIFY before printing
 
 PLA_DENSITY = 1.24  # g/cm^3
 FILL_FACTOR = 0.55  # walls + about 20% infill, rough estimate of solid fraction
+
+# Syringe sizes (BD Plastipak class; VERIFY each with calipers on the syringes you bought).
+# od: barrel OD, rod: plunger rod span, thumb: thumb-press diameter, flange: (long, short, thick),
+# slot: retainer slot width (must be wider than rod and narrower than thumb),
+# stroke: mm of plunger travel for the nominal volume, length: barrel length past the flange.
+SYRINGES = {
+    "10ml": dict(od=15.9, rod=14.0, thumb=20.0, flange=(38.0, 22.0, 2.0), slot=17.0, stroke=61.0, length=62.0),
+    "20ml": dict(od=21.5, rod=18.5, thumb=25.0, flange=(48.0, 26.0, 2.2), slot=21.5, stroke=70.0, length=78.0),
+    "50ml": dict(od=29.5, rod=26.0, thumb=33.0, flange=(62.0, 32.0, 2.5), slot=29.0, stroke=90.0, length=98.0),
+}
+
+
+def syringe_axis_z(od):
+    """Height of the barrel axis when the barrel rests in the 90 degree V."""
+    return V_APEX + (od / 2) * math.sqrt(2)
 
 
 # ---------------------------------------------------------------- helpers
@@ -79,9 +142,22 @@ def cyl(name, d, length, center, axis="X", vertices=64):
     return ob
 
 
+def cyl_x(name, d, x0, x1, y, z, vertices=64):
+    return cyl(name, d, x1 - x0, ((x0 + x1) / 2, y, z), axis="X", vertices=vertices)
+
+
 def hex_prism(name, af, length, center, axis="X"):
     r = af / math.sqrt(3)  # circumradius from across-flats
-    ob = cyl(name, 2 * r, length, center, axis=axis, vertices=6)
+    return cyl(name, 2 * r, length, center, axis=axis, vertices=6)
+
+
+def diamond_x(name, x0, x1, yc, zc, half_diag):
+    """Square prism along X turned 45 degrees: a V below its centre line."""
+    side = half_diag * math.sqrt(2)
+    ob = box(name, x0, x1, -side / 2, side / 2, -side / 2, side / 2)
+    ob.rotation_euler = (math.pi / 4, 0, 0)
+    ob.location = ((x0 + x1) / 2, yc, zc)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     return ob
 
 
@@ -126,18 +202,23 @@ def export_stl(ob, filename):
     return path
 
 
-# ---------------------------------------------------------------- parts
+# ---------------------------------------------------------------- printed parts
 def motor_mount():
-    """NEMA17 mount plate with a foot that screws to the wooden base."""
-    plate = box("motor_mount", 0, 8, -26, 46, 0, H + 26)
-    foot = box("foot", 8, 38, -26, 46, 0, 5)
-    rib1 = box("rib1", 8, 24, -26, -21, 0, 20)
-    rib2 = box("rib2", 8, 24, 41, 46, 0, 20)
+    """NEMA17 mount plate with a foot that screws to the wooden base. The motor
+    sits on the -X face; M3 x 10 screws go in from the +X face through
+    counterbores so that 4 mm of thread engages the motor."""
+    plate = box("motor_mount", 0, PLATE_T, -26, 46, 0, H + 26)
+    foot = box("foot", PLATE_T, 38, -26, 46, 0, 5)
+    rib1 = box("rib1", PLATE_T, 24, -26, -21, 0, 20)
+    rib2 = box("rib2", PLATE_T, 24, 41, 46, 0, 20)
     join(plate, foot, rib1, rib2)
+    engaged = M3_LEN - (PLATE_T - cbore_depth())
+    assert 3.0 <= engaged <= MOTOR_THREAD_DEPTH, engaged
     tools = [cyl("boss", NEMA_BOSS, 30, (4, 0, H))]
     for dy in (-NEMA_PITCH / 2, NEMA_PITCH / 2):
         for dz in (-NEMA_PITCH / 2, NEMA_PITCH / 2):
             tools.append(cyl("m3", M3, 30, (4, dy, H + dz)))
+            tools.append(cyl_x("cb", M3_CBORE_D, PLATE_T - cbore_depth(), PLATE_T + 1, dy, H + dz))
     tools.append(cyl("guide", ROD_CLEAR, 30, (4, G, H)))
     tools.append(cyl("ws1", WOOD_SCREW, 20, (30, -14, 2.5), axis="Z"))
     tools.append(cyl("ws2", WOOD_SCREW, 20, (30, 34, 2.5), axis="Z"))
@@ -145,21 +226,34 @@ def motor_mount():
     return plate
 
 
+def cbore_depth():
+    """Counterbore depth so an M3 x 10 engages 4 mm of motor thread."""
+    return PLATE_T - (M3_LEN - 4.0)
+
+
 def end_block():
-    """Holds the 608 bearing at the far end of the lead screw, the guide rod,
-    and the syringe barrel flange (barrel passes through the U opening)."""
-    x0, x1 = L, L + 14
+    """Far end of the channel. Lower part: F688 flanged bearing (pocket on the
+    outer face, so the screw's pull is taken by the pocket shoulder) and the
+    guide rod. Upper part: rear wall, a slot the syringe flange drops into, and
+    a front wall with a 90 degree V the barrel rests in. Any barrel from 10 to
+    50 mL self-centres in the V; the flange in the slot stops the barrel both
+    ways, so no clamp screws are needed."""
+    x0, x1 = L, L + EB_T
     lower = box("end_block", x0, x1, -14, 46, 0, H + 14)
-    upper = box("upper", x0, x1, S - 28, S + 28, H, ZS + 20)
+    upper = box("upper", x0, x1, S - HOLDER_HALF, S + HOLDER_HALF, H, HOLDER_TOP)
     foot = box("foot", x0 - 30, x0, -14, 46, 0, 5)
     join(lower, upper, foot)
+    rear1 = x0 + 4.0
+    slot1 = rear1 + FLANGE_SLOT
     tools = [
-        cyl("bearing", BEARING_D, BEARING_T * 2, (x1, 0, H)),  # pocket from the outer face
-        cyl("rod", 10.0, 40, (x0 + 7, 0, H)),
-        cyl("guide", ROD_CLEAR, 40, (x0 + 7, G, H)),
-        box("u", x0 - 1, x1 + 1, S - U_LARGE / 2, S + U_LARGE / 2, ZS - 16, ZS + 40),
-        cyl("clamp_a", M4, 40, (x0 + 7, S - 23, ZS)),
-        cyl("clamp_b", M4, 40, (x0 + 7, S + 23, ZS)),
+        cyl_x("brg", BRG_BORE, x1 - BRG_W, x1 + 1, 0, H),
+        cyl_x("brg_flange", BRG_CBORE, x1 - BRG_FLANGE_W - 0.1, x1 + 1, 0, H),
+        cyl_x("rod", 10.0, x0 - 1, x1 + 1, 0, H),
+        cyl_x("guide", ROD_CLEAR, x0 - 1, x1 + 1, G, H),
+        box("rear_u", x0 - 1, rear1 + 0.01, S - REAR_U / 2, S + REAR_U / 2, OPEN_FLOOR, HOLDER_TOP + 10),
+        box("slot", rear1, slot1, S - SLOT_HALF, S + SLOT_HALF, OPEN_FLOOR, HOLDER_TOP + 10),
+        diamond_x("v", slot1 - 0.01, x1 + 1, S, V_APEX + V_HALF, V_HALF),
+        box("v_walls", slot1 - 0.01, x1 + 1, S - V_HALF, S + V_HALF, V_APEX + V_HALF, HOLDER_TOP + 10),
         cyl("ws1", WOOD_SCREW, 20, (x0 - 15, -6, 2.5), axis="Z"),
         cyl("ws2", WOOD_SCREW, 20, (x0 - 15, 38, 2.5), axis="Z"),
     ]
@@ -168,41 +262,47 @@ def end_block():
     return lower
 
 
-def flange_clamp(u_width, name):
-    """Plate that traps the syringe barrel flange against the end block with two M4 screws."""
-    x0, x1 = L - 5, L
-    plate = box(name, x0, x1, S - 28, S + 28, ZS - 20, ZS + 20)
-    cut(
-        plate,
-        box("u", x0 - 1, x1 + 1, S - u_width / 2, S + u_width / 2, ZS - 16, ZS + 40),
-        cyl("a", M4, 20, (x0 + 2.5, S - 23, ZS)),
-        cyl("b", M4, 20, (x0 + 2.5, S + 23, ZS)),
-    )
-    return plate
-
-
 def carriage():
-    """Rides the lead screw (nut traps) and the guide rod; the arm pushes the
-    plunger thumb-press, which drops into a 4 mm slot so the plunger cannot
-    be pulled back (anti-siphon)."""
+    """Rides the lead screw (two nut traps, one per direction) and the guide
+    rod. The arm's +X face (x = 24) pushes the plunger thumb-press; a
+    plunger_retainer bolts to that face with two M3 x 10 screws."""
     body = box("carriage", 0, 24, -12, 44, H - 14, H + 14)
-    arm = box("arm", 14, 24, S - 22, S + 22, H + 14, ZS + 24)
-    walls_a = box("wa", 24, 33, S - 22, S - 18, H + 14, ZS + 24)
-    walls_b = box("wb", 24, 33, S + 18, S + 22, H + 14, ZS + 24)
-    floor = box("floor", 24, 33, S - 22, S + 22, H + 14, H + 17)
-    lip = box("lip", 28, 33, S - 22, S + 22, H + 14, ZS + 24)
-    join(body, arm, walls_a, walls_b, floor, lip)
+    arm = box("arm", 14, 24, S - ARM_HALF, S + ARM_HALF, H + 14, ARM_TOP)
+    join(body, arm)
     cut(
         body,
         cyl("rod", ROD_CLEAR, 60, (12, 0, H)),
         hex_prism("nut_a", NUT_AF, NUT_DEPTH * 2, (0, 0, H)),        # pocket from -X face
-        hex_prism("nut_b", NUT_AF, NUT_DEPTH * 2, (24, 0, H)),       # second nut, anti-backlash
+        hex_prism("nut_b", NUT_AF, NUT_DEPTH * 2, (24, 0, H)),       # pocket from +X face
         cyl("guide", GUIDE_SLIDE, 60, (12, G, H)),
-        box("slot", 24, 28, S - 18, S + 18, H + 17, ZS + 30),          # thumb-press gap
-        box("rodslot", 27, 34, S - 9, S + 9, H + 20, ZS + 30),         # plunger rod passes +X
+        cyl_x("pilot_a", M3_PILOT, 14.5, 25, S - RET_SCREW_Y, RET_SCREW_Z),
+        cyl_x("pilot_b", M3_PILOT, 14.5, 25, S + RET_SCREW_Y, RET_SCREW_Z),
     )
     body.name = "carriage"
     return body
+
+
+def plunger_retainer(size):
+    """Bolts to the carriage push face. The thumb-press sits in a 4 mm gap; the
+    front lip has a slot just wider than the plunger rod and narrower than the
+    thumb-press, so the plunger cannot run ahead of the carriage (anti-siphon).
+    One small part per syringe size, so the big parts never depend on syringe
+    dimensions."""
+    sy = SYRINGES[size]
+    assert sy["rod"] < sy["slot"] < sy["thumb"], size
+    x0, x1 = 24.0, 24.0 + RET_DEPTH
+    ob = box("retainer_" + size, x0, x1, S - ARM_HALF, S + ARM_HALF, H + 14, ARM_TOP)
+    cut(
+        ob,
+        box("gap", x0 - 1, x0 + THUMB_GAP, S - 21, S + 21, H + 17, ARM_TOP + 10),
+        box("slot", x0 + THUMB_GAP - 1, x1 + 1, S - sy["slot"] / 2, S + sy["slot"] / 2, H + 20, ARM_TOP + 10),
+        cyl_x("ha", M3, x0 - 1, x1 + 1, S - RET_SCREW_Y, RET_SCREW_Z),
+        cyl_x("hb", M3, x0 - 1, x1 + 1, S + RET_SCREW_Y, RET_SCREW_Z),
+        cyl_x("ca", M3_CBORE_D, x0 + 5, x1 + 1, S - RET_SCREW_Y, RET_SCREW_Z),
+        cyl_x("cb", M3_CBORE_D, x0 + 5, x1 + 1, S + RET_SCREW_Y, RET_SCREW_Z),
+    )
+    ob.name = "retainer_" + size
+    return ob
 
 
 def clamp_cam():
@@ -214,7 +314,6 @@ def clamp_cam():
     shaft = cyl("shaft", TT_SHAFT_D, 30, (0, 0, 0), axis="Z")
     flat = TT_SHAFT_FLAT / 2
     keep = box("keep", -flat, flat, -10, 10, -20, 20)
-    # double-D = round shaft intersected with a slab
     mod = shaft.modifiers.new(name="i", type="BOOLEAN")
     mod.operation = "INTERSECT"
     mod.solver = "EXACT"
@@ -229,36 +328,135 @@ def clamp_cam():
     return cam
 
 
-# ---------------------------------------------------------------- preview scene
-def placeholder(name, ob, color):
-    ob.name = name
-    ob.color = color
+# ---------------------------------------------------------------- bought-hardware models
+# Positions follow the assembly in README.md. Carriage-relative parts are built
+# with the carriage at x = 0; fit_check moves them with the carriage.
+COUPLER_X0 = PLATE_T + 3.5                 # coupler starts 3.5 mm off the plate
+COUPLER_X1 = COUPLER_X0 + COUPLER_L
+LEAD_X0 = COUPLER_X1 - COUPLER_L / 2       # lead screw fills the coupler's 8 mm half
+LEAD_X1 = L + EB_T + M8_WASHER_T + M8_NUT_T + M8_LOCK_T + 3
+GUIDE_X0 = -(M8_WASHER_T + M8_NUT_T + 2)
+GUIDE_X1 = L + EB_T + M8_WASHER_T + M8_NUT_T + 2
+XC_MIN = COUPLER_X1 + 2.0                  # carriage start: 2 mm off the coupler
+XC_MAX = L - (24.0 + RET_DEPTH) - 1.0      # retainer stops 1 mm short of the end block
+FLANGE_X0 = L + 4.0 + 0.6                  # flange face against the front of the slot after load
+
+
+def tube_x(name, od, idia, x0, x1, y, z, vertices=64):
+    outer = cyl_x(name, od, x0, x1, y, z, vertices)
+    cut(outer, cyl_x(name + "_bore", idia, x0 - 1, x1 + 1, y, z, vertices))
+    return outer
+
+
+def nut_x(name, x0, thickness, y, z):
+    ob = hex_prism(name, M8_NUT_AF, thickness, ((2 * x0 + thickness) / 2, y, z))
+    cut(ob, cyl_x(name + "_bore", 8.0, x0 - 1, x0 + thickness + 1, y, z))
     return ob
 
 
-def build_preview(parts):
-    """Place the printed parts in their assembled positions next to placeholder
-    hardware (motor, rods, syringe) for a visual check. STL files are exported
+def screw_x(name, head_x0, direction, y, z):
+    """M3 x 10 socket head; head starts at head_x0, shank runs in `direction` (+1/-1)."""
+    head = cyl_x(name, M3_HEAD_D, *sorted((head_x0, head_x0 - direction * M3_HEAD_H)), y, z, 32)
+    shank = cyl_x(name + "_s", 3.0, *sorted((head_x0, head_x0 + direction * M3_LEN)), y, z, 32)
+    join(head, shank)
+    head.name = name
+    return head
+
+
+def static_hardware():
+    hw = {}
+    hw["wood"] = box("wood", -60, L + 120, -40, 60, -12, 0)
+    m = box("motor", -MOTOR_LEN, 0, -MOTOR_SQ / 2, MOTOR_SQ / 2, H - MOTOR_SQ / 2, H + MOTOR_SQ / 2)
+    join(m, cyl_x("boss", MOTOR_BOSS_D, -0.5, MOTOR_BOSS_T, 0, H),
+         cyl_x("shaft", MOTOR_SHAFT_D, MOTOR_BOSS_T - 0.5, MOTOR_SHAFT_L, 0, H, 32))
+    m.name = "motor"
+    hw["motor"] = m
+    hw["coupler"] = tube_x("coupler", COUPLER_D, 8.0, COUPLER_X0, COUPLER_X1, 0, H)
+    hw["lead_screw"] = cyl_x("lead_screw", 8.0, LEAD_X0, LEAD_X1, 0, H, 32)
+    hw["guide_rod"] = cyl_x("guide_rod", 8.0, GUIDE_X0, GUIDE_X1, G, H, 32)
+    # Guide rod: washer + nut on both faces of the motor plate and of the end block.
+    c = 0.02  # contact gap so flush faces are not read as overlap
+    gx = [(-M8_WASHER_T - c, -1), (PLATE_T + c, +1), (L - M8_WASHER_T - c, -1), (L + EB_T + c, +1)]
+    for i, (wx, d) in enumerate(gx):
+        hw[f"g_washer{i}"] = tube_x(f"g_washer{i}", M8_WASHER_D, 8.4, wx, wx + M8_WASHER_T, G, H, 32)
+        nx = wx + M8_WASHER_T if d > 0 else wx - M8_NUT_T
+        hw[f"g_nut{i}"] = nut_x(f"g_nut{i}", nx, M8_NUT_T, G, H)
+    # Bearing in the outer pocket; washer, nut and lock nut outside it.
+    brg = tube_x("bearing", BRG_D, 8.0, L + EB_T - BRG_W, L + EB_T - BRG_FLANGE_W, 0, H)
+    join(brg, tube_x("bearing_fl", BRG_FLANGE_D, 8.0, L + EB_T - BRG_FLANGE_W - 0.001, L + EB_T, 0, H))
+    brg.name = "bearing"
+    hw["bearing"] = brg
+    ox = L + EB_T
+    ox += c
+    hw["e_washer"] = tube_x("e_washer", M8_WASHER_D, 8.4, ox, ox + M8_WASHER_T, 0, H, 32)
+    hw["e_nut"] = nut_x("e_nut", ox + M8_WASHER_T, M8_NUT_T, 0, H)
+    hw["e_lock"] = nut_x("e_lock", ox + M8_WASHER_T + M8_NUT_T, M8_LOCK_T, 0, H)
+    # Motor screws: heads in the counterbores on the +X face, shanks into the motor.
+    k = 0
+    for dy in (-NEMA_PITCH / 2, NEMA_PITCH / 2):
+        for dz in (-NEMA_PITCH / 2, NEMA_PITCH / 2):
+            hw[f"m_screw{k}"] = screw_x(f"m_screw{k}", PLATE_T - cbore_depth(), -1, dy, H + dz)
+            k += 1
+    # Wood screws (8 mm pan heads on the feet).
+    for i, (x, y) in enumerate([(30, -14), (30, 34), (L - 15, -6), (L - 15, 38)]):
+        head = cyl(f"w_screw{i}", 8.0, 3.0, (x, y, 6.5), axis="Z", vertices=32)
+        join(head, cyl("sh", 4.0, 25, (x, y, -7.5), axis="Z", vertices=32))
+        head.name = f"w_screw{i}"
+        hw[f"w_screw{i}"] = head
+    return hw
+
+
+def syringe_static(size):
+    sy = SYRINGES[size]
+    zc = syringe_axis_z(sy["od"]) + 0.05
+    fl, fw, ft = sy["flange"]
+    barrel = cyl_x("barrel", sy["od"], FLANGE_X0 + ft, FLANGE_X0 + ft + sy["length"], S, zc)
+    flange = box("flange", FLANGE_X0, FLANGE_X0 + ft, S - fl / 2, S + fl / 2, zc - fw / 2, zc + fw / 2)
+    return {"barrel": barrel, "flange": flange}
+
+
+def carriage_hardware():
+    hw = {}
+    hw["c_nut_a"] = nut_x("c_nut_a", 0.3, M8_NUT_T, 0, H)
+    hw["c_nut_b"] = nut_x("c_nut_b", 24.0 - 0.3 - M8_NUT_T, M8_NUT_T, 0, H)
+    for side, sgn in (("a", -1), ("b", +1)):
+        hw[f"r_screw_{side}"] = screw_x(f"r_screw_{side}", 24.0 + 5.0, -1, S + sgn * RET_SCREW_Y, RET_SCREW_Z)
+    return hw
+
+
+def plunger_parts(size, xc):
+    """Thumb-press against the push face, rod running to the flange."""
+    sy = SYRINGES[size]
+    zc = syringe_axis_z(sy["od"]) + 0.05
+    t0 = xc + 24.0 + 0.2
+    t1 = t0 + 2.5
+    thumb = cyl_x("thumb", sy["thumb"], t0, t1, S, zc)
+    rod = cyl_x("plunger_rod", sy["rod"], t1, FLANGE_X0 - 0.01, S, zc)
+    return {"thumb": thumb, "plunger_rod": rod}
+
+
+# ---------------------------------------------------------------- preview scene
+def build_preview(parts, size="20ml"):
+    """Assembled view with the 20 mL syringe half full. STL files are exported
     before this runs, so moving parts here does not affect them."""
     printed = (0.07, 0.71, 0.90, 1.0)   # Eddy cyan
-    xc = 64.0                           # carriage position with a full 50 mL syringe
+    steel = (0.70, 0.71, 0.74, 1.0)
+    sy = SYRINGES[size]
+    xc = FLANGE_X0 - 24.2 - 2.5 - (sy["stroke"] / 2 + 10)
     for ob in parts:
         ob.color = printed
-        if ob.name == "carriage":
+        if ob.name.startswith("carriage") or ob.name.startswith("retainer"):
             ob.location.x += xc
-    placeholder("wood", box("w", -60, L + 120, -40, 60, -12, 0), (0.62, 0.47, 0.32, 1))
-    placeholder("nema17", box("m", -40, 0, -21.15, 21.15, H - 21.15, H + 21.15), (0.15, 0.15, 0.17, 1))
-    placeholder("coupler", cyl("c", 19, 25, (20.5, 0, H)), (0.75, 0.75, 0.78, 1))
-    placeholder("lead_screw", cyl("r", 8, L - 25 + 22, ((L + 33 + 22) / 2, 0, H)), (0.7, 0.7, 0.72, 1))
-    placeholder("guide_rod", cyl("g", 8, L + 30, ((L + 30) / 2 - 6, G, H)), (0.7, 0.7, 0.72, 1))
-    placeholder("barrel", cyl("b", 29, 95, (L + 47.5, S, ZS)), (0.92, 0.95, 0.97, 1))
-    placeholder("flange", box("f", L - 7, L - 5, S - 22, S + 22, ZS - 15, ZS + 15), (0.92, 0.95, 0.97, 1))
-    thumb_x = xc + 26
-    placeholder("thumb", cyl("t", 34, 2.5, (thumb_x, S, ZS)), (0.85, 0.88, 0.9, 1))
-    placeholder("plunger", cyl("p", 14, L - thumb_x, ((L + thumb_x) / 2, S, ZS)), (0.85, 0.88, 0.9, 1))
+    for name, ob in static_hardware().items():
+        ob.color = (0.62, 0.47, 0.32, 1) if name == "wood" else (0.15, 0.15, 0.17, 1) if name == "motor" else steel
+    for ob in carriage_hardware().values():
+        ob.location.x += xc
+        ob.color = steel
+    for ob in list(syringe_static(size).values()) + list(plunger_parts(size, xc).values()):
+        ob.color = (0.90, 0.94, 0.97, 1)
 
 
-def render(path, cam_loc, target):
+def render(path, cam_loc, target, lens=40):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.display.shading.light = "STUDIO"
@@ -277,25 +475,34 @@ def render(path, cam_loc, target):
     cam.location = cam_loc
     direction = Vector(target) - Vector(cam_loc)
     cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-    cam_data.lens = 40
+    cam_data.lens = lens
     scene.camera = cam
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+def printed_parts():
+    """(object, stl filename, quantity) for every printed part."""
+    parts = [
+        (motor_mount(), "motor_mount.stl", 2),
+        (end_block(), "end_block.stl", 2),
+        (carriage(), "carriage.stl", 2),
+    ]
+    for size in SYRINGES:
+        parts.append((plunger_retainer(size), f"retainer_{size}.stl", 2))
+    return parts
 
 
 # ---------------------------------------------------------------- main
 def main():
     os.makedirs(STL_DIR, exist_ok=True)
     os.makedirs(RENDER_DIR, exist_ok=True)
+    for f in os.listdir(STL_DIR):
+        if f.endswith(".stl"):
+            os.remove(os.path.join(STL_DIR, f))
     clear_scene()
 
-    parts = [
-        (motor_mount(), "motor_mount.stl", 2),
-        (end_block(), "end_block.stl", 2),
-        (carriage(), "carriage.stl", 2),
-        (flange_clamp(U_LARGE, "flange_clamp_large"), "flange_clamp_large.stl", 2),
-        (flange_clamp(U_SMALL, "flange_clamp_small"), "flange_clamp_small.stl", 4),
-    ]
+    parts = printed_parts()
     cam_part = clamp_cam()
     cam_part.location = (L + 80, 120, 0)
     bpy.ops.object.select_all(action="DESELECT")
@@ -318,16 +525,21 @@ def main():
     print("\n".join(lines))
 
     bpy.data.objects.remove(cam_part, do_unlink=True)
-    build_preview([p[0] for p in parts if p[1] != "clamp_cam.stl"])
+    keep = [p[0] for p in parts if p[1] in ("motor_mount.stl", "end_block.stl", "carriage.stl", "retainer_20ml.stl")]
+    for ob, fname, _ in parts:
+        if fname != "clamp_cam.stl" and ob not in keep:
+            bpy.data.objects.remove(ob, do_unlink=True)
+    build_preview(keep)
     render(os.path.join(RENDER_DIR, "assembly_iso.png"), (-120, -260, 220), (L / 2, 10, 40))
     render(os.path.join(RENDER_DIR, "assembly_side.png"), (L / 2 + 20, -460, 60), (L / 2 + 20, 10, 45))
-    render(os.path.join(RENDER_DIR, "carriage_detail.png"), (-10, -90, 150), (70, 17, 45))
+    render(os.path.join(RENDER_DIR, "carriage_detail.png"), (40, -110, 170), (110, 17, 50))
+    render(os.path.join(RENDER_DIR, "end_block_detail.png"), (L + 110, -90, 150), (L + 8, 17, 45))
 
 
 if __name__ == "__main__":
     try:
         main()
-    except Exception as exc:  # make failures visible in headless runs
+    except Exception:  # make failures visible in headless runs
         import traceback
         traceback.print_exc()
         sys.exit(1)
