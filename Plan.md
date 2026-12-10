@@ -137,16 +137,15 @@ When the answers arrive: update this table, the C1 config, and the pitch wording
 | Battery + Schottky diodes | 12 V rail and Pi supply | Ride-through and power-cut demo |
 | Buzzer, LEDs, buttons | Pi GPIO | Local alarm and one-press resume |
 
-**Bill of materials (cap 6,000 BDT; current plan about 9,100, over the cap, see the note below the table):**
+**Bill of materials (original cap 6,000 BDT; current total about 9,900 BDT, see the note below the table):**
 | Where | Item | BDT |
 |---|---|---|
-| BDTronics (cart filled 10 Dec, not yet paid) | 2x HX710B 1,300; 2x NEMA17 17HS4401S 2,700; 2x A4988 372; 2x rigid coupler 5 to 8 mm 476; M8 rod 1 m, 20 nuts, 6 lock nuts, 16 washers; 3x F688ZZ; 16x M3 x 10; 4x 100 uF; 2 buzzers; 4 buttons; 6x SR260 Schottky; 15 LEDs; 30 resistors (220R, 1k, 10k); jumper packs M-M 65 and F-F 40 | 6,628 + delivery |
-| Surgical shop / Arogga / ePharma | 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines; food colouring | 500 |
-| Hardware market | Wooden base about 350 x 220 mm, 12 wood screws about 4 x 16 mm, grease | 200 |
+| BDTronics (cart filled 10 Dec, not yet paid) | 2x HX710B 1,300; 2x NEMA17 17HS4401S 2,700; 2x A4988 372; 2x rigid coupler 5 to 8 mm 476; M8 rod 1 m, 20 nuts, 6 lock nuts, 16 washers; 3x F688ZZ; 16x M3 x 10; 4x 100 uF; 2 buzzers; 4 buttons; 6x SR260 Schottky; 15 LEDs; 30 resistors (220R, 1k, 10k); jumper packs M-M 65 and F-F 40; 12 V 2 A adapter 280; DC barrel male-female pair with screw terminals 70 | 6,978 + delivery (about 100) |
+| Ashfaq, local shops (list: `Eddy-shopping-list-Ashfaq.pdf`, not in the repo) | 4x 20 mL, 4x 10 mL, 2x 50 mL syringes (JMI 16 and 8 BDT on Arogga); 2 to 4 three-way stopcocks with extension; 2 to 3 extension lines; 5 m aquarium tubing; food colouring; wooden base about 350 x 220 mm; 12 wood screws; grease; hacksaw blade and file | about 1,200 (900 to 1,500) |
 | 3D print (6 BDT/g) | Printed chassis for two channels, see `hardware/cad/README.md` (about 272 g without the 50 mL retainers) | about 1,650 |
 | Commercial pump | Not rented: the only rental offer is 7 days for 3,500 BDT. Borrow only (BUET Biomedical Engineering lab, the medical friend, a hospital biomedical department) | 0 |
 
-Over the cap: BDTronics 6,628 + delivery, fluid parts about 500, hardware shop about 200, printing about 1,650: about 9,100 BDT. The jump is the motors (17HS4023 out of stock; 17HS4401S is 1,350 each) and the printed chassis replacing the wooden cradle. Ways back toward the cap: ElectronicsBD 17HS4401 at 1,080 each (saves about 540), skip the 50 mL retainers, print at 15% infill, use owned jumper wires (saves 280). Backup shops: ElectronicsBD, TechShopBD.
+Total about 9,900 BDT: BDTronics 6,978 + about 100 delivery, Ashfaq's local shopping about 1,200, printing about 1,650. That is about 4,950 each for two members or about 3,300 each for three (a third member is being considered; check the hackathon's team-size rule first). The jump is the motors (17HS4023 out of stock; 17HS4401S is 1,350 each) and the printed chassis replacing the wooden cradle. Ways back toward the cap: ElectronicsBD 17HS4401 at 1,080 each (saves about 540, but splits the order), skip the 50 mL retainers and syringes, print at 15% infill (saves about 150), borrow the hacksaw and file (saves about 200), buy 2 stopcocks instead of 4, use owned jumper wires (saves 280). Backup shops: ElectronicsBD, TechShopBD.
 
 ## 8. Software architecture
 
@@ -224,16 +223,15 @@ If Saturday finishes everything, Sunday's in-person day is dropped and the rest 
 
 **Field-day checklists**
 
-Kit to bring on Saturday (Ashfaq unless noted): Raspberry Pi 4 + power supply + 64 GB card + card reader; Ethernet cable (QNX on the Pi has no Wi-Fi) and a USB-Ethernet adapter for the laptop if needed (Shawki); Arduino + cable, owned motor driver, 2 gear motors, batteries, breadboard, jumper wires; multimeter, soldering iron + solder, screwdrivers, pliers, hacksaw, drill if available, glue gun, zip ties, tape; a 12 V supply for the steppers (buy one if not owned); a 0.01 g jewellery scale (borrow if possible); laptops + chargers (both); about 6,000 BDT cash plus bKash. Book a BUET room with sockets where soldering is allowed.
+Kit to bring on Saturday (Ashfaq unless noted): Raspberry Pi 4 + power supply + 64 GB card + card reader; Ethernet cable (QNX on the Pi has no Wi-Fi) and a USB-Ethernet adapter for the laptop if needed (Shawki); Arduino + cable, owned motor driver, 2 gear motors, batteries, breadboard, jumper wires; multimeter, soldering iron + solder, screwdrivers, pliers, hacksaw, drill if available, glue gun, zip ties, tape; the 12 V 2 A adapter and DC jack from the BDTronics order; a 0.01 g jewellery scale (borrow if possible); laptops + chargers (both); cash plus bKash for anything still unpaid (budget total about 9,900 BDT). Book a BUET room with sockets where soldering is allowed.
 
 **Purchases (electronics ordered online on 9 Dec night; hardware and fluid parts bought by Ashfaq on 10 Dec)**
 
 Ordering online replaces the store visits. Delivery to Ashfaq's home means the sensors can be tested on Friday, before the field days. If anything has not arrived by Saturday morning, Ashfaq picks it up at BDTronics (77/1 Fakirapool, Motijheel, opens 10:00) on the way to BUET.
 
-- [ ] BDTronics order is in the cart (6,628 BDT, see the BOM row): pay and choose express delivery to Ashfaq. It now includes the M8 rod, nuts, washers, F688 bearings and M3 screws, so the hardware shop list is short. Backup for anything out of stock: ElectronicsBD (electronics.com.bd)
+- [ ] BDTronics order is in the cart (6,978 BDT including the 12 V adapter, see the BOM row): pay and choose express delivery to Ashfaq. It now includes the M8 rod, nuts, washers, F688 bearings and M3 screws, so the hardware shop list is short. Backup for anything out of stock: ElectronicsBD (electronics.com.bd)
 - [ ] Ashfaq, 10 Dec, hardware shop: wooden base about 350 x 220 x 12 to 18 mm, 12 pan-head wood screws about 4 x 16 mm, grease, hacksaw blade for the M8 rod
 - [ ] Ashfaq, 10 Dec: measure one 10 mL and one 20 mL syringe (barrel OD, plunger rod width, thumb-press diameter, flange length x width x thickness) and send the numbers; the retainers are printed from them
-- [ ] 12 V supply for the steppers, at least 3 A, with a DC jack: check if owned; otherwise add to the BDTronics order
 - [ ] Ashfaq, 10 Dec, pharmacy or surgical shop: 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines (100 to 150 cm). Aquarium shop: 5 m clear thin tubing. Grocery: food colouring (2 colours)
 - [ ] Collect the printed parts from the friend at the BUET hall on Saturday
 
@@ -428,3 +426,4 @@ How to run: `make test`; `make hostsim`; `node dashboard/server.mjs --sim` then 
 | 9 Dec 2026 | Shawki | Final schedule: electronics ordered online tonight; Ashfaq buys hardware and fluid parts on 10 Dec; Discord sessions on 10 and 11 Dec nights for Pi setup and sensor tests; build day Sat 12 Dec at BUET; Sun 13 Dec kept as a backup day; submit Mon or Tue |
 | 9 Dec 2026 | Shawki | Printed chassis designed in Blender (`hardware/cad/`): motor mount, end block, carriage, flange clamps, clamp cam; about 240 g. Needs the architecture-friend review, then STLs to the printer friend by 10 Dec evening |
 | 10 Dec 2026 | Shawki | Software head start: core + simulator + dashboard + trials + safety case + Arduino supervisor + narrative tool (branch feat/software). Waiting on QNX SDP install for the QNX processes |
+| 10 Dec 2026 | Shawki | BDTronics cart filled (6,978 BDT, motor changed to 17HS4401S, F688 bearings, 12 V 2 A adapter); chassis refitted to the ordered parts and checked with `hardware/cad/fit_check.py` (PASS); Ashfaq's shopping list PDF made. Budget total now about 9,900 BDT, over the original 6,000 cap; a third member is being considered |
