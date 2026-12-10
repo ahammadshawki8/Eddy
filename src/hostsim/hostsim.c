@@ -220,6 +220,8 @@ int main(int argc, char **argv) {
                 next_state = w.t + 1000;
             }
         }
+        /* telemetry is paced in wall time: after a speed drop, never wait on the old schedule */
+        if (next_tel > w.t + (uint64_t)(250.0 * w.speed)) next_tel = w.t + (uint64_t)(250.0 * w.speed);
         if (w.t >= next_tel) {
             if (proto_tel(&w.g, 1, w.t, out, sizeof out) > 0) emit(out);
             next_tel = w.t + (uint64_t)(250.0 * w.speed);
