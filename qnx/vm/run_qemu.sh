@@ -15,6 +15,10 @@ cmd //c "call $SDPENV >nul && cd /d $VMW && mkqnximage --type=qemu --ssh-ident=n
   for f in build/qnx-x86_64/*; do n=$(basename "$f"); [ "$n" = hxbench ] && continue
     echo "[uid=0 gid=0 perms=755] eddy/$n=../qnx-x86_64/$n"; done
   for f in run_on_boot.sh procs_test.sh; do echo "[uid=0 gid=0 perms=755] eddy/$f=../../qnx/vm/$f"; done
+  # QNX High Availability Manager (installed from com.qnx.qnx800.target.os_services.ham)
+  echo "lib/libham.so.2=usr/lib/libham.so.2"
+  echo "[uid=0 gid=0 perms=755] bin/ham=usr/sbin/ham"
+  echo "[uid=0 gid=0 perms=755] bin/hamctrl=usr/sbin/hamctrl"
 } > "$VM/local/snippets/system_files.custom"
 grep -q run_on_boot "$VM/local/snippets/post_start.custom" || \
   printf '\nsh /system/eddy/run_on_boot.sh\n' >> "$VM/local/snippets/post_start.custom"

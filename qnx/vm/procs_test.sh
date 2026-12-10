@@ -95,5 +95,30 @@ else
     say "FAIL processes not restarted"; FAILED=1
 fi
 grep -E "died|started press_rm|started doser" /data/super.log | tail -6
+
+say "HAM: the QNX High Availability Manager restarts crashed processes"
+slay -f eddy_super bridge guardian doser press_rm simrig eddyctl >/dev/null 2>&1
+sleep 2
+if [ -x /system/bin/ham ]; then
+    ham > /data/ham.log 2>&1 &
+    sleep 2
+    $B/eddy_ham -sim -d $B -j $J
+    sleep 3
+    pidin -F "%a %p %P %J %N" | grep -E "ham|simrig|press_rm|doser|guardian|bridge"
+    slay -f press_rm >/dev/null 2>&1
+    sleep 2
+    if pidin -p press_rm >/dev/null 2>&1; then say "PASS HAM restarted press_rm"; else say "FAIL HAM did not restart press_rm"; FAILED=1; fi
+    slay -f guardian >/dev/null 2>&1
+    sleep 3
+    $B/eddyctl watch 2 > /data/ham_after.log
+    if grep -q 'restored from journal' /data/ham_after.log; then
+        say "PASS HAM restarted the guardian and it restored from the journal"
+        grep -m1 'restored from journal' /data/ham_after.log
+    else
+        say "FAIL guardian not restarted by HAM"; FAILED=1
+    fi
+else
+    say "SKIP HAM not in the image"
+fi
 if [ $FAILED = 0 ]; then say "ALL PASS"; else say "SOME FAILED"; fi
 echo "PROCS_DONE"
