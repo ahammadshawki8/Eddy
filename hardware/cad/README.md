@@ -32,11 +32,11 @@ Everything needed to print, assemble and check the mechanical part of Eddy's two
 |---|---|---|
 | <img src="renders/parts/motor_mount.png" width="260" alt="Motor mount: L-shaped plate with a large central hole and four M3 holes for the NEMA17, and a foot with two screw holes"><br>**motor_mount** (38 x 72 x 54 mm) | <img src="renders/parts/end_block.png" width="260" alt="End block: upright block with a 90 degree V at the top for the syringe barrel, a flange slot, a bearing pocket and a guide-rod hole, on a foot"><br>**end_block** (47 x 68 x 78 mm) | <img src="renders/parts/carriage.png" width="260" alt="Carriage: tall plate with a hex nut pocket, a guide-rod hole and two small screw holes for the retainer"><br>**carriage** (24 x 58 x 72 mm) |
 | <img src="renders/parts/retainer_10ml.png" width="260" alt="10 mL retainer: U-shaped plate with two screw holes, slot 16.8 mm wide"><br>**retainer_10ml** (slot 16.8 mm) | <img src="renders/parts/retainer_20ml.png" width="260" alt="20 mL retainer: U-shaped plate with two screw holes, slot 21.5 mm wide"><br>**retainer_20ml** (slot 21.5 mm) | <img src="renders/parts/retainer_50ml.png" width="260" alt="50 mL retainer: U-shaped plate with two screw holes, slot 29 mm wide"><br>**retainer_50ml** (optional) |
-| <img src="renders/parts/spacer_10ml.png" width="260" alt="10 mL flange spacer: thin U-shaped plate 1.6 mm thick"><br>**spacer_10ml** (1.6 mm thick) | <img src="renders/parts/spacer_20ml.png" width="260" alt="20 mL flange spacer: thin U-shaped plate 1.2 mm thick"><br>**spacer_20ml** (1.2 mm thick) | <img src="renders/parts/clamp_cam.png" width="260" alt="Clamp cam: off-centre disc with a raised hub and a double-D shaft hole"><br>**clamp_cam** (24 mm disc) |
+| <img src="renders/parts/spacer_10ml.png" width="260" alt="10 mL flange spacer: thin U-shaped plate 1.6 mm thick"><br>**spacer_10ml** (1.6 mm thick) | <img src="renders/parts/spacer_20ml.png" width="260" alt="20 mL flange spacer: thin U-shaped plate 1.2 mm thick"><br>**spacer_20ml** (1.2 mm thick) | <img src="renders/parts/clamp_cam.png" width="260" alt="Clamp cam: off-centre disc with a raised hub; a small screw hole on top, the double-D shaft hole underneath on the motor side"><br>**clamp_cam** (24 mm disc) |
 
 What each part does:
 
-- **Motor mount:** holds the NEMA17 stepper; its foot screws to the wooden base. The guide rod is fixed in it.
+- **Motor mount:** holds the NEMA17 stepper; its foot screws to the plywood base. The guide rod is fixed in it.
 - **End block:** the far end of the pump. The barrel rests in its 90 degree V, the syringe flange drops into its slot, the F688 bearing takes the lead screw's push, and the guide rod is fixed in it.
 - **Carriage:** rides on the lead screw (two M8 nuts in hex pockets) and slides on the guide rod; it pushes the plunger.
 - **Retainer:** bolts to the carriage and traps the syringe's thumb-press, so the plunger cannot be pulled forward by suction (anti-siphon). One per syringe size.
@@ -47,7 +47,7 @@ What each part does:
 
 | File | Qty | Est. mass each | Notes |
 |---|---|---|---|
-| `stl/motor_mount.stl` | 2 | 27 g | NEMA17 plate with counterbored M3 holes, foot screws to the wooden base |
+| `stl/motor_mount.stl` | 2 | 27 g | NEMA17 plate with counterbored M3 holes, foot screws to the plywood base |
 | `stl/end_block.stl` | 2 | 50 g | F688 bearing pocket, guide rod, flange slot and a 90 degree V the barrel rests in (fits 10, 20 and 50 mL) |
 | `stl/carriage.stl` | 2 | 40 g | Two M8 nut traps, guide-rod slide, push face for the plunger |
 | `stl/retainer_20ml.stl` | 2 | 10 g | Bolts to the carriage; holds the 20 mL thumb-press (anti-siphon). Gap 1.4 mm for the measured 1.0 mm thumb-press |
@@ -55,7 +55,7 @@ What each part does:
 | `stl/retainer_50ml.stl` | 2 | 7 g | Same for 50 mL. **Optional:** only if 50 mL syringes are used (not measured, worst-case sizes) |
 | `stl/spacer_20ml.stl` | 2 | 2 g | 1.2 mm plate (6 layers) that drops into the flange slot behind the 20 mL flange: takes up the free play, 23 mm rod opening |
 | `stl/spacer_10ml.stl` | 2 | 2 g | Same for 10 mL, 1.6 mm (8 layers). 50 mL needs none |
-| `stl/clamp_cam.stl` | 2 | 2 g | Tube-pinch cam for a TT gear motor (double-D shaft 5.5 mm, 3.7 mm across flats, from the maker drawings). Print one and test-fit before the second |
+| `stl/clamp_cam.stl` | 2 | 2 g | Tube-pinch cam for a TT gear motor. Blind double-D hole 5.6 / 3.85 mm (prints snug on the 5.4 to 5.5 / 3.7 mm shaft from the maker drawings) and a 2.4 mm screw hole in the end cap. Print one and test-fit before the second |
 
 Estimated total: about 285 g without the 50 mL retainers, about 299 g with them (about 1,710 to 1,790 BDT at 6 BDT/g). See `stl/print_estimate.txt`.
 
@@ -87,7 +87,7 @@ Do these once, on the first parts, before printing the second set:
 1. **Carriage test fit.** An M8 nut must press into each hex pocket (firm push or a light tap), and the M8 rod must slide through the guide hole without binding. If the nut is too tight, increase `NUT_AF`; if the rod binds, increase `GUIDE_SLIDE`; regenerate (see [changing the design](#changing-the-design)).
 2. **Bearing.** The F688 bearing should press into the end block with a firm push or a gentle tap. If it is loose, use a drop of glue (the pushing load goes into the pocket's shoulder, not the glue); if it will not go in, warm the pocket with a hair dryer, or sand it lightly.
 3. **10 mL retainer card check.** The 10 mL retainer has only about 0.9 mm a side between the rod, the slot and the thumb-press. Cut a 16.8 mm slot in a piece of card: the plunger rod must slide in, and the thumb-press must not pull through. If either fails, change `slot` for `"10ml"` in `SYRINGES` and regenerate.
-4. **Clamp cam shaft.** The shaft hole uses the TT motor maker drawings (Adafruit 3777 and the SunFounder dual-shaft drawing): 5.5 mm round (the dual-shaft drawing says 5.40), 3.7 mm across the flats. The cam should push on firmly by hand. If it is loose, lower `TT_SHAFT_D` to 5.4; if it will not go on, raise `TT_SHAFT_FLAT` to 3.8. Regenerate and reprint.
+4. **Clamp cam shaft.** The TT motor maker drawings (Adafruit 3777 and the SunFounder dual-shaft drawing) give a 5.4 to 5.5 mm round shaft, 3.7 mm across the flats, with a 1.9 mm centre hole for a wheel screw. The cam's hole is 5.6 / 3.85 mm because small vertical holes print 0.1 to 0.2 mm small, so it comes out a snug push fit. It is blind, 6 mm deep from the motor side (the shaft sticks out about 8 to 9 mm), and a screw through the hub into the shaft's centre hole holds the cam on, so the fit does not have to be tight. Print one and push it on before printing the second: if it will not go on, warm the hole with a hair dryer or open it with a needle file; if it is loose, the screw still holds it (a drop of glue on the flats stops any rattle).
 5. **Thumb-press thickness (done for 10 and 20 mL on 11 Dec 2026: 1.1 and 1.0 mm; repeat for another brand).** Measure the thickness of the round thumb-press disc at the end of the plunger, at its thickest point (including any rim), for one 10 mL and one 20 mL syringe, to 0.1 mm if possible (calipers, or stack 5 and divide by 5). Put the values in `thumb_t` in `SYRINGES` and regenerate. The retainer gap is then the thickness plus 0.4 mm. Without it the gap is 4.0 mm, which lets the plunger run ahead of the carriage by 4.0 mm minus the thickness when the syringe is above the patient: about 2 mm, or 0.3 mL from a 10 mL and 0.6 mL from a 20 mL syringe, delivered with no motor movement and no alarm.
 6. **M3 screws must be 10 mm long.** The motor screws engage 4 mm of the motor's 4.5 mm deep holes. A 12 mm screw bottoms out before it clamps, and the motor ends up loose.
 
@@ -104,13 +104,32 @@ Do these once, on the first parts, before printing the second set:
 | F688ZZ flanged bearing 8 x 16 x 5 | 3 | 2 used, 1 spare |
 | M3 x 10 socket head screws | 16 | 8 motor, 4 retainer, 4 spare |
 | Wood screws about 4 x 16 mm, pan head | 8 (+4 spare) | Feet to base; hardware shop |
-| Wooden base, about 350 x 220 x 12 to 18 mm | 1 | Hardware shop; channels 100 mm apart |
+| Plywood base, 180 x 450 x 20 mm | 1 | Cut from Shawki's spare 180 x 2000 x 20 mm plywood; see [base board](#base-board) |
+| M2 x 8 screw (or the screw that comes with the TT wheels) | 2 | Holds each clamp cam on its motor shaft |
 
 For the clamps (automated trials only): 2 TT gear motors and an H-bridge motor driver (already owned), a small wooden block or the base edge as the pinch wall, hot glue or zip ties.
 
+## Base board
+
+A piece of 20 mm plywood, **180 x 450 mm**, cut from a 180 x 2000 mm plank.
+
+- **Width (180 mm).** The two channels run along the board, 100 mm apart. One channel is 77 mm wide (motor mount to end block), so both take 177 mm: put the outer edge of each motor-mount foot about 1.5 mm from its long edge of the board. Every screw hole is at least 12 mm inside the parts' outline, so no screw is near an edge. If it comes out tight, 95 mm between the channels works just as well; nothing depends on 100.
+- **Length (450 mm).** From the back of a motor to the tip of a 20 mL syringe is about 325 mm. Put the motors about 10 mm from one end; that leaves about 115 mm past the syringe tips for the stopcocks, the pressure sensors and the two clamp motors with their walls. The Pi and the drivers can sit beside the board.
+- **Thickness (20 mm).** The 16 mm screws go about 11 mm into the wood through the 5 mm plastic feet, and stop well short of the bottom.
+- Cut it square and sand the edges.
+
+**Fixing the parts without a drill.** The holes in the printed feet are 4.5 mm, wider than the 4 mm screws, so only the wood holds the screw. Make a starter hole for each with a bookbinding needle, an awl or a small nail:
+
+1. Assemble one channel completely and stand it on the board in its place.
+2. Push the needle straight down through each foot hole (4 per channel) into the wood, 5 to 8 mm deep, pressing and twisting; tap it with a hammer or a book if a plywood layer resists. The foot hole centres the needle, so the starter hole is exactly where the screw goes.
+3. Rub soap or candle wax on the screw threads; they then drive into plywood much more easily.
+4. Drive one screw per foot, straight down, snug but not tight (the head just touching the plastic): overtightening cracks the PLA foot.
+5. Turn the coupler by hand over the full travel. If it runs freely, add the second screw in each foot and check again. If it tightens anywhere, loosen the screws, let the parts settle and tighten again.
+6. Do the second channel the same way, parallel to the first.
+
 ## Tools
 
-Hacksaw and a file (cut the M8 rod), 2.5 mm hex key (M3 screws), 13 mm spanner or pliers (M8 nuts), screwdriver for the wood screws, ruler or calipers, marker, a little grease, hot glue gun (clamps), and a kitchen or jewellery scale for calibration.
+Hacksaw and a file (cut the M8 rod), 2.5 mm hex key (M3 screws), 13 mm spanner or pliers (M8 nuts), screwdriver for the wood screws, a bookbinding needle, awl or small nail for the starter holes, soap or wax, ruler or calipers, marker, a little grease, hot glue gun (clamps), and a kitchen or jewellery scale for calibration.
 
 ## Assembly (per channel)
 
@@ -120,7 +139,7 @@ Hacksaw and a file (cut the M8 rod), 2.5 mm hex key (M3 screws), 13 mm spanner o
 4. **Lead screw:** thread on two M8 nuts, press them into the carriage hex pockets (one from each side), push the rod end 12.5 mm into the coupler and tighten its set screws.
 5. **End block:** press the F688 bearing into the outer face (flange outwards). Pass the lead screw through it, then a washer, a nut and a lock nut on the outside, snug against the bearing's inner ring (this takes the pushing load). Do not overtighten: the screw must still turn freely by hand. Grease the rod.
 6. **Guide rod** through the motor mount, the carriage and the end block, with a washer and nut on both sides of the motor mount and of the end block.
-7. **Base:** screw both feet to the wooden base so the rods run parallel and the carriage slides freely along the whole length. Put the two channels 100 mm apart. Turn the coupler by hand from one end of the travel to the other: it must not tighten anywhere. If it does, loosen the foot screws, let the parts settle and tighten again.
+7. **Base:** screw both feet to the plywood base as described in [base board](#base-board), so the rods run parallel and the carriage slides freely along the whole length. Turn the coupler by hand from one end of the travel to the other: it must not tighten anywhere.
 8. **Retainer:** two M3 x 10 screws through its counterbores into the pilot holes in the carriage arm (they self-tap; do not overtighten in PLA).
 9. **Spacer:** drop the spacer for the syringe size into the end-block flange slot, against the rear wall (carriage side), tabs up.
 10. **Syringe:** drop the flange into the slot in front of the spacer with the flange's long side horizontal; the barrel settles in the V and the thumb-press drops into the retainer.
@@ -129,7 +148,7 @@ Hacksaw and a file (cut the M8 rod), 2.5 mm hex key (M3 screws), 13 mm spanner o
 
 The clamps make blockages on command, so every trial is the same. Each is a TT gear motor turning the cam; the cam's off-centre disc (24 mm, offset 5 mm) reaches 7 mm from the shaft at its low side and 17 mm at its high side, a 10 mm throw.
 
-1. Push the cam onto the motor shaft (hub away from the motor).
+1. Push the cam onto the motor shaft, flat disc side against the motor and hub away from it, until the shaft bottoms in the hole. Drive an M2 x 8 screw (or the TT wheel screw) through the hub into the shaft's centre hole, snug. The disc then clears the gearbox by 2 to 3 mm.
 2. Fix the motor to the base next to the IV line, downstream of the pressure sensor, with hot glue or zip ties.
 3. Fix a wall (small wooden block) on the other side of the tube, so the tube lies between the cam and the wall. Distance from the shaft centre to the wall: 17 mm plus the tube squeezed flat (twice its wall thickness), for example about 19 mm for 6 mm aquarium tube with 1 mm walls. The open gap (at least 12 mm) passes any tube up to 10 mm.
 4. Turn the cam by hand: on the low side the tube must be fully open; on the high side the tube must be squeezed flat with no flow. Move the wall or add tape to it until both are true.
@@ -178,7 +197,8 @@ The jewellery scale (0.01 g) gives a better result than a kitchen scale; with a 
 | Thumb-press will not drop into the retainer gap | Gap is cut to the measured thickness + 0.4 mm | Put a strip of paper or tape between the retainer and the carriage at each screw: it widens the gap without reprinting |
 | Plunger moves forward on its own | Gap too wide for this brand's thumb-press | A layer of tape on the carriage push face |
 | Delivered volume off | Bore value wrong for this brand | Calibrate by weighing (above) |
-| Cam slips on the motor shaft | Shaft hole too big | Measure the shaft, set `TT_SHAFT_D` and `TT_SHAFT_FLAT`, reprint; or a drop of glue |
+| Cam slips on the motor shaft | Screw loose, or hole too big | Tighten the screw; a drop of glue on the flats |
+| Cam will not go on the shaft | Hole printed small | Warm it with a hair dryer and push, or open it with a needle file |
 | Clamp does not stop flow | Wall too far | Move the wall closer or add tape |
 
 ## Measured syringes
@@ -230,7 +250,8 @@ All dimensions are parameters at the top of `build_parts.py`. The ones most like
 | `SPACER_CLEAR` | 0.4 | Least free play left in the flange slot with a spacer in (thickness is then rounded down to whole layers) |
 | `LAYER` | 0.2 | Print layer height |
 | `THUMB_GAP`, `THUMB_CLEAR` | 4.0, 0.4 | Retainer gap when the thumb-press is not measured; clearance over the measured thickness |
-| `TT_SHAFT_D`, `TT_SHAFT_FLAT` | 5.5, 3.7 | Clamp cam shaft hole (double-D) |
+| `TT_SHAFT_D`, `TT_SHAFT_FLAT` | 5.6, 3.85 | Clamp cam shaft hole (double-D) for a 5.4 to 5.5 / 3.7 mm shaft |
+| `TT_BORE_DEPTH`, `TT_SCREW_HOLE` | 6.0, 2.4 | Depth of the blind shaft hole; screw hole in the cam's end cap |
 | `SYRINGES` | measured | Per size: barrel, rod, thumb-press diameter and thickness, flange, retainer slot, stroke |
 
 Then regenerate the STLs, re-run the fit check and re-render the part pictures (from the repository root; on Windows the program is `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"`):

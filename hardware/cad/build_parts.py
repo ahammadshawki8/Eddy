@@ -105,8 +105,15 @@ RET_DEPTH = 9.0     # retainer thickness along X
 RET_SCREW_Y = 25.0  # retainer screws at S +/- this
 RET_SCREW_Z = 64.0
 
-TT_SHAFT_D = 5.5    # TT gear-motor output shaft (double-D): 5.5 (Adafruit 3777 drawing), 5.40 (dual-shaft drawing)
-TT_SHAFT_FLAT = 3.7  # across the two flats: 3.7 in both drawings (was 3.8, assumed)
+# TT gear-motor output shaft (double-D), from the maker drawings: 5.4 to 5.5 mm round
+# (Adafruit 3777: 5.5, dual-shaft drawing: 5.40), 3.7 mm across the flats, with a 1.9 mm
+# centre hole for the wheel screw. The cam's hole gets clearance because small vertical
+# holes print 0.1 to 0.2 mm small: 5.6 / 3.85 prints to about 5.45 / 3.7, a snug push fit.
+# A screw through the cam's end cap into the shaft's centre hole holds the cam on.
+TT_SHAFT_D = 5.6
+TT_SHAFT_FLAT = 3.85
+TT_BORE_DEPTH = 6.0  # blind shaft hole; the shaft sticks out about 8 to 9 mm, so it bottoms here
+TT_SCREW_HOLE = 2.4  # clearance for the M2 or 2.2 mm wheel screw
 
 PLA_DENSITY = 1.24  # g/cm^3
 FILL_FACTOR = 0.55  # walls + about 20% infill, rough estimate of solid fraction
@@ -369,11 +376,14 @@ def flange_spacer(size):
 
 def clamp_cam():
     """Eccentric cam for a TT gear motor; squeezes the IV tube against a wall to
-    make an occlusion on command. Shaft hole is double-D; verify the motor first."""
+    make an occlusion on command. Disc z = -3 to 3 (motor side down), hub z = 3 to 7.
+    The double-D shaft hole is blind (TT_BORE_DEPTH from the motor side); the end cap
+    above it has a hole for a screw into the shaft's centre hole."""
     cam = cyl("clamp_cam", 24, 6, (5, 0, 0), axis="Z")
     hub = cyl("hub", 10, 4, (0, 0, 5), axis="Z")
     join(cam, hub)
-    shaft = cyl("shaft", TT_SHAFT_D, 30, (0, 0, 0), axis="Z")
+    z_bot = -3.0
+    shaft = cyl("shaft", TT_SHAFT_D, TT_BORE_DEPTH + 1, (0, 0, z_bot - 1 + (TT_BORE_DEPTH + 1) / 2), axis="Z")
     flat = TT_SHAFT_FLAT / 2
     keep = box("keep", -flat, flat, -10, 10, -20, 20)
     mod = shaft.modifiers.new(name="i", type="BOOLEAN")
@@ -385,7 +395,7 @@ def clamp_cam():
     bpy.context.view_layer.objects.active = shaft
     bpy.ops.object.modifier_apply(modifier=mod.name)
     bpy.data.objects.remove(keep, do_unlink=True)
-    cut(cam, shaft)
+    cut(cam, shaft, cyl("screw", TT_SCREW_HOLE, 30, (0, 0, 0), axis="Z"))
     cam.name = "clamp_cam"
     return cam
 

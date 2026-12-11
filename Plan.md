@@ -141,7 +141,7 @@ When the answers arrive: update this table, the C1 config, and the pitch wording
 | Where | Item | BDT |
 |---|---|---|
 | BDTronics (cart filled 10 Dec, not yet paid) | 2x HX710B 1,300; 2x NEMA17 17HS4401S 2,700; 2x A4988 372; 2x rigid coupler 5 to 8 mm 476; M8 rod 1 m, 20 nuts, 6 lock nuts, 16 washers; 3x F688ZZ; 16x M3 x 10; 4x 100 uF; 2 buzzers; 4 buttons; 6x SR260 Schottky; 15 LEDs; 30 resistors (220R, 1k, 10k); jumper packs M-M 65 and F-F 40; 12 V 2 A adapter 280; DC barrel male-female pair with screw terminals 70 | 6,978 + delivery (about 100) |
-| Ashfaq, local shops (list: `Eddy-shopping-list-Ashfaq.pdf`, not in the repo) | 4x 20 mL, 4x 10 mL, 2x 50 mL syringes (JMI 16 and 8 BDT on Arogga); 2 to 4 three-way stopcocks with extension; 2 to 3 extension lines; 5 m aquarium tubing; food colouring; wooden base about 350 x 220 mm; 12 wood screws; grease; hacksaw blade and file | about 1,200 (900 to 1,500) |
+| Ashfaq, local shops (list: `Eddy-shopping-list-Ashfaq.pdf`, not in the repo) | 4x 20 mL, 4x 10 mL, 2x 50 mL syringes (JMI 16 and 8 BDT on Arogga); 2 to 4 three-way stopcocks with extension; 2 to 3 extension lines; 5 m aquarium tubing; food colouring; 12 wood screws (base: Shawki's spare plywood, 180 x 450 x 20 mm); grease; hacksaw blade and file | about 1,200 (900 to 1,500) |
 | 3D print (6 BDT/g) | Printed chassis for two channels, see `hardware/cad/README.md` (about 272 g without the 50 mL retainers) | about 1,650 |
 | Commercial pump | Not rented: the only rental offer is 7 days for 3,500 BDT. Borrow only (BUET Biomedical Engineering lab, the medical friend, a hospital biomedical department) | 0 |
 
@@ -230,7 +230,7 @@ Kit to bring on Saturday (Ashfaq unless noted): Raspberry Pi 4 + power supply + 
 Ordering online replaces the store visits. Delivery to Ashfaq's home means the sensors can be tested on Friday, before the field days. If anything has not arrived by Saturday morning, Ashfaq picks it up at BDTronics (77/1 Fakirapool, Motijheel, opens 10:00) on the way to BUET.
 
 - [ ] BDTronics order is in the cart (6,978 BDT including the 12 V adapter, see the BOM row): pay and choose express delivery to Ashfaq. It now includes the M8 rod, nuts, washers, F688 bearings and M3 screws, so the hardware shop list is short. Backup for anything out of stock: ElectronicsBD (electronics.com.bd)
-- [ ] Ashfaq, 10 Dec, hardware shop: wooden base about 350 x 220 x 12 to 18 mm, 12 pan-head wood screws about 4 x 16 mm, grease, hacksaw blade for the M8 rod
+- [ ] Ashfaq, 10 Dec, hardware shop: 12 pan-head wood screws about 4 x 16 mm, 2 M2 x 8 screws for the clamp cams (if the TT wheel screws are missing), grease, hacksaw blade for the M8 rod. No wooden base to buy: Shawki cuts 180 x 450 mm from his 180 x 2000 x 20 mm plywood (see `hardware/cad/README.md`, Base board)
 - [x] Ashfaq, 10 Dec: measure one 10 mL and one 20 mL syringe (barrel OD, plunger rod width, thumb-press diameter, flange length x width x thickness) and send the numbers; the retainers are printed from them. Done 11 Dec: values in `hardware/cad/README.md`; retainers, new flange spacers and the firmware bores updated from them
 - [ ] Ashfaq, 10 Dec, pharmacy or surgical shop: 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines (100 to 150 cm). Aquarium shop: 5 m clear thin tubing. Grocery: food colouring (2 colours)
 - [ ] Collect the printed parts from the friend at the BUET hall on Saturday
