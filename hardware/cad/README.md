@@ -24,7 +24,7 @@ Everything needed to print, assemble and check the mechanical part of Eddy's two
 1. Print the parts in the [print list](#print-list-two-pump-channels) with the [settings](#print-settings) below. Every file is already in the right units (mm) and needs no scaling.
 2. Place each part on the bed as shown in [bed placement](#bed-placement). No supports are needed.
 3. Print one carriage first and do the [test fit](#before-printing-everything); then print the rest.
-4. Do not print `clamp_cam.stl` until the gear-motor shaft is checked (see [clamp cam](#clamp-cam-for-automated-occlusion-trials)).
+4. Print one `clamp_cam.stl` first and push it onto the gear-motor shaft before printing the second (see [clamp cam](#clamp-cam-for-automated-occlusion-trials)).
 
 ## The parts
 
@@ -55,7 +55,7 @@ What each part does:
 | `stl/retainer_50ml.stl` | 2 | 7 g | Same for 50 mL. **Optional:** only if 50 mL syringes are used (not measured, worst-case sizes) |
 | `stl/spacer_20ml.stl` | 2 | 2 g | 1.2 mm plate (6 layers) that drops into the flange slot behind the 20 mL flange: takes up the free play, 23 mm rod opening |
 | `stl/spacer_10ml.stl` | 2 | 2 g | Same for 10 mL, 1.6 mm (8 layers). 50 mL needs none |
-| `stl/clamp_cam.stl` | 2 | 2 g | Tube-pinch cam for a TT gear motor. **Check the motor shaft first** (assumed 5.5 mm double-D, 3.8 mm across flats) |
+| `stl/clamp_cam.stl` | 2 | 2 g | Tube-pinch cam for a TT gear motor (double-D shaft 5.5 mm, 3.7 mm across flats, from the maker drawings). Print one and test-fit before the second |
 
 Estimated total: about 285 g without the 50 mL retainers, about 299 g with them (about 1,710 to 1,790 BDT at 6 BDT/g). See `stl/print_estimate.txt`.
 
@@ -87,7 +87,7 @@ Do these once, on the first parts, before printing the second set:
 1. **Carriage test fit.** An M8 nut must press into each hex pocket (firm push or a light tap), and the M8 rod must slide through the guide hole without binding. If the nut is too tight, increase `NUT_AF`; if the rod binds, increase `GUIDE_SLIDE`; regenerate (see [changing the design](#changing-the-design)).
 2. **Bearing.** The F688 bearing should press into the end block with a firm push or a gentle tap. If it is loose, use a drop of glue (the pushing load goes into the pocket's shoulder, not the glue); if it will not go in, warm the pocket with a hair dryer, or sand it lightly.
 3. **10 mL retainer card check.** The 10 mL retainer has only about 0.9 mm a side between the rod, the slot and the thumb-press. Cut a 16.8 mm slot in a piece of card: the plunger rod must slide in, and the thumb-press must not pull through. If either fails, change `slot` for `"10ml"` in `SYRINGES` and regenerate.
-4. **Clamp cam shaft.** Measure the TT gear motor's output shaft with calipers or a ruler: the round diameter and the distance across the two flats. If they differ from 5.5 and 3.8 mm, set `TT_SHAFT_D` and `TT_SHAFT_FLAT` and regenerate before printing the cam.
+4. **Clamp cam shaft.** The shaft hole uses the TT motor maker drawings (Adafruit 3777 and the SunFounder dual-shaft drawing): 5.5 mm round (the dual-shaft drawing says 5.40), 3.7 mm across the flats. The cam should push on firmly by hand. If it is loose, lower `TT_SHAFT_D` to 5.4; if it will not go on, raise `TT_SHAFT_FLAT` to 3.8. Regenerate and reprint.
 5. **Thumb-press thickness (done for 10 and 20 mL on 11 Dec 2026: 1.1 and 1.0 mm; repeat for another brand).** Measure the thickness of the round thumb-press disc at the end of the plunger, at its thickest point (including any rim), for one 10 mL and one 20 mL syringe, to 0.1 mm if possible (calipers, or stack 5 and divide by 5). Put the values in `thumb_t` in `SYRINGES` and regenerate. The retainer gap is then the thickness plus 0.4 mm. Without it the gap is 4.0 mm, which lets the plunger run ahead of the carriage by 4.0 mm minus the thickness when the syringe is above the patient: about 2 mm, or 0.3 mL from a 10 mL and 0.6 mL from a 20 mL syringe, delivered with no motor movement and no alarm.
 6. **M3 screws must be 10 mm long.** The motor screws engage 4 mm of the motor's 4.5 mm deep holes. A 12 mm screw bottoms out before it clamps, and the motor ends up loose.
 
@@ -230,7 +230,7 @@ All dimensions are parameters at the top of `build_parts.py`. The ones most like
 | `SPACER_CLEAR` | 0.4 | Least free play left in the flange slot with a spacer in (thickness is then rounded down to whole layers) |
 | `LAYER` | 0.2 | Print layer height |
 | `THUMB_GAP`, `THUMB_CLEAR` | 4.0, 0.4 | Retainer gap when the thumb-press is not measured; clearance over the measured thickness |
-| `TT_SHAFT_D`, `TT_SHAFT_FLAT` | 5.5, 3.8 | Clamp cam shaft hole (double-D) |
+| `TT_SHAFT_D`, `TT_SHAFT_FLAT` | 5.5, 3.7 | Clamp cam shaft hole (double-D) |
 | `SYRINGES` | measured | Per size: barrel, rod, thumb-press diameter and thickness, flange, retainer slot, stroke |
 
 Then regenerate the STLs, re-run the fit check and re-render the part pictures (from the repository root; on Windows the program is `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"`):

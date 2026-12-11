@@ -105,8 +105,8 @@ RET_DEPTH = 9.0     # retainer thickness along X
 RET_SCREW_Y = 25.0  # retainer screws at S +/- this
 RET_SCREW_Z = 64.0
 
-TT_SHAFT_D = 5.5    # TT gear-motor output shaft (double-D), VERIFY before printing
-TT_SHAFT_FLAT = 3.8  # distance across the two flats, VERIFY before printing
+TT_SHAFT_D = 5.5    # TT gear-motor output shaft (double-D): 5.5 (Adafruit 3777 drawing), 5.40 (dual-shaft drawing)
+TT_SHAFT_FLAT = 3.7  # across the two flats: 3.7 in both drawings (was 3.8, assumed)
 
 PLA_DENSITY = 1.24  # g/cm^3
 FILL_FACTOR = 0.55  # walls + about 20% infill, rough estimate of solid fraction
