@@ -150,8 +150,16 @@ def main():
         x += 2.0
     steps.append(bp.XC_MAX)
     sweeps = 0
+    spacers_parked = [n for n in printed if n.startswith("spacer_")]
+    for n in spacers_parked:
+        printed[n]["base_x"] = printed[n].location.x
+        place(printed[n], 1000.0)
     for size in bp.SYRINGES:
         syr = bp.syringe_static(size)
+        if f"spacer_{size}" in printed:
+            sp = printed[f"spacer_{size}"]
+            place(sp, 0.0)
+            syr["spacer"] = sp
         all_static = dict(static)
         all_static.update(syr)
         # syringe against the frame, at rest
@@ -184,8 +192,11 @@ def main():
                 bpy.data.objects.remove(ob, do_unlink=True)
                 bpy.data.meshes.remove(mesh)
             sweeps += 1
-        for ob in syr.values():
-            bpy.data.objects.remove(ob, do_unlink=True)
+        for name, ob in syr.items():
+            if name == "spacer":
+                place(ob, 1000.0)
+            else:
+                bpy.data.objects.remove(ob, do_unlink=True)
     report.append(f"travel sweep: carriage x = {bp.XC_MIN:.1f} to {bp.XC_MAX:.1f} mm, "
                   f"{len(steps)} positions x {len(bp.SYRINGES)} syringe sizes = {sweeps} poses")
 
@@ -230,6 +241,15 @@ def main():
         )
         if not ok:
             failures.append(f"{size}: full syringe needs carriage at {full_xc:.0f} < start {bp.XC_MIN:.0f}")
+        fl, _, ft = sy["flange"]
+        t = bp.spacer_thickness(size)
+        if t is None:
+            report.append(f"        flange: no spacer; {bp.FLANGE_SLOT - ft:.1f} mm free in the slot, "
+                          f"rear wall holds {(fl - bp.REAR_U) / 2:.1f} mm a side")
+        else:
+            report.append(f"        flange: spacer {t:.2f} mm leaves {bp.SPACER_CLEAR:.1f} mm free in the slot "
+                          f"(was {bp.FLANGE_SLOT - ft:.1f}); wall holds {(fl - bp.SPACER_U) / 2:.1f} mm a side "
+                          f"(was {(fl - bp.REAR_U) / 2:.1f}); rod {sy['rod']} in the {bp.SPACER_U:.0f} mm opening")
     report.append("")
     report.append("lengths to cut from the 1 m M8 rod (per channel)")
     report.append(f"  lead screw {bp.LEAD_X1 - bp.LEAD_X0:.0f} mm, guide rod {bp.GUIDE_X1 - bp.GUIDE_X0:.0f} mm; "

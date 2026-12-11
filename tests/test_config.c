@@ -4,7 +4,8 @@
 TEST(test_steps_per_ml_20ml) {
     const syringe_t *s = syringe_by_ml(20);
     ASSERT(s != NULL);
-    if (s) ASSERT_NEAR(steps_per_ml(s), 8935.0, 5.0);
+    /* 2560 microsteps per mm, 20.27 mm bore: 2560 * 1000 / (pi * 10.135^2) = 7933 */
+    if (s) ASSERT_NEAR(steps_per_ml(s), 7933.0, 5.0);
 }
 
 TEST(test_unknown_syringe) {

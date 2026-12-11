@@ -84,6 +84,14 @@ HOLDER_HALF = 34.0  # end-block upper part half width across Y
 HOLDER_TOP = 78.0
 OPEN_FLOOR = 44.0   # bottom of the rear U and of the flange slot
 
+# Flange spacer: a plate dropped into the flange slot behind the flange. It takes up the
+# slot's free space (so suction cannot pull the barrel back) and narrows the 30 mm rear
+# opening to SPACER_U, so a short flange has wall to bear on. One per syringe size.
+SPACER_U = 23.0     # opening for the plunger rod
+SPACER_CLEAR = 0.2  # total free space left in the slot with the spacer in
+SPACER_FLOOR = 49.0  # bottom of the spacer's U (bar below it joins the two sides)
+SPACER_TAB = 6.0    # how far the spacer stands above the end block, to pull it out
+
 # Carriage: push face at x = 24 (relative), plunger retainer bolts to it.
 ARM_TOP = 86.0
 ARM_HALF = 29.0
@@ -107,8 +115,11 @@ FILL_FACTOR = 0.55  # walls + about 20% infill, rough estimate of solid fraction
 # slot: retainer slot width (must be wider than rod and narrower than thumb),
 # stroke: mm of plunger travel for the nominal volume, length: barrel length past the flange.
 SYRINGES = {
-    "10ml": dict(od=17.8, rod=15.5, thumb=19.5, flange=(38.0, 22.0, 2.0), slot=17.5, stroke=61.0, length=62.0),
-    "20ml": dict(od=22.5, rod=19.9, thumb=24.5, flange=(48.0, 26.0, 2.2), slot=22.2, stroke=70.0, length=78.0),
+    # 10 mL and 20 mL checked 11 Dec 2026 against real-size outlines on a calibrated screen.
+    # Slots centred between rod and thumb: 10 mL about 0.9 mm a side, 20 mL about 1 mm a side.
+    # Stroke = printed scale, 0 to nominal: 58 mm (10 mL), 62 mm (20 mL).
+    "10ml": dict(od=17.3, rod=15.0, thumb=18.5, flange=(32.0, 21.5, 1.2), slot=16.8, stroke=58.0, length=62.0),
+    "20ml": dict(od=22.7, rod=19.5, thumb=23.5, flange=(37.0, 28.0, 1.5), slot=21.5, stroke=62.0, length=78.0),
     "50ml": dict(od=29.5, rod=26.0, thumb=33.0, flange=(62.0, 32.0, 2.5), slot=29.0, stroke=90.0, length=98.0),
 }
 
@@ -116,6 +127,15 @@ SYRINGES = {
 def syringe_axis_z(od):
     """Height of the barrel axis when the barrel rests in the 90 degree V."""
     return V_APEX + (od / 2) * math.sqrt(2)
+
+
+def spacer_thickness(size):
+    """Spacer plate thickness for a syringe size, or None if that size has no spacer
+    (its rod does not pass the spacer's opening with 1.5 mm a side)."""
+    sy = SYRINGES[size]
+    if sy["rod"] + 3.0 > SPACER_U:
+        return None
+    return round(FLANGE_SLOT - sy["flange"][2] - SPACER_CLEAR, 2)
 
 
 # ---------------------------------------------------------------- helpers
@@ -309,6 +329,21 @@ def plunger_retainer(size):
     return ob
 
 
+def flange_spacer(size):
+    """Plate that drops into the end block's flange slot against the rear wall,
+    before the syringe goes in. Built in place (end-block coordinates)."""
+    t = spacer_thickness(size)
+    assert t is not None and t >= 0.8, (size, t)   # at least 4 layers
+    sy = SYRINGES[size]
+    assert syringe_axis_z(sy["od"]) - sy["rod"] / 2 > SPACER_FLOOR + 1.0, size
+    x0 = L + 4.0 + 0.02
+    half = SLOT_HALF - 0.3
+    ob = box("spacer_" + size, x0, x0 + t, S - half, S + half, OPEN_FLOOR + 0.02, HOLDER_TOP + SPACER_TAB)
+    cut(ob, box("u", x0 - 1, x0 + t + 1, S - SPACER_U / 2, S + SPACER_U / 2, SPACER_FLOOR, HOLDER_TOP + SPACER_TAB + 1))
+    ob.name = "spacer_" + size
+    return ob
+
+
 def clamp_cam():
     """Eccentric cam for a TT gear motor; squeezes the IV tube against a wall to
     make an occlusion on command. Shaft hole is double-D; verify the motor first."""
@@ -410,12 +445,21 @@ def static_hardware():
     return hw
 
 
+def flange_x0(size):
+    """X of the flange's rear face. With a spacer the flange sits against the front
+    of the slot, which is where the pump's push holds it."""
+    if spacer_thickness(size) is None:
+        return FLANGE_X0
+    return L + 4.0 + FLANGE_SLOT - SYRINGES[size]["flange"][2] - 0.02
+
+
 def syringe_static(size):
     sy = SYRINGES[size]
     zc = syringe_axis_z(sy["od"]) + 0.05
     fl, fw, ft = sy["flange"]
-    barrel = cyl_x("barrel", sy["od"], FLANGE_X0 + ft, FLANGE_X0 + ft + sy["length"], S, zc)
-    flange = box("flange", FLANGE_X0, FLANGE_X0 + ft, S - fl / 2, S + fl / 2, zc - fw / 2, zc + fw / 2)
+    fx = flange_x0(size)
+    barrel = cyl_x("barrel", sy["od"], fx + ft, fx + ft + sy["length"], S, zc)
+    flange = box("flange", fx, fx + ft, S - fl / 2, S + fl / 2, zc - fw / 2, zc + fw / 2)
     return {"barrel": barrel, "flange": flange}
 
 
@@ -494,6 +538,9 @@ def printed_parts():
     ]
     for size in SYRINGES:
         parts.append((plunger_retainer(size), f"retainer_{size}.stl", 2))
+    for size in SYRINGES:
+        if spacer_thickness(size) is not None:
+            parts.append((flange_spacer(size), f"spacer_{size}.stl", 2))
     return parts
 
 
@@ -529,7 +576,8 @@ def main():
     print("\n".join(lines))
 
     bpy.data.objects.remove(cam_part, do_unlink=True)
-    keep = [p[0] for p in parts if p[1] in ("motor_mount.stl", "end_block.stl", "carriage.stl", "retainer_20ml.stl")]
+    keep = [p[0] for p in parts if p[1] in ("motor_mount.stl", "end_block.stl", "carriage.stl",
+                                            "retainer_20ml.stl", "spacer_20ml.stl")]
     for ob, fname, _ in parts:
         if fname != "clamp_cam.stl" and ob not in keep:
             bpy.data.objects.remove(ob, do_unlink=True)

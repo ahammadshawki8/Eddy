@@ -19,11 +19,13 @@ blender --background --factory-startup --python hardware/cad/fit_check.py
 | `stl/retainer_20ml.stl` | 2 | 8 g | Bolts to the carriage; holds the 20 mL thumb-press (anti-siphon) |
 | `stl/retainer_10ml.stl` | 2 | 9 g | Same for 10 mL |
 | `stl/retainer_50ml.stl` | 2 | 7 g | Same for 50 mL (only if 50 mL is used) |
+| `stl/spacer_20ml.stl` | 2 | 2 g | 1.5 mm plate that drops into the flange slot behind the 20 mL flange: no free play, 23 mm rod opening |
+| `stl/spacer_10ml.stl` | 2 | 2 g | Same for 10 mL, 1.8 mm (50 mL needs none) |
 | `stl/clamp_cam.stl` | 2 | 2 g | Tube-pinch cam for a TT gear motor. **Check the motor shaft first** (assumed 5.5 mm double-D, 3.8 mm across flats) |
 
-Estimated total: about 286 g with all retainers, about 1,700 BDT at 6 BDT/g. Without the 50 mL retainers: about 272 g. See `stl/print_estimate.txt`.
+Estimated total: about 293 g with all retainers and spacers, about 1,760 BDT at 6 BDT/g. Without the 50 mL retainers: about 279 g. See `stl/print_estimate.txt`.
 
-Only the retainers depend on the syringe brand. The motor mount, end block and carriage fit any 10 to 50 mL syringe, so they need printing once. Print the big parts first; print the retainers after the syringes are measured (below).
+Only the retainers and spacers depend on the syringe brand. The motor mount, end block and carriage fit any 10 to 50 mL syringe, so they need printing once.
 
 ## Fit check
 
@@ -34,20 +36,28 @@ Only the retainers depend on the syringe brand. The motor mount, end block and c
 3. drives the carriage 6 mm past its stop and confirms the overlap is detected, so a broken checker cannot pass,
 4. reports the clearances and the travel each syringe needs.
 
-Latest result: `fit_report.txt` (PASS). Key numbers: carriage travel 38.5 to 156 mm; 2 mm from the coupler at the start, 1 mm from the end block at the end; 4 mm of M3 thread in the motor; 12.5 mm of motor shaft and of lead screw inside the coupler. A full 10, 20 or 50 mL syringe starts at carriage x = 97, 88 or 68 mm, all inside the travel.
+Latest result: `fit_report.txt` (PASS). Key numbers: carriage travel 38.5 to 156 mm; 2 mm from the coupler at the start, 1 mm from the end block at the end; 4 mm of M3 thread in the motor; 12.5 mm of motor shaft and of lead screw inside the coupler. A full 10, 20 or 50 mL syringe starts at carriage x = 100, 96 or 68 mm, all inside the travel. The report also gives, per size, the spacer thickness, the free play left in the flange slot and how much rear wall holds the flange.
 
-## Measure the syringes before printing the retainers
+## Measured syringes
 
-The syringe numbers in `build_parts.py` (`SYRINGES`) are typical BD values. Local brands (JMI, OSL, Getwell, Nipro) differ by a millimetre or two. With calipers or a steel ruler, measure one syringe of each size:
+The 10 and 20 mL syringes bought for the rig were measured on 11 Dec 2026 with a ruler, a paper strip (wrapped once round, length / pi) and real-size outlines on a calibrated screen. Values in `build_parts.py` (`SYRINGES`):
 
-| Measure | 10 mL default | 20 mL default |
+| Measure | 10 mL | 20 mL |
 |---|---|---|
-| Barrel outer diameter | 15.9 | 21.5 |
-| Plunger rod width (across the cross) | 14.0 | 18.5 |
-| Thumb-press diameter | 20.0 | 25.0 |
-| Flange length x width x thickness | 38 x 22 x 2.0 | 48 x 26 x 2.2 |
+| Barrel outer diameter | 17.3 | 22.7 |
+| Plunger rod width (tip to tip of one rib) | 15.0 | 19.5 |
+| Thumb-press diameter | 18.5 | 23.5 |
+| Flange length x width x thickness | 32 x 21.5 x 1.2 | 37 x 28 x 1.5 |
+| Printed scale, 0 to nominal | 58 | 62 |
+| Bore from the scale, sqrt(4 V / (pi L)) | 14.82 | 20.27 |
+| Retainer slot (between rod and thumb-press) | 16.8 | 21.5 |
+| Flange spacer | 1.8 | 1.5 |
 
-Send the numbers; the retainer slot is set between the rod width and the thumb-press diameter and the retainers are regenerated in a minute. The flange must be thinner than 3.2 mm, shorter than 64 mm, and longer than 30 mm.
+The bores are also in `src/core/config.c`; confirm them by weighing water delivered (1 mL = 1 g). The 10 mL retainer has only about 0.9 mm a side between rod, slot and thumb-press: before printing it, cut a 16.8 mm slot in card and check the rod slides in and the thumb-press cannot pull through.
+
+Why the spacers: without one the flange can slide in the 3.2 mm slot (1.7 mm for 20 mL, 2.0 mm for 10 mL). Suction (syringe above the patient) pulls the barrel back while the retainer holds the plunger, which pushes out 0.55 mL (20 mL) or 0.35 mL (10 mL) with no motor movement and no alarm. The 10 mL flange (32 mm) also overlaps the 30 mm rear opening by only 1 mm a side. The spacer leaves 0.2 mm of play and gives 4.5 mm (10 mL) or 7 mm (20 mL) of wall a side.
+
+For another brand, change `SYRINGES`, regenerate and re-run the fit check. A spacer is made for any size whose rod passes the 23 mm opening with 1.5 mm a side.
 
 ## Print settings
 
@@ -55,6 +65,7 @@ Send the numbers; the retainer slot is set between the rod width and the thumb-p
 - Motor mount and end block: print standing on their foot. No supports. The bearing and rod holes then print horizontally; they are small enough to bridge.
 - Carriage: print standing on its bottom face (the arm goes straight up). No supports.
 - Retainers: print lying on the face that touches the carriage. No supports.
+- Spacers: print flat. Drop one into an end-block slot against the rear wall, then a syringe: it should go in without forcing and not rattle. If it rattles, add a layer of tape to the spacer; if it binds, sand the spacer or lower its thickness with `SPACER_CLEAR`.
 - Test fit on the first carriage before printing the second: an M8 nut must press into each hex pocket and the M8 rod must slide through the guide hole. If tight, increase `NUT_AF` or `GUIDE_SLIDE` and regenerate. The F688 bearing should press into the end block by hand or with a gentle tap; if loose, a drop of glue.
 
 ## Assembly (per channel)
@@ -67,7 +78,8 @@ Send the numbers; the retainer slot is set between the rod width and the thumb-p
 6. Guide rod through the motor mount, the carriage and the end block, with a washer and nut on both sides of the motor mount and of the end block.
 7. Screw both feet to the wooden base so the rods run parallel and the carriage slides freely along the whole length.
 8. Retainer: two M3 x 10 screws through its counterbores into the pilot holes in the carriage arm (they self-tap).
-9. Syringe: drop the flange into the end-block slot with the flange's long side horizontal; the barrel settles in the V and the thumb-press drops into the retainer.
+9. Spacer: drop the spacer for the syringe size into the end-block flange slot, against the rear wall (carriage side), tabs up.
+10. Syringe: drop the flange into the slot in front of the spacer with the flange's long side horizontal; the barrel settles in the V and the thumb-press drops into the retainer.
 
 ## Hardware (two channels, all in the BDTronics order except the last two rows)
 
