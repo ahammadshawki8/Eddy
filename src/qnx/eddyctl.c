@@ -1,7 +1,7 @@
 /* eddyctl: command-line client for the guardian, for tests and the console.
  *
  *   eddyctl cmd '{"c":"start","ch":"A"}'    send one command, print the reply
- *   eddyctl watch [seconds]                  print telemetry and events as they arrive
+ *   eddyctl watch [seconds] [since]          print telemetry and events as they arrive
  *   eddyctl open <name>                      try name_open (security-policy demo) */
 #include <errno.h>
 #include <stdio.h>
@@ -41,7 +41,7 @@ int main(int argc, char **argv) {
         static msg_guard_poll_t m;
         static rep_guard_poll_t r;
         m.type = MSG_GUARD_POLL;
-        m.since = 0;
+        m.since = argc > 3 ? strtoull(argv[3], NULL, 10) : 0; /* a stale client's sequence */
         uint64_t end = now_ms() + (uint64_t)secs * 1000u;
         while (now_ms() < end) {
             if (MsgSend(coid, &m, sizeof m, &r, sizeof r) == -1) { perror("MsgSend"); return 1; }

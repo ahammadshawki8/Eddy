@@ -9,7 +9,7 @@ Work through the sections in order. If a step fails, write down exactly what you
 - Raspberry Pi 4 with its official power supply
 - The 64 GB microSD card and a card reader
 - HDMI screen with a micro-HDMI cable, and a USB keyboard (not Bluetooth)
-- Ethernet cable from the Pi to your router (QNX on the Pi has no Wi-Fi), and your laptop on the same router
+- Ethernet cable from the Pi to your router, or Wi-Fi (see section 8), and your laptop on the same network
 - On the laptop: [Raspberry Pi Imager](https://www.raspberrypi.com/software/), [Node.js](https://nodejs.org) (version 20 or newer) and this repository
 - From Shawki's Google Drive link: `qnx_rpi4_eddy.img.gz` (2.3 GB) and `eddy-pi.zip` (0.4 MB)
 - If the BDTronics parts arrived: one HX710B pressure module and 4 female-to-female jumper wires
@@ -142,7 +142,7 @@ Power off before unplugging the wires.
 | Problem | Try |
 |---|---|
 | Black screen | Re-flash the card; try the official 5 V 3 A power supply |
-| No IP address | Ethernet to the router (not the laptop); reboot the Pi |
+| No IP address | Ethernet to the router (not the laptop); reboot the Pi. On Wi-Fi: as root, `cp /boot/wpa_supplicant.conf /data/var/etc/settings/`, then reboot |
 | `scp` or `ssh` not found on Windows | Settings, Apps, Optional features, add "OpenSSH Client" |
 | `Permission denied` running a file | Run `chmod +x *` inside the `eddy` folder |
 | `eddy_ham: cannot reach HAM` | Run `sh eddy-start.sh stop`, then `sh eddy-start.sh sim` (uses Eddy's own supervisor instead of HAM) and report it |
@@ -154,7 +154,7 @@ Power off before unplugging the wires.
 Copy this list into a message and fill it in:
 
 ```
-1. Pi RAM: ___ GB    Pi IP worked over Ethernet: yes / no
+1. Pi RAM: ___ GB    Pi IP worked over Ethernet or Wi-Fi: yes / no
 2. t1.txt: (paste the whole output)
 3. Unit tests on the Pi: all "0 failures"? yes / no (paste any line that is not)
 4. eddy-start.sh ham sim: all processes listed? yes / no (paste the list)

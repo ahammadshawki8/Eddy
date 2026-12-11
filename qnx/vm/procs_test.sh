@@ -117,6 +117,13 @@ if [ -x /system/bin/ham ]; then
     else
         say "FAIL guardian not restarted by HAM"; FAILED=1
     fi
+    # a client that still holds the old guardian's (higher) sequence must not freeze
+    $B/eddyctl watch 2 999999 > /data/ham_stale.log
+    if grep -q 'restored from journal' /data/ham_stale.log; then
+        say "PASS a client with a stale sequence still gets data after the guardian restart"
+    else
+        say "FAIL a client with a stale sequence got no data after the guardian restart"; FAILED=1
+    fi
 else
     say "SKIP HAM not in the image"
 fi

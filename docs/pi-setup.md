@@ -1,6 +1,6 @@
 # Raspberry Pi 4 setup for Eddy (Discord session, 10 Dec night)
 
-Goal: QNX 8 running on the Pi at Ashfaq's home, reachable over Ethernet, and the T1 checks recorded.
+Goal: QNX 8 running on the Pi at Ashfaq's home, reachable over Ethernet or Wi-Fi, and the T1 checks recorded.
 
 Official guide: [QNX Quick Start Target Image](https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti/intro.html) and [installing it on a board](https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti/install.html).
 
@@ -15,12 +15,12 @@ Official guide: [QNX Quick Start Target Image](https://www.qnx.com/developers/do
 
 ## On the call (Ashfaq does, Shawki guides)
 
-Needs: Pi 4 + its power supply, the 64 GB microSD card + card reader, an HDMI display with a micro-HDMI cable, a USB keyboard (not Bluetooth), an Ethernet cable to the router or the laptop.
+Needs: Pi 4 + its power supply, the 64 GB microSD card + card reader, an HDMI display with a micro-HDMI cable, a USB keyboard (not Bluetooth), an Ethernet cable to the router, or Wi-Fi (see step 4).
 
 1. Note the Pi's RAM (printed on the board: 1, 2, 4 or 8 GB). QNX's guide recommends 8 GB; other boards are reported to boot. Tell Shawki.
 2. Flash `qnx_rpi4_eddy.img.gz` to the card with Raspberry Pi Imager (Choose OS, then "Use custom", pick the .img.gz as it is; no need to unzip). This erases the card.
 3. Insert the card, connect HDMI, keyboard, Ethernet, then power on. Wait for the QNX Welcome screen and open a terminal from its icon.
-4. In the terminal run `ifconfig` and read the `inet` address of the Ethernet interface (not 127.0.0.1). If there is none, the cable or router is the problem.
+4. In the terminal run `ifconfig` and read the `inet` address of the Ethernet interface (not 127.0.0.1). If there is none, the cable or router is the problem. Wi-Fi works too: put your network in `wpa_supplicant.conf` on the card's boot partition before the first boot. If the Pi still has no address afterwards, copy it across by hand and reboot: `cp /boot/wpa_supplicant.conf /data/var/etc/settings/` (as root).
 5. From the laptop on the same network: `ssh <user>@<ip>`. The default user name and password are shown in the QNX docs ("Interacting with the system" page) or on the Welcome screen; write them in the team chat, not in the repo.
 6. Copy and run the check script:
    ```
@@ -34,7 +34,7 @@ Needs: Pi 4 + its power supply, the 64 GB microSD card + card reader, an HDMI di
 | Problem | Try |
 |---|---|
 | Black screen | Re-flash; try another card; check the power supply is the official 5 V 3 A |
-| No IP address | Plug Ethernet into the router (not the laptop), reboot the Pi |
+| No IP address | Plug Ethernet into the router (not the laptop), reboot the Pi. On Wi-Fi: `cp /boot/wpa_supplicant.conf /data/var/etc/settings/` as root, then reboot |
 | `ham` or `secpol` missing | Record it; Eddy falls back to its own supervisor (Plan.md section 8) |
 | Pi does not boot at all with less than 8 GB RAM | Record it; plan B is the QEMU/VMware virtual target for software, real Pi only for the sensor tests |
 

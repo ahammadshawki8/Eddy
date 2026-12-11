@@ -68,7 +68,7 @@ int main(int argc, char **argv) {
         gpio_mode(clk, 1);
         gpio_clr(clk); /* clock low = chip awake */
         gpio_mode(data, 0);
-        gpio_pull(data, GPIO_PULL_NONE);
+        gpio_pull(data, GPIO_PULL_UP); /* no sensor: DATA stays high, the read times out */
     }
 
     pthread_t th[16];
@@ -87,7 +87,7 @@ int main(int argc, char **argv) {
             printf("%ld,,,,,timeout\n", now_ms() - t0);
             continue;
         }
-        int ok = hx710b_frame_ok(high);
+        int ok = hx710b_frame_ok(high) && hx710b_raw_ok(raw);
         if (!ok) bad++;
         if (high > worst) worst = high;
         int32_t counts = hx710b_decode(raw);

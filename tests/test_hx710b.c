@@ -13,6 +13,15 @@ TEST(test_frame_timing_limit) {
     ASSERT(hx710b_frame_ok(40001u) == 0);
 }
 
+TEST(test_stuck_data_line_rejected) {
+    /* A floating or shorted DATA line clocks out all zeros or all ones */
+    ASSERT(hx710b_raw_ok(0x000000u) == 0);
+    ASSERT(hx710b_raw_ok(0xFFFFFFu) == 0);
+    ASSERT(hx710b_raw_ok(0x000001u) == 1);
+    ASSERT(hx710b_raw_ok(0x7FFFFFu) == 1);
+    ASSERT(hx710b_raw_ok(0x80F00Du) == 1);
+}
+
 TEST(test_two_point_calibration) {
     hx_cal_t c;
     hx_cal_two_point(&c, 1000, 74600, 73.6);
@@ -33,6 +42,7 @@ TEST(test_encode_round_trip) {
 int main(void) {
     RUN(test_decode_sign_extension);
     RUN(test_frame_timing_limit);
+    RUN(test_stuck_data_line_rejected);
     RUN(test_two_point_calibration);
     RUN(test_encode_round_trip);
     UNIT_END();

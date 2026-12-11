@@ -37,7 +37,7 @@ static uint64_t frames_bad;
 static int read_hw(int ch, float *mmhg) {
     int clk = ch ? PIN_HX_B_CLK : PIN_HX_A_CLK, data = ch ? PIN_HX_B_DATA : PIN_HX_A_DATA;
     uint32_t raw, high;
-    if (hx_read_frame(clk, data, 25, 150, &raw, &high) != 0 || !hx710b_frame_ok(high)) {
+    if (hx_read_frame(clk, data, 25, 150, &raw, &high) != 0 || !hx710b_frame_ok(high) || !hx710b_raw_ok(raw)) {
         frames_bad++;
         return -1;
     }
@@ -105,12 +105,12 @@ static void zero_hw(void) {
         gpio_mode(clk, 1);
         gpio_clr(clk);
         gpio_mode(data, 0);
-        gpio_pull(data, GPIO_PULL_NONE);
+        gpio_pull(data, GPIO_PULL_UP); /* no sensor: DATA stays high, the read times out */
         int64_t sum = 0;
         int n = 0;
         for (int i = 0; i < 10; i++) {
             uint32_t raw, high;
-            if (hx_read_frame(clk, data, 25, 200, &raw, &high) == 0 && hx710b_frame_ok(high)) {
+            if (hx_read_frame(clk, data, 25, 200, &raw, &high) == 0 && hx710b_frame_ok(high) && hx710b_raw_ok(raw)) {
                 sum += hx710b_decode(raw);
                 n++;
             }

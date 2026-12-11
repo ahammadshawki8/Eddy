@@ -10,6 +10,11 @@ int32_t hx710b_decode(uint32_t raw24) {
 
 int hx710b_frame_ok(uint32_t max_high_ns) { return max_high_ns <= HX710B_MAX_HIGH_NS; }
 
+int hx710b_raw_ok(uint32_t raw24) {
+    raw24 &= 0xFFFFFFu;
+    return raw24 != 0u && raw24 != 0xFFFFFFu;
+}
+
 void hx_cal_two_point(hx_cal_t *c, int32_t c0, int32_t c1, double mmhg1) {
     c->zero_counts = c0;
     c->counts_per_mmhg = (double)(c1 - c0) / mmhg1;

@@ -255,6 +255,10 @@ static void handle_cmd(const char *line, rep_guard_cmd_t *rep) {
 
 static void handle_poll(uint32_t since, rep_guard_poll_t *rep) {
     rep->nbytes = 0;
+    /* A client still holding a sequence from before this guardian restarted is
+     * ahead of us: start it from the beginning, or seq - since wraps (unsigned)
+     * and it gets nothing until we catch up (found on the Pi: 2 min frozen). */
+    if (since > seq) since = 0;
     rep->last = since;
     if (seq - since > RING - 1) since = seq - (RING - 1); /* a slow client misses the oldest lines */
     for (uint32_t s = since + 1; s <= seq; s++) {
