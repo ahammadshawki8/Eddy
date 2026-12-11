@@ -230,9 +230,9 @@ def main():
     report.append("syringes (barrel in the V, thumb in the retainer)")
     for size, sy in bp.SYRINGES.items():
         zc = bp.syringe_axis_z(sy["od"])
-        thumb_face_max = bp.XC_MAX + 24.2 + 2.5
+        thumb_face_max = bp.XC_MAX + 24.2 + bp.thumb_model_t(size)
         residual_mm = bp.FLANGE_X0 - thumb_face_max
-        full_xc = bp.FLANGE_X0 - 26.7 - (sy["stroke"] + 10.0)
+        full_xc = bp.FLANGE_X0 - 24.2 - bp.thumb_model_t(size) - (sy["stroke"] + 10.0)
         ok = full_xc >= bp.XC_MIN
         report.append(
             f"  {size}: axis z = {zc:.1f} mm, thumb bottom z = {zc - sy['thumb'] / 2:.1f} (floor 45.0), "

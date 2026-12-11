@@ -12,11 +12,11 @@ clearances
   M3 into carriage pilot hole: 5.0 mm
 
 syringes (barrel in the V, thumb in the retainer)
-  10ml: axis z = 59.0 mm, thumb bottom z = 49.8 (floor 45.0), rod 15.0 < slot 16.8 < thumb 18.5, full syringe needs carriage at x = 100 (ok), thumb stops 11.9 mm before the flange
-        thumb-press: thickness NOT MEASURED, retainer gap 4.0 mm (default)
+  10ml: axis z = 59.0 mm, thumb bottom z = 49.8 (floor 45.0), rod 15.0 < slot 16.8 < thumb 18.5, full syringe needs carriage at x = 101 (ok), thumb stops 13.3 mm before the flange
+        thumb-press: 1.1 mm thick, retainer gap 1.6 mm, plunger can run ahead 0.5 mm (about 0.09 mL)
         flange: spacer 1.60 mm (8 layers) leaves 0.4 mm free in the slot (was 2.0); wall holds 4.5 mm a side (was 1.0); rod 15.0 in the 23 mm opening
-  20ml: axis z = 62.9 mm, thumb bottom z = 51.1 (floor 45.0), rod 19.5 < slot 21.5 < thumb 23.5, full syringe needs carriage at x = 96 (ok), thumb stops 11.9 mm before the flange
-        thumb-press: thickness NOT MEASURED, retainer gap 4.0 mm (default)
+  20ml: axis z = 62.9 mm, thumb bottom z = 51.1 (floor 45.0), rod 19.5 < slot 21.5 < thumb 23.5, full syringe needs carriage at x = 97 (ok), thumb stops 13.4 mm before the flange
+        thumb-press: 1.0 mm thick, retainer gap 1.4 mm, plunger can run ahead 0.4 mm (about 0.13 mL)
         flange: spacer 1.20 mm (6 layers) leaves 0.5 mm free in the slot (was 1.7); wall holds 7.0 mm a side (was 3.5); rod 19.5 in the 23 mm opening
   50ml: axis z = 67.7 mm, thumb bottom z = 51.2 (floor 45.0), rod 26.0 < slot 29.0 < thumb 33.0, full syringe needs carriage at x = 68 (ok), thumb stops 11.9 mm before the flange
         thumb-press: thickness NOT MEASURED, retainer gap 4.0 mm (default)

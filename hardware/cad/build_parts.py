@@ -121,9 +121,10 @@ SYRINGES = {
     # 10 mL and 20 mL checked 11 Dec 2026 against real-size outlines on a calibrated screen.
     # Slots centred between rod and thumb: 10 mL about 0.9 mm a side, 20 mL about 1 mm a side.
     # Stroke = printed scale, 0 to nominal: 58 mm (10 mL), 62 mm (20 mL).
-    # thumb_t: thumb-press disc thickness; None until measured (the retainer then uses THUMB_GAP).
-    "10ml": dict(od=17.3, rod=15.0, thumb=18.5, thumb_t=None, flange=(32.0, 21.5, 1.2), slot=16.8, stroke=58.0, length=62.0),
-    "20ml": dict(od=22.7, rod=19.5, thumb=23.5, thumb_t=None, flange=(37.0, 28.0, 1.5), slot=21.5, stroke=62.0, length=78.0),
+    # thumb_t: thumb-press disc thickness at its thickest point (incl. rim), measured 11 Dec 2026 with a
+    # paper stack (about 0.1 mm); None until measured (the retainer then uses THUMB_GAP).
+    "10ml": dict(od=17.3, rod=15.0, thumb=18.5, thumb_t=1.1, flange=(32.0, 21.5, 1.2), slot=16.8, stroke=58.0, length=62.0),
+    "20ml": dict(od=22.7, rod=19.5, thumb=23.5, thumb_t=1.0, flange=(37.0, 28.0, 1.5), slot=21.5, stroke=62.0, length=78.0),
     "50ml": dict(od=29.5, rod=26.0, thumb=33.0, thumb_t=None, flange=(62.0, 32.0, 2.5), slot=29.0, stroke=90.0, length=98.0),
 }
 
@@ -141,6 +142,12 @@ def spacer_thickness(size):
         return None
     t = FLANGE_SLOT - sy["flange"][2] - SPACER_CLEAR
     return round(math.floor(t / LAYER + 1e-6) * LAYER, 2)  # whole layers, rounded down (looser)
+
+
+def thumb_model_t(size):
+    """Thumb-press thickness for the fit-check model: measured, or 2.5 mm if not."""
+    tt = SYRINGES[size]["thumb_t"]
+    return 2.5 if tt is None else tt
 
 
 def thumb_gap(size):
@@ -493,7 +500,7 @@ def plunger_parts(size, xc):
     sy = SYRINGES[size]
     zc = syringe_axis_z(sy["od"]) + 0.05
     t0 = xc + 24.0 + 0.2
-    t1 = t0 + 2.5
+    t1 = t0 + thumb_model_t(size)
     thumb = cyl_x("thumb", sy["thumb"], t0, t1, S, zc)
     rod = cyl_x("plunger_rod", sy["rod"], t1, FLANGE_X0 - 0.01, S, zc)
     return {"thumb": thumb, "plunger_rod": rod}
@@ -506,7 +513,7 @@ def build_preview(parts, size="20ml"):
     printed = (0.07, 0.71, 0.90, 1.0)   # Eddy cyan
     steel = (0.70, 0.71, 0.74, 1.0)
     sy = SYRINGES[size]
-    xc = FLANGE_X0 - 24.2 - 2.5 - (sy["stroke"] / 2 + 10)
+    xc = FLANGE_X0 - 24.2 - thumb_model_t(size) - (sy["stroke"] / 2 + 10)
     for ob in parts:
         ob.color = printed
         if ob.name.startswith("carriage") or ob.name.startswith("retainer"):

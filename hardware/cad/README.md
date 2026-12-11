@@ -25,7 +25,6 @@ Everything needed to print, assemble and check the mechanical part of Eddy's two
 2. Place each part on the bed as shown in [bed placement](#bed-placement). No supports are needed.
 3. Print one carriage first and do the [test fit](#before-printing-everything); then print the rest.
 4. Do not print `clamp_cam.stl` until the gear-motor shaft is checked (see [clamp cam](#clamp-cam-for-automated-occlusion-trials)).
-5. Do not print the 10 and 20 mL retainers until the thumb-press thickness is measured and the files regenerated (see [before printing everything](#before-printing-everything), step 5).
 
 ## The parts
 
@@ -51,14 +50,14 @@ What each part does:
 | `stl/motor_mount.stl` | 2 | 27 g | NEMA17 plate with counterbored M3 holes, foot screws to the wooden base |
 | `stl/end_block.stl` | 2 | 50 g | F688 bearing pocket, guide rod, flange slot and a 90 degree V the barrel rests in (fits 10, 20 and 50 mL) |
 | `stl/carriage.stl` | 2 | 40 g | Two M8 nut traps, guide-rod slide, push face for the plunger |
-| `stl/retainer_20ml.stl` | 2 | 8 g | Bolts to the carriage; holds the 20 mL thumb-press (anti-siphon). **Regenerate after measuring the thumb-press thickness** |
-| `stl/retainer_10ml.stl` | 2 | 9 g | Same for 10 mL. **Regenerate after measuring the thumb-press thickness** |
+| `stl/retainer_20ml.stl` | 2 | 10 g | Bolts to the carriage; holds the 20 mL thumb-press (anti-siphon). Gap 1.4 mm for the measured 1.0 mm thumb-press |
+| `stl/retainer_10ml.stl` | 2 | 10 g | Same for 10 mL, gap 1.6 mm for the measured 1.1 mm thumb-press |
 | `stl/retainer_50ml.stl` | 2 | 7 g | Same for 50 mL. **Optional:** only if 50 mL syringes are used (not measured, worst-case sizes) |
 | `stl/spacer_20ml.stl` | 2 | 2 g | 1.2 mm plate (6 layers) that drops into the flange slot behind the 20 mL flange: takes up the free play, 23 mm rod opening |
 | `stl/spacer_10ml.stl` | 2 | 2 g | Same for 10 mL, 1.6 mm (8 layers). 50 mL needs none |
 | `stl/clamp_cam.stl` | 2 | 2 g | Tube-pinch cam for a TT gear motor. **Check the motor shaft first** (assumed 5.5 mm double-D, 3.8 mm across flats) |
 
-Estimated total: about 278 g without the 50 mL retainers, about 292 g with them (about 1,670 to 1,750 BDT at 6 BDT/g). See `stl/print_estimate.txt`.
+Estimated total: about 285 g without the 50 mL retainers, about 299 g with them (about 1,710 to 1,790 BDT at 6 BDT/g). See `stl/print_estimate.txt`.
 
 Only the retainers and spacers depend on the syringe brand. The motor mount, end block and carriage fit any 10 to 50 mL syringe, so they are printed once. A 10 mL retainer printed from files older than 11 Dec 2026 (17.5 mm slot) does not fit the bought syringes: reprint it.
 
@@ -89,7 +88,7 @@ Do these once, on the first parts, before printing the second set:
 2. **Bearing.** The F688 bearing should press into the end block with a firm push or a gentle tap. If it is loose, use a drop of glue (the pushing load goes into the pocket's shoulder, not the glue); if it will not go in, warm the pocket with a hair dryer, or sand it lightly.
 3. **10 mL retainer card check.** The 10 mL retainer has only about 0.9 mm a side between the rod, the slot and the thumb-press. Cut a 16.8 mm slot in a piece of card: the plunger rod must slide in, and the thumb-press must not pull through. If either fails, change `slot` for `"10ml"` in `SYRINGES` and regenerate.
 4. **Clamp cam shaft.** Measure the TT gear motor's output shaft with calipers or a ruler: the round diameter and the distance across the two flats. If they differ from 5.5 and 3.8 mm, set `TT_SHAFT_D` and `TT_SHAFT_FLAT` and regenerate before printing the cam.
-5. **Thumb-press thickness (needed before printing the 10 and 20 mL retainers).** Measure the thickness of the round thumb-press disc at the end of the plunger, at its thickest point (including any rim), for one 10 mL and one 20 mL syringe, to 0.1 mm if possible (calipers, or stack 5 and divide by 5). Put the values in `thumb_t` in `SYRINGES` and regenerate. The retainer gap is then the thickness plus 0.4 mm. Without it the gap is 4.0 mm, which lets the plunger run ahead of the carriage by 4.0 mm minus the thickness when the syringe is above the patient: about 2 mm, or 0.3 mL from a 10 mL and 0.6 mL from a 20 mL syringe, delivered with no motor movement and no alarm.
+5. **Thumb-press thickness (done for 10 and 20 mL on 11 Dec 2026: 1.1 and 1.0 mm; repeat for another brand).** Measure the thickness of the round thumb-press disc at the end of the plunger, at its thickest point (including any rim), for one 10 mL and one 20 mL syringe, to 0.1 mm if possible (calipers, or stack 5 and divide by 5). Put the values in `thumb_t` in `SYRINGES` and regenerate. The retainer gap is then the thickness plus 0.4 mm. Without it the gap is 4.0 mm, which lets the plunger run ahead of the carriage by 4.0 mm minus the thickness when the syringe is above the patient: about 2 mm, or 0.3 mL from a 10 mL and 0.6 mL from a 20 mL syringe, delivered with no motor movement and no alarm.
 6. **M3 screws must be 10 mm long.** The motor screws engage 4 mm of the motor's 4.5 mm deep holes. A 12 mm screw bottoms out before it clamps, and the motor ends up loose.
 
 ## Hardware (two channels, all in the BDTronics order except the last two rows)
@@ -176,6 +175,8 @@ The jewellery scale (0.01 g) gives a better result than a kitchen scale; with a 
 | M8 nut will not enter the pocket | Print slightly small | Warm the nut with a soldering iron and press it in, or increase `NUT_AF` |
 | Syringe flange rattles | No spacer, or wrong spacer | Use the spacer for that size; tape if still loose |
 | Thumb-press pulls out of the retainer | Wrong retainer for the syringe | Use the retainer for that size; check with the card test |
+| Thumb-press will not drop into the retainer gap | Gap is cut to the measured thickness + 0.4 mm | Put a strip of paper or tape between the retainer and the carriage at each screw: it widens the gap without reprinting |
+| Plunger moves forward on its own | Gap too wide for this brand's thumb-press | A layer of tape on the carriage push face |
 | Delivered volume off | Bore value wrong for this brand | Calibrate by weighing (above) |
 | Cam slips on the motor shaft | Shaft hole too big | Measure the shaft, set `TT_SHAFT_D` and `TT_SHAFT_FLAT`, reprint; or a drop of glue |
 | Clamp does not stop flow | Wall too far | Move the wall closer or add tape |
@@ -193,7 +194,9 @@ The 10 and 20 mL syringes bought for the rig were measured on 11 Dec 2026 with a
 | Printed scale, 0 to nominal | 58 | 62 |
 | Bore from the scale, sqrt(4 V / (pi L)) | 14.82 | 20.27 |
 | Retainer slot (between rod and thumb-press) | 16.8 | 21.5 |
-| Thumb-press thickness | not measured yet | not measured yet |
+| Thumb-press thickness (incl. rim) | 1.1 | 1.0 |
+| Retainer gap (thickness + 0.4, whole layers) | 1.6 | 1.4 |
+| Plunger run-ahead allowed by the gap | 0.5 mm (0.09 mL) | 0.4 mm (0.13 mL) |
 | Flange spacer (whole 0.2 mm layers) | 1.6 | 1.2 |
 | Free play left in the flange slot | 0.4 | 0.5 |
 
