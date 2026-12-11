@@ -16,6 +16,7 @@ hardware (motor, coupler, rods, nuts, washers, bearing, screws) and of the
 Writes hardware/cad/fit_report.txt and exits 1 on any unexpected overlap.
 """
 
+import math
 import os
 import sys
 
@@ -241,13 +242,21 @@ def main():
         )
         if not ok:
             failures.append(f"{size}: full syringe needs carriage at {full_xc:.0f} < start {bp.XC_MIN:.0f}")
+        gap = bp.thumb_gap(size)
+        tt = sy["thumb_t"]
+        if tt is None:
+            report.append(f"        thumb-press: thickness NOT MEASURED, retainer gap {gap:.1f} mm (default)")
+        else:
+            bore_area_cm2 = math.pi * (sy["od"] - 2.4) ** 2 / 400.0  # rough bore from the barrel OD
+            report.append(f"        thumb-press: {tt:.1f} mm thick, retainer gap {gap:.1f} mm, plunger can run "
+                          f"ahead {gap - tt:.1f} mm (about {(gap - tt) / 10 * bore_area_cm2:.2f} mL)")
         fl, _, ft = sy["flange"]
         t = bp.spacer_thickness(size)
         if t is None:
             report.append(f"        flange: no spacer; {bp.FLANGE_SLOT - ft:.1f} mm free in the slot, "
                           f"rear wall holds {(fl - bp.REAR_U) / 2:.1f} mm a side")
         else:
-            report.append(f"        flange: spacer {t:.2f} mm leaves {bp.SPACER_CLEAR:.1f} mm free in the slot "
+            report.append(f"        flange: spacer {t:.2f} mm ({round(t / bp.LAYER)} layers) leaves {bp.FLANGE_SLOT - ft - t:.1f} mm free in the slot "
                           f"(was {bp.FLANGE_SLOT - ft:.1f}); wall holds {(fl - bp.SPACER_U) / 2:.1f} mm a side "
                           f"(was {(fl - bp.REAR_U) / 2:.1f}); rod {sy['rod']} in the {bp.SPACER_U:.0f} mm opening")
     report.append("")

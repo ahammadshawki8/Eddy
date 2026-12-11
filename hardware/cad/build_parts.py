@@ -67,7 +67,8 @@ ROD_CLEAR = 8.8     # clearance hole for M8 threaded rod
 GUIDE_SLIDE = 9.0   # sliding fit on the guide rod (threaded rod is rough)
 NUT_AF = 13.4       # M8 nut across flats (13.0) + clearance
 NUT_DEPTH = 7.0     # M8 nut thickness (6.5) + clearance
-BRG_BORE = 16.15    # F688 outer ring press fit
+BRG_BORE = 16.3     # F688 outer ring (16.0). The hole prints horizontally and comes out
+                    # 0.2 to 0.3 mm small, so this gives a firm push fit; glue if loose
 BRG_CBORE = 18.4    # flange recess
 NEMA_BOSS = 23.0    # NEMA17 pilot boss (22.0) + clearance
 NEMA_PITCH = 31.0   # NEMA17 bolt pattern
@@ -88,14 +89,18 @@ OPEN_FLOOR = 44.0   # bottom of the rear U and of the flange slot
 # slot's free space (so suction cannot pull the barrel back) and narrows the 30 mm rear
 # opening to SPACER_U, so a short flange has wall to bear on. One per syringe size.
 SPACER_U = 23.0     # opening for the plunger rod
-SPACER_CLEAR = 0.2  # total free space left in the slot with the spacer in
+SPACER_CLEAR = 0.4  # least free space left in the slot with the spacer in. Printed slots come out
+                    # 0.1 to 0.2 mm narrow and flanges were measured to about 0.1 mm, so this
+                    # stays loose rather than binding; tape on the spacer takes up what is left
+LAYER = 0.2         # print layer height: thin parts are made a whole number of layers thick
 SPACER_FLOOR = 49.0  # bottom of the spacer's U (bar below it joins the two sides)
 SPACER_TAB = 6.0    # how far the spacer stands above the end block, to pull it out
 
 # Carriage: push face at x = 24 (relative), plunger retainer bolts to it.
 ARM_TOP = 86.0
 ARM_HALF = 29.0
-THUMB_GAP = 4.0
+THUMB_GAP = 4.0     # retainer gap for the thumb-press when its thickness is not measured
+THUMB_CLEAR = 0.4   # gap = thumb-press thickness + this, rounded up to whole layers
 RET_DEPTH = 9.0     # retainer thickness along X
 RET_SCREW_Y = 25.0  # retainer screws at S +/- this
 RET_SCREW_Z = 64.0
@@ -116,9 +121,10 @@ SYRINGES = {
     # 10 mL and 20 mL checked 11 Dec 2026 against real-size outlines on a calibrated screen.
     # Slots centred between rod and thumb: 10 mL about 0.9 mm a side, 20 mL about 1 mm a side.
     # Stroke = printed scale, 0 to nominal: 58 mm (10 mL), 62 mm (20 mL).
-    "10ml": dict(od=17.3, rod=15.0, thumb=18.5, flange=(32.0, 21.5, 1.2), slot=16.8, stroke=58.0, length=62.0),
-    "20ml": dict(od=22.7, rod=19.5, thumb=23.5, flange=(37.0, 28.0, 1.5), slot=21.5, stroke=62.0, length=78.0),
-    "50ml": dict(od=29.5, rod=26.0, thumb=33.0, flange=(62.0, 32.0, 2.5), slot=29.0, stroke=90.0, length=98.0),
+    # thumb_t: thumb-press disc thickness; None until measured (the retainer then uses THUMB_GAP).
+    "10ml": dict(od=17.3, rod=15.0, thumb=18.5, thumb_t=None, flange=(32.0, 21.5, 1.2), slot=16.8, stroke=58.0, length=62.0),
+    "20ml": dict(od=22.7, rod=19.5, thumb=23.5, thumb_t=None, flange=(37.0, 28.0, 1.5), slot=21.5, stroke=62.0, length=78.0),
+    "50ml": dict(od=29.5, rod=26.0, thumb=33.0, thumb_t=None, flange=(62.0, 32.0, 2.5), slot=29.0, stroke=90.0, length=98.0),
 }
 
 
@@ -133,7 +139,17 @@ def spacer_thickness(size):
     sy = SYRINGES[size]
     if sy["rod"] + 3.0 > SPACER_U:
         return None
-    return round(FLANGE_SLOT - sy["flange"][2] - SPACER_CLEAR, 2)
+    t = FLANGE_SLOT - sy["flange"][2] - SPACER_CLEAR
+    return round(math.floor(t / LAYER + 1e-6) * LAYER, 2)  # whole layers, rounded down (looser)
+
+
+def thumb_gap(size):
+    """Retainer gap the thumb-press sits in (along X): thumb thickness plus THUMB_CLEAR,
+    rounded up to whole layers, or THUMB_GAP if the thickness is not measured."""
+    tt = SYRINGES[size]["thumb_t"]
+    if tt is None:
+        return THUMB_GAP
+    return round(math.ceil((tt + THUMB_CLEAR) / LAYER - 1e-6) * LAYER, 2)
 
 
 # ---------------------------------------------------------------- helpers
@@ -313,11 +329,13 @@ def plunger_retainer(size):
     sy = SYRINGES[size]
     assert sy["rod"] < sy["slot"] < sy["thumb"], size
     x0, x1 = 24.0, 24.0 + RET_DEPTH
+    gap = thumb_gap(size)
+    assert RET_DEPTH - gap >= 3.0, (size, gap)   # lip at least 3 mm thick
     ob = box("retainer_" + size, x0, x1, S - ARM_HALF, S + ARM_HALF, H + 14, ARM_TOP)
     cut(
         ob,
-        box("gap", x0 - 1, x0 + THUMB_GAP, S - 21, S + 21, H + 17, ARM_TOP + 10),
-        box("slot", x0 + THUMB_GAP - 1, x1 + 1, S - sy["slot"] / 2, S + sy["slot"] / 2, H + 20, ARM_TOP + 10),
+        box("gap", x0 - 1, x0 + gap, S - 21, S + 21, H + 17, ARM_TOP + 10),
+        box("slot", x0 + gap - 1, x1 + 1, S - sy["slot"] / 2, S + sy["slot"] / 2, H + 20, ARM_TOP + 10),
         cyl_x("ha", M3, x0 - 1, x1 + 1, S - RET_SCREW_Y, RET_SCREW_Z),
         cyl_x("hb", M3, x0 - 1, x1 + 1, S + RET_SCREW_Y, RET_SCREW_Z),
         cyl_x("ca", M3_CBORE_D, x0 + 5, x1 + 1, S - RET_SCREW_Y, RET_SCREW_Z),
@@ -335,7 +353,7 @@ def flange_spacer(size):
     sy = SYRINGES[size]
     assert syringe_axis_z(sy["od"]) - sy["rod"] / 2 > SPACER_FLOOR + 1.0, size
     x0 = L + 4.0 + 0.02
-    half = SLOT_HALF - 0.3
+    half = SLOT_HALF - 0.5  # 1 mm total along the slot: printed slots come out short
     ob = box("spacer_" + size, x0, x0 + t, S - half, S + half, OPEN_FLOOR + 0.02, HOLDER_TOP + SPACER_TAB)
     cut(ob, box("u", x0 - 1, x0 + t + 1, S - SPACER_U / 2, S + SPACER_U / 2, SPACER_FLOOR, HOLDER_TOP + SPACER_TAB + 1))
     ob.name = "spacer_" + size

@@ -4,7 +4,7 @@ carriage.stl               qty 2  solid   58.7 cm3  est  40.1 g each
 retainer_10ml.stl          qty 2  solid   12.6 cm3  est   8.6 g each
 retainer_20ml.stl          qty 2  solid   11.7 cm3  est   8.0 g each
 retainer_50ml.stl          qty 2  solid   10.2 cm3  est   7.0 g each
-spacer_10ml.stl            qty 2  solid    3.1 cm3  est   2.1 g each
-spacer_20ml.stl            qty 2  solid    2.6 cm3  est   1.8 g each
+spacer_10ml.stl            qty 2  solid    2.7 cm3  est   1.9 g each
+spacer_20ml.stl            qty 2  solid    2.1 cm3  est   1.4 g each
 clamp_cam.stl              qty 2  solid    2.8 cm3  est   1.9 g each
-TOTAL estimated print mass: 293 g  (cost at 6 BDT/g: 1761 BDT)
+TOTAL estimated print mass: 292 g  (cost at 6 BDT/g: 1753 BDT)
