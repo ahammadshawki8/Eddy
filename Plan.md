@@ -231,7 +231,7 @@ Ordering online replaces the store visits. Delivery to Ashfaq's home means the s
 
 - [ ] BDTronics order is in the cart (6,978 BDT including the 12 V adapter, see the BOM row): pay and choose express delivery to Ashfaq. It now includes the M8 rod, nuts, washers, F688 bearings and M3 screws, so the hardware shop list is short. Backup for anything out of stock: ElectronicsBD (electronics.com.bd)
 - [ ] Ashfaq, 10 Dec, hardware shop: wooden base about 350 x 220 x 12 to 18 mm, 12 pan-head wood screws about 4 x 16 mm, grease, hacksaw blade for the M8 rod
-- [ ] Ashfaq, 10 Dec: measure one 10 mL and one 20 mL syringe (barrel OD, plunger rod width, thumb-press diameter, flange length x width x thickness) and send the numbers; the retainers are printed from them
+- [x] Ashfaq, 10 Dec: measure one 10 mL and one 20 mL syringe (barrel OD, plunger rod width, thumb-press diameter, flange length x width x thickness) and send the numbers; the retainers are printed from them. Done 11 Dec: values in `hardware/cad/README.md`; retainers, new flange spacers and the firmware bores updated from them
 - [ ] Ashfaq, 10 Dec, pharmacy or surgical shop: 4x 20 mL, 4x 10 mL, 2x 50 mL Luer-lock syringes; 4x 3-way stopcock with extension; 2 to 3 extension lines (100 to 150 cm). Aquarium shop: 5 m clear thin tubing. Grocery: food colouring (2 colours)
 - [ ] Collect the printed parts from the friend at the BUET hall on Saturday
 

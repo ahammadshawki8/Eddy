@@ -1,8 +1,10 @@
 motor_mount.stl            qty 2  solid   39.9 cm3  est  27.2 g each
 end_block.stl              qty 2  solid   73.5 cm3  est  50.1 g each
 carriage.stl               qty 2  solid   58.7 cm3  est  40.1 g each
-retainer_10ml.stl          qty 2  solid   12.4 cm3  est   8.5 g each
-retainer_20ml.stl          qty 2  solid   11.5 cm3  est   7.9 g each
+retainer_10ml.stl          qty 2  solid   12.6 cm3  est   8.6 g each
+retainer_20ml.stl          qty 2  solid   11.7 cm3  est   8.0 g each
 retainer_50ml.stl          qty 2  solid   10.2 cm3  est   7.0 g each
+spacer_10ml.stl            qty 2  solid    3.1 cm3  est   2.1 g each
+spacer_20ml.stl            qty 2  solid    2.6 cm3  est   1.8 g each
 clamp_cam.stl              qty 2  solid    2.8 cm3  est   1.9 g each
-TOTAL estimated print mass: 285 g  (cost at 6 BDT/g: 1712 BDT)
+TOTAL estimated print mass: 293 g  (cost at 6 BDT/g: 1761 BDT)
