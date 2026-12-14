@@ -18,6 +18,7 @@
 #include "eddy_types.h"
 #include "journal.h"
 #include "line_model.h"
+#include "ml_detect.h"
 #include "transport.h"
 
 #define G_TICK_MS 10
@@ -78,6 +79,7 @@ typedef struct {
     int has_run;           /* the line has delivered before: never prime it again */
     int lm_trusted;        /* model was learned before running: residual may alarm at once */
     uint64_t resid_quiet_until; /* residual detector ignored until then (G_RESID_QUIET_MS) */
+    ml_t ml;                    /* ML detector: 120 s of 1 s pressure means */
     uint64_t stage_next_ms;
 } g_channel_t;
 
@@ -100,6 +102,7 @@ typedef struct {
     int mains_ok;
     int dirty;      /* a command changed state: journal it on the next tick */
     int trial_mode; /* measurement only: log detector alarms, stop only on hard limit, sensor fault or empty */
+    int ml_off;     /* ML detector disabled (guardian -noml); it still scores, for telemetry */
     /* One alarm sound for the Pi buzzer line and every screen. Silence mutes the
      * alarms present now for a while; a new alarm sounds at once and ends it. */
     uint64_t silence_until;
@@ -129,6 +132,8 @@ void g_state(const guardian_t *g, eddy_state_t *out);
 void g_restore(guardian_t *g, const eddy_state_t *s);
 void g_power_event(guardian_t *g, int mains_ok);
 void g_set_trial_mode(guardian_t *g, int on);
+/* Blockage detectors that stop a channel (and are acknowledged by resume). */
+#define G_DETECTOR_BITS (AL_THRESHOLD | AL_SD2 | AL_RESIDUAL | AL_CO_OCCLUSION | AL_ML)
 void g_silence(guardian_t *g, uint32_t ms); /* 0 = sound again now */
 int g_alarm_sounding(const guardian_t *g);
 uint32_t g_silence_left_ms(const guardian_t *g);

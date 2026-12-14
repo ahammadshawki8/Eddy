@@ -5,7 +5,8 @@
  * drives the heartbeat the Arduino supervisor watches, and journals state with
  * fsync so a power cut loses nothing. The bridge talks only to this process.
  *
- *   guardian [-sim] [-j journal] [-trials] [-thr mmHg]   (-thr: fixed blockage limit, default 300)
+ *   guardian [-sim] [-j journal] [-trials] [-thr mmHg] [-noml]   (-thr: fixed blockage limit, default 300;
+ *   -noml: the ML detector scores but never alarms)
  *
  * On start it recovers the journal: every channel comes back PAUSED and needs
  * one RESUME. If a doser stops answering, that channel is paused at once. */
@@ -34,6 +35,7 @@
 #define JMAX 200000
 
 static guardian_t g;
+static int noml; /* -noml: ML detector scores but never alarms */
 static int use_sim, allow_trials, hw;
 static const char *jpath = EDDY_JOURNAL_PATH;
 static int jfd = -1;
@@ -286,6 +288,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-trials")) allow_trials = 1;
         else if (!strcmp(argv[i], "-j") && i + 1 < argc) jpath = argv[++i];
         else if (!strcmp(argv[i], "-thr") && i + 1 < argc) detect_set_threshold(atof(argv[++i]));
+        else if (!strcmp(argv[i], "-noml")) noml = 1;
     }
     hw = !use_sim;
     if (hw) {
@@ -304,6 +307,7 @@ int main(int argc, char **argv) {
     t_now = now_ms() / 10 * 10;
     fresh();
     recover();
+    g.ml_off = noml;
     jfd = open(jpath, O_WRONLY | O_CREAT | O_APPEND, 0640);
     if (jfd == -1) log_line("guardian", "cannot open journal %s: %s", jpath, strerror(errno));
 

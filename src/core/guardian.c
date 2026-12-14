@@ -56,6 +56,7 @@ void g_init(guardian_t *g, const syringe_t *s[2], const double fill_ml[2], const
         c->syringe = s[i];
         doser_init(&c->doser, s[i], fill_ml[i]);
         lm_init(&c->lm, 0.995);
+        ml_init(&c->ml);
         channel_reset_detection(c, 0);
         c->state = CH_IDLE;
     }
@@ -189,7 +190,7 @@ static void raise_alarm(guardian_t *g, int i, uint32_t bits, const char *why) {
     }
     if (c->state == CH_RUNNING || c->state == CH_PRIMING) {
         doser_pause(&c->doser);
-        if (fresh & (AL_HARD_LIMIT | AL_THRESHOLD | AL_SD2 | AL_RESIDUAL | AL_CO_OCCLUSION))
+        if (fresh & (AL_HARD_LIMIT | G_DETECTOR_BITS))
             doser_backoff(&c->doser, BACKOFF_ML);
     }
     c->state = CH_ALARM;
@@ -200,9 +201,34 @@ static void raise_alarm(guardian_t *g, int i, uint32_t bits, const char *why) {
 static const char *alarm_name(uint32_t bits) {
     if (bits & AL_HARD_LIMIT) return "HARD_LIMIT";
     if (bits & AL_RESIDUAL) return "RESIDUAL";
+    if (bits & AL_ML) return "ML";
     if (bits & AL_SD2) return "SD2";
     if (bits & AL_THRESHOLD) return "THRESHOLD";
     return "OCCLUSION";
+}
+
+/* Once a second: score the last 120 s with the trained model (features as in
+ * tools/ml/train.py). Runs always, so the history spans pauses; alarms only while
+ * running, after ML_K seconds in a row at or above ML_TAU. */
+static void ml_tick(guardian_t *g, int i, double q) {
+    g_channel_t *c = &g->ch[i];
+    uint64_t sec = g->t_ms / 1000;
+    if (sec == c->ml.sec) return;
+    c->ml.sec = sec;
+    if (!c->ml.nacc) return;
+    double p = c->ml.acc / c->ml.nacc;
+    c->ml.acc = 0;
+    c->ml.nacc = 0;
+    ml_push_second(&c->ml, p);
+    double resid = lm_ready(&c->lm) ? p - c->lm.p_model : 0.0;
+    uint64_t changed = c->resid_quiet_until > G_RESID_QUIET_MS ? c->resid_quiet_until - G_RESID_QUIET_MS : 0;
+    double since = g->t_ms > changed ? (g->t_ms - changed) / 1000.0 : 0.0;
+    double f[ML_NF];
+    ml_features(&c->ml, q, resid, since, f);
+    c->ml.prob = ml_prob(f);
+    if (c->state != CH_RUNNING) { c->ml.above = 0; return; }
+    c->ml.above = c->ml.prob >= ML_TAU ? c->ml.above + 1 : 0;
+    if (c->ml.above >= ML_K && !g->ml_off) raise_alarm(g, i, AL_ML, "ML");
 }
 
 static void channel_tick(guardian_t *g, int i, const press_sample_t *in, g_out_t *out) {
@@ -214,6 +240,8 @@ static void channel_tick(guardian_t *g, int i, const press_sample_t *in, g_out_t
         double dt_s = c->last_sample_ms ? (in->t_ms - c->last_sample_ms) / 1000.0 : 0.1;
         c->last_sample_ms = in->t_ms;
         c->last_p = in->mmhg;
+        c->ml.acc += in->mmhg;
+        c->ml.nacc++;
         /* learn only while flowing: an idle line carries no information, and fitting
          * pure sensor noise corrupts the model (false alarms after a long idle) */
         if (flowing) lm_update(&c->lm, in->mmhg, q, dt_s);
@@ -231,6 +259,8 @@ static void channel_tick(guardian_t *g, int i, const press_sample_t *in, g_out_t
             raise_alarm(g, i, AL_HARD_LIMIT, "HARD_LIMIT");
         }
     }
+
+    ml_tick(g, i, q);
 
     flowing = c->state == CH_RUNNING || c->state == CH_PRIMING;
     if (flowing && c->last_sample_ms && g->t_ms > c->last_sample_ms + SENSOR_FAULT_MS)
@@ -393,7 +423,7 @@ void g_set_trial_mode(guardian_t *g, int on) {
     /* leaving trial mode: any channel still running with latched detector alarms stops now */
     for (int i = 0; i < EDDY_CHANNELS; i++) {
         g_channel_t *c = &g->ch[i];
-        uint32_t det = c->alarms & (AL_THRESHOLD | AL_SD2 | AL_RESIDUAL | AL_CO_OCCLUSION);
+        uint32_t det = c->alarms & G_DETECTOR_BITS;
         if (det && (c->state == CH_RUNNING || c->state == CH_PRIMING)) {
             doser_pause(&c->doser);
             doser_backoff(&c->doser, BACKOFF_ML);

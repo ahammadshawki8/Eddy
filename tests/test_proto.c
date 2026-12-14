@@ -67,6 +67,7 @@ TEST(test_telemetry_shape) {
     ASSERT(strstr(buf, "\"syringe\":10") != NULL);
     ASSERT(strstr(buf, "\"power\":\"MAINS\"") != NULL);
     ASSERT(strstr(buf, "\"expect\":4.25") != NULL); /* not learned yet: expect = measured */
+    ASSERT(strstr(buf, "\"ml\":0.000") != NULL); /* ML probability, none scored yet */
     ASSERT(strstr(buf, "\"limit\":300") != NULL);
     ASSERT(buf[n - 1] == '}');
 }

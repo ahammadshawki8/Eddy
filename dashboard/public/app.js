@@ -22,6 +22,7 @@ const state = {
 const ALARM_TEXT = {
   HARD_LIMIT: 'line pressure reached the safety limit',
   RESIDUAL: 'blocked line suspected: pressure is rising faster than the line model expects',
+  ML: 'blocked line suspected: the trained detector recognises a blockage in the pressure trend',
   SD2: 'blocked line suspected: pressure is above its normal range',
   THRESHOLD: 'blocked line: pressure passed the fixed alarm threshold',
   CO_OCCLUSION: 'both channels show rising pressure: the shared line may be blocked',

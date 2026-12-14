@@ -484,7 +484,40 @@ TEST(test_residual_quiet_after_resume_then_catches_block) {
     ASSERT(r.g.ch[0].state == CH_ALARM); /* and once the window ends, the block is caught */
 }
 
+TEST(test_ml_detector_catches_low_flow_block) {
+    static rig_t r;
+    rig_init(&r);
+    g_set_trial_mode(&r.g, 1); /* other detectors log only, so the ML bit is seen on its own */
+    g_cmd_set_rate(&r.g, 0, 1.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 400);
+    g_cmd_pause(&r.g, 0);
+    rig_run(&r, 20);
+    g_cmd_resume(&r.g, 0); /* resume jolt and transient: no ML alarm */
+    rig_run(&r, 300);
+    ASSERT(!(r.g.ch[0].alarms & AL_ML));
+    sim_set_occlusion(&r.sim, 0, 1);
+    rig_run(&r, 300);
+    ASSERT(r.g.ch[0].alarms & AL_ML);
+}
+
+TEST(test_ml_off_scores_without_alarm) {
+    static rig_t r;
+    rig_init(&r);
+    r.g.ml_off = 1;
+    g_set_trial_mode(&r.g, 1);
+    g_cmd_set_rate(&r.g, 0, 1.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 400);
+    sim_set_occlusion(&r.sim, 0, 1);
+    rig_run(&r, 300);
+    ASSERT(!(r.g.ch[0].alarms & AL_ML));
+    ASSERT(r.g.ch[0].ml.prob > 0.5); /* still scored, for telemetry */
+}
+
 int main(void) {
+    RUN(test_ml_detector_catches_low_flow_block);
+    RUN(test_ml_off_scores_without_alarm);
     RUN(test_residual_quiet_after_resume_then_catches_block);
     RUN(test_calibrated_threshold_catches_block_right_after_resume);
     RUN(test_alarm_sound_and_silence);

@@ -26,7 +26,8 @@ typedef enum {
     AL_SENSOR_FAULT = 32,
     AL_EMPTY = 64,
     AL_HEARTBEAT = 128,
-    AL_POWER = 256
+    AL_POWER = 256,
+    AL_ML = 512 /* trained blockage classifier (ml_detect.h) */
 } alarm_bits_t;
 
 typedef struct {

@@ -118,7 +118,7 @@ int proto_alarm_list(uint32_t bits, char *buf, size_t n) {
         {AL_HARD_LIMIT, "HARD_LIMIT"}, {AL_THRESHOLD, "THRESHOLD"}, {AL_SD2, "SD2"},
         {AL_RESIDUAL, "RESIDUAL"},     {AL_CO_OCCLUSION, "CO_OCCLUSION"},
         {AL_SENSOR_FAULT, "SENSOR_FAULT"}, {AL_EMPTY, "EMPTY"}, {AL_HEARTBEAT, "HEARTBEAT"},
-        {AL_POWER, "POWER"},
+        {AL_POWER, "POWER"},           {AL_ML, "ML"},
     };
     size_t used = 0;
     int first = 1;
@@ -143,12 +143,12 @@ int proto_tel(const guardian_t *g, int sim, uint64_t t_ms, char *buf, size_t n) 
         used += snprintf(buf + used, n - used,
                          "%s{\"id\":\"%c\",\"state\":\"%s\",\"rate\":%.3f,\"delivered\":%.4f,"
                          "\"remaining\":%.4f,\"p\":%.2f,\"alarms\":%s,\"syringe\":%d,"
-                         "\"learned\":%s,\"compliance\":%.2f,\"expect\":%.2f}",
+                         "\"learned\":%s,\"compliance\":%.2f,\"expect\":%.2f,\"ml\":%.3f}",
                          i ? "," : "", 'A' + i, g_state_name(c->state), c->rate,
                          g_delivered_ml(g, i), g_remaining_ml(g, i), c->last_p, al,
                          (int)c->syringe->nominal_ml, lm_ready(&c->lm) ? "true" : "false",
                          lm_ready(&c->lm) ? lm_compliance_ul_per_mmhg(&c->lm) : 0.0,
-                         lm_ready(&c->lm) ? c->lm.p_model : c->last_p);
+                         lm_ready(&c->lm) ? c->lm.p_model : c->last_p, c->ml.prob);
     }
     if (used < n)
         used += snprintf(buf + used, n - used, "],\"power\":\"%s\",\"buzz\":%s,\"silenced\":%u,\"limit\":%.0f}", g->mains_ok ? "MAINS" : "BATTERY",
