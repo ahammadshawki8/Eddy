@@ -405,10 +405,24 @@ def clamp_cam():
 # with the carriage at x = 0; fit_check moves them with the carriage.
 COUPLER_X0 = PLATE_T + 3.5                 # coupler starts 3.5 mm off the plate
 COUPLER_X1 = COUPLER_X0 + COUPLER_L
-LEAD_X0 = COUPLER_X1 - COUPLER_L / 2       # lead screw fills the coupler's 8 mm half
-LEAD_X1 = L + EB_T + M8_WASHER_T + M8_NUT_T + M8_LOCK_T + 3
-GUIDE_X0 = -(M8_WASHER_T + M8_NUT_T + 2)
-GUIDE_X1 = L + EB_T + M8_WASHER_T + M8_NUT_T + 2
+# Design cut lengths: the lead screw fills the coupler's 8 mm half (12.5 mm) and ends 3 mm
+# past the lock nut; the guide rod ends 2 mm past the outer nut at each end.
+LEAD_DESIGN_X0 = COUPLER_X1 - COUPLER_L / 2
+LEAD_DESIGN_X1 = L + EB_T + M8_WASHER_T + M8_NUT_T + M8_LOCK_T + 3
+GUIDE_DESIGN_X0 = -(M8_WASHER_T + M8_NUT_T + 2)
+GUIDE_DESIGN_X1 = L + EB_T + M8_WASHER_T + M8_NUT_T + 2
+LOCK_NUT_X1 = L + EB_T + M8_WASHER_T + M8_NUT_T + M8_LOCK_T   # outer face of the lock nut
+# As cut on 12 Dec 2026: lead screws 197 mm (design 202), guide rods 233 mm (design 227).
+# Lead screw: 10 mm into the coupler (design 12.5), so its outer end is about flush with
+# the lock nut. Guide rod: centred, so the extra length shows equally at both ends.
+LEAD_CUT = 197.0
+LEAD_IN_COUPLER = 10.0
+GUIDE_CUT = 233.0
+LEAD_X0 = COUPLER_X1 - LEAD_IN_COUPLER
+LEAD_X1 = LEAD_X0 + LEAD_CUT
+_guide_extra = GUIDE_CUT - (GUIDE_DESIGN_X1 - GUIDE_DESIGN_X0)
+GUIDE_X0 = GUIDE_DESIGN_X0 - _guide_extra / 2
+GUIDE_X1 = GUIDE_DESIGN_X1 + _guide_extra / 2
 XC_MIN = COUPLER_X1 + 2.0                  # carriage start: 2 mm off the coupler
 XC_MAX = L - (24.0 + RET_DEPTH) - 1.0      # retainer stops 1 mm short of the end block
 FLANGE_X0 = L + 4.0 + 0.6                  # flange face against the front of the slot after load

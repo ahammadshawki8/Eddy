@@ -43,6 +43,7 @@ static void channel_reset_detection(g_channel_t *c, uint64_t t_ms) {
     det_init(&c->det, &dp);
     /* the 2xSD baseline starts once pressure has settled after a start or rate change */
     det_rebaseline(&c->det, t_ms + G_SETTLE_MS);
+    c->resid_quiet_until = t_ms + G_RESID_QUIET_MS;
     c->hist_n = c->hist_head = 0;
 }
 
@@ -220,7 +221,8 @@ static void channel_tick(guardian_t *g, int i, const press_sample_t *in, g_out_t
         c->hist_head = (c->hist_head + 1) % G_HIST;
         if (c->hist_n < G_HIST) c->hist_n++;
         if (flowing) {
-            int use_r = c->state == CH_RUNNING && lm_ready(&c->lm) && (c->lm_trusted || c->det.base_done);
+            int use_r = c->state == CH_RUNNING && lm_ready(&c->lm) && (c->lm_trusted || c->det.base_done) &&
+                        g->t_ms >= c->resid_quiet_until;
             double r = use_r ? lm_residual(&c->lm) : 0.0;
             uint32_t bits = det_update(&c->det, in->t_ms, in->mmhg, r);
             if (c->state == CH_PRIMING) bits &= AL_HARD_LIMIT;
@@ -308,6 +310,33 @@ void g_tick(guardian_t *g, uint64_t t_ms, const press_sample_t in[2], g_out_t *o
     }
     g->heartbeat ^= 1;
     out->heartbeat_level = g->heartbeat;
+    if (g->silence_until) {
+        int any = 0, fresh = 0;
+        for (int i = 0; i < EDDY_CHANNELS; i++) {
+            uint32_t b = g->ch[i].alarms & ~(uint32_t)AL_POWER;
+            any |= b != 0;
+            fresh |= (b & ~g->silenced_bits[i]) != 0;
+        }
+        if (fresh || !any || t_ms >= g->silence_until) g->silence_until = 0; /* new alarm, all clear, or time up */
+    }
+    out->alarm_sound = g_alarm_sounding(g);
+}
+
+void g_silence(guardian_t *g, uint32_t ms) {
+    g->silence_until = ms ? g->t_ms + ms : 0;
+    for (int i = 0; i < EDDY_CHANNELS; i++) g->silenced_bits[i] = g->ch[i].alarms & ~(uint32_t)AL_POWER;
+}
+
+int g_alarm_sounding(const guardian_t *g) {
+    for (int i = 0; i < EDDY_CHANNELS; i++) {
+        uint32_t b = g->ch[i].alarms & ~(uint32_t)AL_POWER;
+        if (b && !(g->silence_until && g->t_ms < g->silence_until && !(b & ~g->silenced_bits[i]))) return 1;
+    }
+    return 0;
+}
+
+uint32_t g_silence_left_ms(const guardian_t *g) {
+    return g->silence_until > g->t_ms ? (uint32_t)(g->silence_until - g->t_ms) : 0;
 }
 
 double g_delivered_ml(const guardian_t *g, int ch) { return doser_delivered_ml(&g->ch[ch].doser); }

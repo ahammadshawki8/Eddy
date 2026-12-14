@@ -26,10 +26,12 @@
 #define PIN_HX_A_DATA 24
 #define PIN_HX_B_CLK 17
 #define PIN_HX_B_DATA 27
-#define PIN_CLAMP_A_IN1 22
-#define PIN_CLAMP_A_IN2 25
-#define PIN_CLAMP_B_IN1 12
-#define PIN_CLAMP_B_IN2 13
+/* Clamp A sits on the second L298N channel (IN3/IN4, Pi pins 32/33) and clamp B on
+ * the first (IN1/IN2, pins 15/22): swapped from the wiring guide on the built rig. */
+#define PIN_CLAMP_A_IN1 12
+#define PIN_CLAMP_A_IN2 13
+#define PIN_CLAMP_B_IN1 22
+#define PIN_CLAMP_B_IN2 25
 #define PIN_BUZZER 18
 #define PIN_LED_RED 19
 #define PIN_LED_YELLOW 7

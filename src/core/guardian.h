@@ -25,6 +25,11 @@
 #define G_PRIME_RATE_MLH 10.0
 #define G_MAX_RATE_MLH 60.0
 #define G_SETTLE_MS 300000ull /* about 8 line time constants */
+/* After a start, resume or rate change the stepper's start-up jolt (syringe stiction,
+ * lead-screw backlash) gives a pressure bump the line model does not predict: found on
+ * the rig, RESIDUAL false alarms 5 to 35 s after each resume. The residual detector
+ * ignores this window; the fixed and hard limits stay active throughout. */
+#define G_RESID_QUIET_MS 40000ull
 #define G_HIST 300 /* 30 s of samples for co-occlusion */
 #define G_EVENTS 64
 #define G_IG_MAX_DEV_PCT 10.0
@@ -72,6 +77,7 @@ typedef struct {
     double stage_target;   /* final rate of this channel's staged change */
     int has_run;           /* the line has delivered before: never prime it again */
     int lm_trusted;        /* model was learned before running: residual may alarm at once */
+    uint64_t resid_quiet_until; /* residual detector ignored until then (G_RESID_QUIET_MS) */
     uint64_t stage_next_ms;
 } g_channel_t;
 
@@ -94,6 +100,10 @@ typedef struct {
     int mains_ok;
     int dirty;      /* a command changed state: journal it on the next tick */
     int trial_mode; /* measurement only: log detector alarms, stop only on hard limit, sensor fault or empty */
+    /* One alarm sound for the Pi buzzer line and every screen. Silence mutes the
+     * alarms present now for a while; a new alarm sounds at once and ends it. */
+    uint64_t silence_until;
+    uint32_t silenced_bits[EDDY_CHANNELS];
     g_event_t events[G_EVENTS];
     int ev_head, ev_count;
 } guardian_t;
@@ -102,6 +112,7 @@ typedef struct {
     int steps[EDDY_CHANNELS];
     int motor_enable;
     int heartbeat_level;
+    int alarm_sound; /* any alarm (not POWER) that is not silenced: drive the buzzer line */
     uint32_t new_alarms[EDDY_CHANNELS];
     int ig_pending;
     int state_changed; /* journal a state snapshot now (alarm, state or rate change) */
@@ -118,6 +129,9 @@ void g_state(const guardian_t *g, eddy_state_t *out);
 void g_restore(guardian_t *g, const eddy_state_t *s);
 void g_power_event(guardian_t *g, int mains_ok);
 void g_set_trial_mode(guardian_t *g, int on);
+void g_silence(guardian_t *g, uint32_t ms); /* 0 = sound again now */
+int g_alarm_sounding(const guardian_t *g);
+uint32_t g_silence_left_ms(const guardian_t *g);
 int g_cmd_new_syringe(guardian_t *g, int ch, int ml);
 double g_delivered_ml(const guardian_t *g, int ch);
 double g_remaining_ml(const guardian_t *g, int ch);

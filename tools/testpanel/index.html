@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eddy · Bench &amp; Calibration</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #0f1216; --card: #171b21; --card2: #1d222a; --line: #2a313b; --text: #e6e9ee; --dim: #8b95a3;
+    --acc: #4aa8ff; --ok: #3ecf8e; --warn: #f5b942; --bad: #ff5d5d; --a: #4aa8ff; --b: #f08cff;
+    --r: 10px; --fs: clamp(10.5px, min(1.0vw, 1.66vh), 15px);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font: 400 var(--fs)/1.3 system-ui, "Segoe UI", Roboto, sans-serif;
+         display: grid; grid-template-rows: auto 1fr; }
+  button, select, input { font: inherit; color: inherit; }
+  button { background: var(--card2); border: 1px solid var(--line); border-radius: 7px; padding: .36em .75em; cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: var(--acc); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled, input:disabled { opacity: .35; cursor: not-allowed; }
+  button.pri { background: #1f4f80; border-color: #2c6db0; }
+  button.go { background: #17583d; border-color: #1f7a54; }
+  button.warn { background: #5a4313; border-color: #8a661c; }
+  select, input[type=number] { background: var(--card2); border: 1px solid var(--line); border-radius: 6px; padding: .22em .4em; }
+  input[type=number] { width: 100%; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=number]:focus { outline: 1px solid var(--acc); }
+  input[type=range] { width: 100%; min-width: 0; accent-color: var(--acc); margin: 0; }
+  .dim { color: var(--dim); }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  .ca { color: var(--a); font-weight: 700; } .cb { color: var(--b); font-weight: 700; }
+
+  header { display: flex; align-items: center; gap: .9em; padding: .5em .8em; border-bottom: 1px solid var(--line); background: #12161b; }
+  header h1 { font-size: 1.15em; margin: 0 .4em 0 0; letter-spacing: .02em; white-space: nowrap; }
+  header h1 b { color: var(--acc); }
+  .pill { display: inline-flex; align-items: center; gap: .4em; padding: .28em .65em; border: 1px solid var(--line); border-radius: 99px; white-space: nowrap; background: var(--card); }
+  .dot { width: .62em; height: .62em; border-radius: 50%; background: var(--dim); flex: none; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 6px var(--ok); } .dot.bad { background: var(--bad); box-shadow: 0 0 6px var(--bad); } .dot.warn { background: var(--warn); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: var(--card); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--acc); color: #061423; font-weight: 600; }
+  .grow { flex: 1; }
+  #stop { background: #b3261e; border-color: #e0463d; color: #fff; font-weight: 700; padding: .45em 1.3em; letter-spacing: .05em; }
+  #stop:hover { background: #d22f26; }
+  #alarmChip { display: none; align-items: center; gap: .5em; padding: .3em .8em; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+  #alarmChip.show { display: inline-flex; }
+  #alarmChip.loud { background: #b3261e; color: #fff; animation: chip 1s steps(2, start) infinite; }
+  #alarmChip.quiet { background: #3a3f48; color: #cfd6df; }
+  #alarmChip button { border-radius: 999px; padding: .2em .8em; font-weight: 700; background: #fff; color: #222; border: 0; }
+  #alarmChip.quiet button { background: #5b6573; color: #fff; }
+  @keyframes chip { 50% { background: #6e1813; } }
+
+  main { display: grid; gap: .6em; padding: .6em; min-height: 0;
+         grid-template-columns: 1.15fr 1fr 1.15fr; grid-template-rows: 1.15fr .85fr; }
+  #cPress { grid-column: 2 / 4; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: .55em .75em; min-height: 0; overflow: hidden;
+          display: flex; flex-direction: column; gap: .4em; position: relative; }
+  .card h2 { margin: 0; font-size: .82em; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); display: flex; align-items: center; gap: .6em; }
+  .card h2 .tag { margin-left: auto; font-weight: 600; letter-spacing: .03em; text-transform: none; font-size: .95em; }
+  .row { display: flex; align-items: center; gap: .45em; min-width: 0; }
+  .row > label { color: var(--dim); white-space: nowrap; }
+  .gate { position: absolute; inset: 2.1em 0 0 0; background: rgba(15,18,22,.74); display: none; align-items: center; justify-content: center;
+          text-align: center; color: var(--dim); padding: 1em; backdrop-filter: blur(1.5px); z-index: 2; }
+  .card.gated .gate { display: flex; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: .05em .6em; }
+  .kv span:nth-child(odd) { color: var(--dim); }
+  .hint { font-size: .85em; color: var(--dim); }
+
+  /* slider + number field */
+  .fld { display: grid; grid-template-columns: var(--lw, 5.6em) 1fr 4.4em 2.4em; align-items: center; gap: .45em; }
+  .fld .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fld .unit { color: var(--dim); font-size: .86em; }
+  .chblock { border-left: 3px solid var(--c); padding-left: .5em; display: grid; gap: .25em; }
+
+  /* motors */
+  .bigbtns { display: grid; grid-template-columns: 1fr 1fr; gap: .45em; }
+  .bigbtns button { padding: .55em; font-weight: 600; font-size: 1.05em; }
+  .nudges { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3em; }
+  .nudges button { padding: .28em 0; }
+  .track { display: grid; grid-template-columns: 1.3em 1fr auto; align-items: center; gap: .5em; }
+  .rail { position: relative; height: 1.45em; margin-bottom: .85em; background: var(--card2); border: 1px solid var(--line); border-radius: 6px; }
+  .rail .car { position: absolute; top: -2px; bottom: -2px; width: 1.1em; margin-left: -.55em; border-radius: 4px; transition: left .12s linear; }
+  .rail .unknown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: .78em; white-space: nowrap; overflow: hidden; }
+  .rail .lbl { position: absolute; top: 100%; font-size: .72em; color: var(--dim); }
+  .dirchk { padding: .12em .6em; }
+  .track .btns { display: flex; gap: .25em; } .track .btns button { padding: .16em .45em; font-size: .85em; }
+  .prog { height: .35em; background: var(--card2); border-radius: 4px; overflow: hidden; display: grid; grid-template-rows: 1fr 1fr; }
+  .prog i { display: block; height: 100%; width: 0; transition: width .1s linear; }
+
+  /* pressure */
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+  .readout { background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: .35em .55em; display: grid; gap: .2em; }
+  .readout .v { font-size: 1.75em; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+  .readout .u { font-size: .8em; color: var(--dim); }
+  .readout .cal { display: grid; grid-template-columns: auto 1fr auto; gap: .35em; align-items: center; font-size: .9em; }
+  .readout .cal button { padding: .2em .55em; }
+  canvas { width: 100%; flex: 1; min-height: 0; background: var(--card2); border: 1px solid var(--line); border-radius: 8px; }
+
+  /* eddy */
+  .chan { background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: .4em .55em; display: flex; flex-direction: column; gap: .32em; min-height: 0; }
+  .chan .head { display: flex; align-items: center; gap: .5em; font-weight: 700; }
+  .badge { padding: .1em .5em; border-radius: 5px; font-size: .82em; font-weight: 700; background: #2a313b; }
+  .badge.RUNNING, .badge.PRIMING { background: #17583d; } .badge.ALARM { background: #7a1f1a; } .badge.PAUSED { background: #5a4313; }
+  .alarms { color: var(--bad); font-size: .85em; min-height: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em; } .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
+  .chan .fld { --lw: 2.4em; grid-template-columns: var(--lw) 1fr 3.9em 2.6em; }
+
+  /* clamps & arduino */
+  .clampgrid { display: grid; grid-template-columns: 1.3em 1fr 1fr; gap: .3em .4em; align-items: center; }
+  .clampgrid button { padding: .4em; font-weight: 600; }
+  .clampgrid .fld { grid-column: 2 / 4; --lw: 3.2em; }
+  .power { display: flex; align-items: center; gap: .7em; padding: .4em .6em; background: var(--card2); border: 1px solid var(--line); border-radius: 8px; }
+  .power .big { font-size: 1.3em; font-weight: 800; letter-spacing: .04em; }
+  .console { flex: 1; min-height: 0; overflow: hidden; background: #0b0e12; border: 1px solid var(--line); border-radius: 8px; padding: .35em .5em;
+             font: .86em/1.35 ui-monospace, Consolas, monospace; display: flex; flex-direction: column; justify-content: flex-end; }
+  .console div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+  .console .ok { color: var(--ok); } .console .warn { color: var(--warn); } .console .error { color: var(--bad); } .console .t { color: #5b6573; }
+  #toast { position: fixed; left: 50%; bottom: 1em; transform: translateX(-50%); background: #7a1f1a; border: 1px solid var(--bad); padding: .5em 1em; border-radius: 8px;
+           opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 70vw; z-index: 9; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1><b>Eddy</b> · Bench &amp; Calibration</h1>
+  <span class="pill" title="SSH link to the Raspberry Pi"><span class="dot" id="linkDot"></span><span id="linkTxt">connecting…</span></span>
+  <span class="pill" title="Eddy processes on the Pi"><span class="dot" id="procDot"></span><span id="procTxt">—</span></span>
+  <button id="stopEddy" class="warn" hidden title="The dashboard's Live pump started the Eddy software, which owns the motors, sensors and clamps. Stop it to test here.">Stop Eddy for bench tests</button>
+  <span class="grow"></span>
+  <span class="row"><span class="dim">Arduino USB</span><select id="port"></select><button id="serialBtn">Listen</button></span>
+  <span id="alarmChip" role="alert"><span id="alarmTxt"></span></span>
+  <button id="stop" title="Stop every motor and action now (Esc)">■ STOP</button>
+</header>
+
+<main>
+  <!-- MOTORS -->
+  <section class="card" id="cMotors" data-need="bench">
+    <h2>Syringe motors <span class="tag" id="jogState">idle</span></h2>
+    <div class="gate"><div>The <b>Eddy software</b> is running (dashboard Live pump).<br>Press <b>Stop Eddy for bench tests</b> at the top to use this.</div></div>
+    <div class="row"><label>Move</label>
+      <span class="seg" id="chSeg"><button data-ch="A">A only</button><button data-ch="B">B only</button><button data-ch="AB">A + B together</button></span>
+    </div>
+    <div class="chblock" style="--c:var(--a)">
+      <div class="fld" data-key="rpsA" data-label="A speed" data-min="0.5" data-max="6" data-hmax="8" data-step="0.1" data-val="3" data-unit="t/s" data-cls="ca"></div>
+      <div class="fld" data-key="mmA" data-label="A distance" data-min="1" data-max="117" data-hmin="0.1" data-hmax="120" data-step="1" data-val="20" data-unit="mm" data-cls="ca"></div>
+    </div>
+    <div class="chblock" style="--c:var(--b)">
+      <div class="fld" data-key="rpsB" data-label="B speed" data-min="0.5" data-max="6" data-hmax="8" data-step="0.1" data-val="3" data-unit="t/s" data-cls="cb"></div>
+      <div class="fld" data-key="mmB" data-label="B distance" data-min="1" data-max="117" data-hmin="0.1" data-hmax="120" data-step="1" data-val="20" data-unit="mm" data-cls="cb"></div>
+    </div>
+    <div class="bigbtns"><button class="pri" id="goBack">◀ Back (pull)</button><button class="go" id="goFwd">Forward (push) ▶</button></div>
+    <div class="nudges" title="Same distance for every selected motor, each at its own speed">
+      <button data-n="-20">−20</button><button data-n="-5">−5</button><button data-n="-1">−1</button>
+      <button data-n="1">+1</button><button data-n="5">+5</button><button data-n="20">+20 mm</button>
+    </div>
+    <div class="prog"><i id="progA" style="background:var(--a)"></i><i id="progB" style="background:var(--b)"></i></div>
+    <div class="track"><span class="ca">A</span><div class="rail" id="railA"></div><span class="btns"><button data-set="A" data-at="0" title="Carriage A is at the back end now">at back</button><button data-set="A" data-at="front" title="Carriage A is at the front end now">at front</button></span></div>
+    <div class="track"><span class="cb">B</span><div class="rail" id="railB"></div><span class="btns"><button data-set="B" data-at="0">at back</button><button data-set="B" data-at="front">at front</button></span></div>
+    <div class="row hint"><span title="Holds the motor's DIR pin HIGH (forward) 10 s, then LOW (back) 10 s: measure at a3 (A) or a14 (B) against GND">DIR wire check</span><button class="dirchk" data-dir="A">A</button><button class="dirchk" data-dir="B">B</button><span class="grow"></span><span id="speedTxt"></span></div>
+  </section>
+
+  <!-- PRESSURE -->
+  <section class="card" id="cPress" data-need="bench">
+    <h2>Pressure sensors <span class="tag dim" id="pressSrc">—</span></h2>
+    <div class="gate"><div>The <b>Eddy software</b> is running (dashboard Live pump).<br>Press <b>Stop Eddy for bench tests</b> at the top to use this.</div></div>
+    <div class="readouts">
+      <div class="readout"><div class="u ca">Sensor A</div><div class="v" id="pA">—</div><div class="u mono" id="rA">raw —</div>
+        <div class="cal"><span class="dim" title="counts per mmHg">k</span><input type="number" id="kA" step="any" title="Sensor A scale: raw counts per mmHg. Saved to the Pi for the Eddy software."><button data-zero="A" title="Take sensor A's current reading as 0 mmHg">Zero</button></div></div>
+      <div class="readout"><div class="u cb">Sensor B</div><div class="v" id="pB">—</div><div class="u mono" id="rB">raw —</div>
+        <div class="cal"><span class="dim" title="counts per mmHg">k</span><input type="number" id="kB" step="any" title="Sensor B scale: raw counts per mmHg. Saved to the Pi for the Eddy software."><button data-zero="B" title="Take sensor B's current reading as 0 mmHg">Zero</button></div></div>
+    </div>
+    <div class="fld" data-key="thr" data-label="Blockage alarm" data-min="10" data-max="300" data-hmin="5" data-hmax="300" data-step="5" data-val="50" data-unit="mmHg" title="Eddy stops a pump and sounds the alarm when its line pressure reaches this. Normal running on this rig is under about 5 mmHg."></div>
+    <canvas id="chart"></canvas>
+    <div class="hint" id="pressHint">Last 30 s. k = raw counts per mmHg for each sensor. Saved to the Pi: the dashboard's Live pump starts Eddy with them.</div>
+  </section>
+
+  <!-- CLAMPS -->
+  <section class="card" id="cClamps" data-need="bench">
+    <h2>Tube clamps <span class="tag dim" id="clampVia">—</span></h2>
+    <div class="gate"><div>The <b>Eddy software</b> is running (dashboard Live pump).<br>Press <b>Stop Eddy for bench tests</b> at the top to use this.</div></div>
+    <div class="clampgrid">
+      <span class="ca">A</span><button class="warn" data-clamp="A" data-close="1">Close (pinch)</button><button data-clamp="A" data-close="0">Open (release)</button>
+      <div class="fld" data-key="clampAclose" data-label="close" data-min="100" data-max="2000" data-hmin="50" data-hmax="5000" data-step="10" data-val="700" data-unit="ms" data-cls="ca"></div>
+      <div class="fld" data-key="clampAopen" data-label="open" data-min="100" data-max="2000" data-hmin="50" data-hmax="5000" data-step="10" data-val="700" data-unit="ms" data-cls="ca"></div>
+      <span class="cb">B</span><button class="warn" data-clamp="B" data-close="1">Close (pinch)</button><button data-clamp="B" data-close="0">Open (release)</button>
+      <div class="fld" data-key="clampBclose" data-label="close" data-min="100" data-max="2000" data-hmin="50" data-hmax="5000" data-step="10" data-val="700" data-unit="ms" data-cls="cb"></div>
+      <div class="fld" data-key="clampBopen" data-label="open" data-min="100" data-max="2000" data-hmin="50" data-hmax="5000" data-step="10" data-val="700" data-unit="ms" data-cls="cb"></div>
+    </div>
+    <div class="hint">Each press turns the cam for its own close or open time. The times are saved to the Pi for the Eddy software too.</div>
+  </section>
+
+  <!-- ARDUINO & POWER -->
+  <section class="card" id="cSafety" data-need="bench">
+    <h2>Arduino safety &amp; power</h2>
+    <div class="gate"><div>The <b>Eddy software</b> is running (dashboard Live pump).<br>Press <b>Stop Eddy for bench tests</b> at the top to use this.</div></div>
+    <div class="power"><span class="dot" id="pwrDot"></span><span class="big" id="pwrTxt">—</span><span class="dim" id="pwrSub">12 V adapter sense (GPIO4)</span></div>
+    <div class="fld" data-key="enMs" data-label="Enable time" data-min="500" data-max="10000" data-hmin="100" data-hmax="30000" data-step="100" data-val="2000" data-unit="ms" data-need="bench"></div>
+    <div class="fld" data-key="beepMs" data-label="Beep time" data-min="1000" data-max="10000" data-hmin="500" data-hmax="30000" data-step="500" data-val="3000" data-unit="ms" data-need="bench"></div>
+    <div class="g2">
+      <button data-need="bench" id="enable" title="Pi requests the motors with a live heartbeat">Enable motors</button>
+      <button data-need="bench" class="warn" id="hbloss" title="Pi requests the motors, then freezes its heartbeat: the Arduino cuts the motors and beeps">🔔 Heartbeat-loss beep</button>
+      <button data-need="bench" class="warn" id="alarmline" title="Pi pin 12 high for the beep time: the Arduino (reflashed firmware, wire pin 12 → D4) double-beeps, as for an Eddy alarm" style="grid-column: 1 / 3">🔔 Eddy alarm beep (pin 12 → D4)</button>
+    </div>
+    <div class="hint">Enable: both motors go stiff. Buzzer test: the Pi stops its heartbeat; within 0.3 s the Arduino cuts the motors and beeps (on/off every 0.5 s) for the beep time.</div>
+    <div class="console" id="serial"><div class="dim">Arduino messages appear here: pick its COM port above and press Listen.</div></div>
+  </section>
+
+  <!-- LOG -->
+  <section class="card" id="cLog">
+    <h2>Activity <span class="tag dim mono" id="clock"></span></h2>
+    <div class="console" id="log"></div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const TRAVEL = 117.5;
+const LS = (k, d) => { const v = localStorage.getItem('eddy.' + k); return v == null ? d : v; };
+const S = { connected: false, mode: 'unknown', job: null, pos: JSON.parse(LS('pos', '{"A":null,"B":null}')),
+            ch: LS('ch', 'AB'), zero: JSON.parse(LS('zero', '{"A":null,"B":null}')),
+            hist: [], mains: null, blips: 0, serialPort: null };
+const F = {}; // field values by key
+
+// ---------- helpers ----------
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 4500); }
+async function post(path, body = {}) {
+  try {
+    const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
+    if (!j.ok) toast(j.error);
+    return j;
+  } catch { toast('The panel server is not running (double-click tools/test-panel.cmd)'); return { ok: false }; }
+}
+const fmtT = (ms) => new Date(ms).toLocaleTimeString([], { hour12: false });
+function addLine(box, text, cls, at) {
+  const d = document.createElement('div');
+  d.className = cls || '';
+  d.innerHTML = `<span class="t">${fmtT(at || Date.now())}</span> `;
+  d.append(text);
+  box.append(d);
+  while (box.children.length > 40) box.firstChild.remove();
+}
+const note = (t, cls) => addLine($('#log'), t, cls);
+const savePos = () => localStorage.setItem('eddy.pos', JSON.stringify(S.pos));
+
+// Slider + number box, kept in step. The slider covers the usual range; the box
+// takes any value within the hard limits (data-hmin / data-hmax).
+function makeField(el) {
+  const d = el.dataset, key = d.key;
+  const min = +d.min, max = +d.max, hmin = d.hmin != null ? +d.hmin : min, hmax = d.hmax != null ? +d.hmax : max;
+  el.innerHTML = `<span class="lab ${d.cls || 'dim'}">${d.label}</span><input type="range" min="${min}" max="${max}" step="${d.step}"><input type="number" min="${hmin}" max="${hmax}" step="any"><span class="unit">${d.unit}</span>`;
+  const [r, n] = el.querySelectorAll('input');
+  const dec = (String(d.step).split('.')[1] || '').length;
+  const set = (v, from) => {
+    v = Math.min(hmax, Math.max(hmin, +v));
+    if (!Number.isFinite(v)) return;
+    F[key] = v;
+    localStorage.setItem('eddy.f.' + key, v);
+    if (from !== 'r') r.value = Math.min(max, Math.max(min, v));
+    if (from !== 'n') n.value = +v.toFixed(Math.max(dec, 1));
+    el.dispatchEvent(new CustomEvent('change-val', { bubbles: true }));
+  };
+  r.oninput = () => set(r.value, 'r');
+  n.onchange = () => { if (n.value === '') { n.value = F[key]; return; } if (+n.value < hmin || +n.value > hmax) toast(`${d.label}: allowed ${hmin} to ${hmax} ${d.unit}`); set(n.value); };
+  n.onkeydown = (e) => { if (e.key === 'Enter') n.blur(); };
+  set(LS('f.' + key, d.val));
+}
+
+// ---------- mode gating ----------
+function applyGates() {
+  const busy = !!S.job;
+  for (const el of $$('[data-need]')) {
+    const ok = S.connected && S.mode === el.dataset.need;
+    if (el.classList.contains('card')) el.classList.toggle('gated', !ok);
+    else for (const b of el.matches('button,input') ? [el] : el.querySelectorAll('button,input')) b.disabled = !ok;
+  }
+  for (const b of $$('[data-clamp]')) b.disabled = busy || !S.connected || S.mode !== 'bench';
+  const benchOk = S.connected && S.mode === 'bench';
+  for (const b of $$('#goBack,#goFwd,.nudges button,#enable,#hbloss,#alarmline,.dirchk')) b.disabled = busy || !benchOk;
+  for (const el of $$('#cClamps .fld input')) el.disabled = !S.connected || S.mode !== 'bench';
+  $('#stopEddy').hidden = !(S.connected && S.mode === 'eddy');
+  $('#stopEddy').disabled = busy;
+  $('#clampVia').textContent = S.mode === 'bench' ? 'direct drive' : '—';
+  $('#pressSrc').textContent = S.mode === 'bench' ? 'direct read, 10 per second' : '—';
+  for (const z of $$('[data-zero]')) z.disabled = S.mode !== 'bench';
+}
+
+// ---------- header ----------
+$('#stopEddy').onclick = () => {
+  if (!confirm('Stop the Eddy software on the Pi (guardian, dosers, pressure reader, clamp, bridge) for bench tests? The dashboard will show the pump as not connected.')) return;
+  $('#stopEddy').disabled = true;
+  post('/api/stop-eddy');
+};
+$('#stop').onclick = () => post('/api/stop');
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); post('/api/stop'); } });
+$('#serialBtn').onclick = async () => {
+  if (S.serialPort) return post('/api/serial', { port: 'off' });
+  const p = $('#port').value;
+  if (!p) return toast('No COM port found: is the Arduino plugged into this laptop by USB?');
+  post('/api/serial', { port: p });
+};
+$('#port').onfocus = () => post('/api/ports');
+
+// ---------- fields ----------
+$$('.fld').forEach(makeField);
+const showSpeed = () => {
+  const t = (c) => `${c} ${(F['rps' + c] * 1.25).toFixed(1)} mm/s`;
+  $('#speedTxt').textContent = `${t('A')} · ${t('B')}`;
+};
+document.addEventListener('change-val', showSpeed);
+showSpeed();
+
+// ---------- motors ----------
+for (const b of $$('#chSeg button')) b.onclick = () => { S.ch = b.dataset.ch; localStorage.setItem('eddy.ch', S.ch); paintCh(); };
+function paintCh() { for (const b of $$('#chSeg button')) b.classList.toggle('on', b.dataset.ch === S.ch); }
+paintCh();
+
+// Moves go out exactly as set: the panel applies no travel limit.
+async function jog(back, nudge) {
+  const body = { ch: S.ch, back };
+  for (const c of S.ch.split('')) body[c] = { mm: nudge ?? F['mm' + c], rps: F['rps' + c] };
+  await post('/api/jog', body);
+}
+$('#goBack').onclick = () => jog(true);
+$('#goFwd').onclick = () => jog(false);
+for (const b of $$('.nudges button')) b.onclick = () => { const n = +b.dataset.n; jog(n < 0, Math.abs(n)); };
+for (const b of $$('[data-set]')) b.onclick = () => { S.pos[b.dataset.set] = b.dataset.at === 'front' ? TRAVEL : 0; savePos(); paintRails(); };
+
+function paintRails(live) {
+  for (const c of ['A', 'B']) {
+    const rail = $('#rail' + c);
+    let p = S.pos[c];
+    if (live && live.ch.includes(c) && p != null) p = Math.min(TRAVEL, Math.max(0, p + (live.back ? -live.at[c] : live.at[c])));
+    rail.innerHTML = p == null
+      ? '<div class="unknown">position unknown: park it at an end, then press "at back" / "at front"</div>'
+      : `<div class="car" style="left:${(p / TRAVEL) * 100}%;background:var(--${c.toLowerCase()})"></div><span class="lbl" style="left:0">back</span><span class="lbl" style="right:0">${p.toFixed(1)} mm · front</span>`;
+  }
+}
+paintRails();
+
+// ---------- clamps & arduino ----------
+for (const b of $$('[data-clamp]')) b.onclick = () => post('/api/clamp', { ch: b.dataset.clamp, close: b.dataset.close === '1', ms: F['clamp' + b.dataset.clamp + (b.dataset.close === '1' ? 'close' : 'open')] });
+$('#enable').onclick = () => post('/api/enable', { ms: F.enMs });
+$('#hbloss').onclick = () => post('/api/hbloss', { ms: F.beepMs });
+$('#alarmline').onclick = () => post('/api/alarmline', { ms: F.beepMs });
+for (const b of $$('.dirchk')) b.onclick = () => post('/api/dircheck', { ch: b.dataset.dir });
+
+// ---------- pressure ----------
+for (const c of ['A', 'B']) {
+  const k = $('#k' + c);
+  k.value = LS('k' + c, LS('kBench', 20000));
+  k.onchange = () => { if (!+k.value) { toast(`Sensor ${c}: k must be a non-zero number`); k.value = LS('k' + c, 20000); return; } localStorage.setItem('eddy.k' + c, k.value); };
+}
+const kOf = (c) => +$('#k' + c).value || 20000;
+let calibTimer = null, calibSent = '';
+function saveCalib() {
+  clearTimeout(calibTimer);
+  calibTimer = setTimeout(() => {
+    if (!S.connected) return;
+    const body = { kA: kOf('A'), kB: kOf('B'), thr: F.thr, clamp: { A: { close: F.clampAclose, open: F.clampAopen }, B: { close: F.clampBclose, open: F.clampBopen } } };
+    const key = JSON.stringify(body);
+    if (key === calibSent) return;
+    calibSent = key;
+    post('/api/calib', body);
+  }, 800);
+}
+for (const c of ['A', 'B']) $('#k' + c).addEventListener('change', saveCalib);
+document.addEventListener('change-val', (e) => { if (/^(clamp|thr$)/.test(e.target.closest?.('.fld')?.dataset.key ?? '')) saveCalib(); });
+for (const b of $$('[data-zero]')) b.onclick = () => {
+  const c = b.dataset.zero, key = 'r' + c.toLowerCase();
+  const v = S.hist.slice(-10).map((h) => h[key]).filter((x) => x != null);
+  if (!v.length) return toast(`Sensor ${c} has no reading to zero`);
+  S.zero[c] = v.reduce((s, x) => s + x, 0) / v.length;
+  localStorage.setItem('eddy.zero', JSON.stringify(S.zero));
+  note(`sensor ${c} zeroed at ${Math.round(S.zero[c]).toLocaleString()} counts`, 'ok');
+};
+const toMmHg = (raw, c) => (raw == null ? null : (raw - (S.zero[c] ?? raw)) / kOf(c));
+function setReadout(c, mmhg, raw) {
+  $('#p' + c).innerHTML = mmhg == null ? '<span class="dim">no sensor</span>' : `${mmhg.toFixed(1)}<span class="u"> mmHg</span>`;
+  $('#r' + c).textContent = raw === undefined ? 'raw — (Eddy mode)' : raw == null ? 'raw: no reading' : `raw ${raw.toLocaleString()}${S.zero[c] == null ? ' · not zeroed' : ''}`;
+}
+function pushPressure(a, b, ra, rb) {
+  S.hist.push({ a, b, ra, rb, t: Date.now() });
+  while (S.hist.length && Date.now() - S.hist[0].t > 30000) S.hist.shift();
+}
+function drawChart() {
+  const cv = $('#chart'), r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  const vals = S.hist.flatMap((h) => [h.a, h.b]).filter((v) => v != null);
+  let lo = Math.min(...vals, 0), hi = Math.max(...vals, 10);
+  const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+  const now = Date.now(), x = (t) => W - ((now - t) / 30000) * W, y = (v) => H - ((v - lo) / (hi - lo)) * H;
+  g.strokeStyle = '#2a313b'; g.lineWidth = 1; g.fillStyle = '#5b6573'; g.font = `${11 * dpr}px system-ui`;
+  const step = niceStep((hi - lo) / 4);
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { g.beginPath(); g.moveTo(0, y(v)); g.lineTo(W, y(v)); g.stroke(); g.fillText(`${+v.toFixed(2)} mmHg`, 4 * dpr, y(v) - 3 * dpr); }
+  for (const [key, col] of [['a', '#4aa8ff'], ['b', '#f08cff']]) {
+    g.strokeStyle = col; g.lineWidth = 2 * dpr; g.beginPath(); let pen = false;
+    for (const h of S.hist) { const v = h[key]; if (v == null) { pen = false; continue; } pen ? g.lineTo(x(h.t), y(v)) : g.moveTo(x(h.t), y(v)); pen = true; }
+    g.stroke();
+  }
+}
+function niceStep(s) { const p = 10 ** Math.floor(Math.log10(s || 1)); for (const m of [1, 2, 5, 10]) if (m * p >= s) return m * p; return 10 * p; }
+setInterval(drawChart, 200);
+
+// ---------- power ----------
+function setPower(mains) {
+  if (mains == null) return;
+  if (S.mains === true && mains === false) S.blips++;
+  S.mains = mains;
+  $('#pwrDot').className = 'dot ' + (mains ? 'ok' : 'bad');
+  $('#pwrTxt').textContent = mains ? 'MAINS' : 'NO 12 V';
+  $('#pwrSub').textContent = `12 V adapter sense${S.blips ? ` · ${S.blips} drop${S.blips > 1 ? 's' : ''} seen` : ''}`;
+}
+
+// ---------- alarm sound: the Arduino's heartbeat-loss alarm ----------
+// While the Arduino beeps (serial says "ALARM heartbeat lost", or the buzzer test runs),
+// this page beeps the same pattern: 0.5 s on / 0.5 s off. Eddy alarms sound on the dashboard.
+let actx = null, soundTimer = null;
+let soundKind = '';
+function playBeep(kind) {
+  try {
+    actx ??= new AudioContext();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime;
+    const tone = (f, at, dur) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.value = 0.12; o.connect(g).connect(actx.destination); o.start(at); o.stop(at + dur); };
+    if (kind === 'hb') tone(2000, t, 0.5); else { tone(2500, t, 0.12); tone(2500, t + 0.24, 0.12); }
+  } catch { /* the browser needs one click on the page first */ }
+}
+function renderAlarmSound() {
+  const kind = S.hbAlarm || S.job?.kind === 'hbloss' ? 'hb' : S.job?.kind === 'alarmline' ? 'line' : '';
+  if (kind !== soundKind) {
+    clearInterval(soundTimer); soundTimer = null; soundKind = kind;
+    if (kind) { playBeep(kind); soundTimer = setInterval(() => playBeep(kind), 1000); }
+  }
+  $('#alarmChip').classList.toggle('show', !!kind);
+  $('#alarmChip').classList.toggle('loud', !!kind);
+  $('#alarmTxt').textContent = kind === 'line' ? '🔔 Eddy alarm line test: Arduino double-beeps' : '🔔 Heartbeat lost: Arduino cut the motors';
+}
+setInterval(renderAlarmSound, 500);
+
+// ---------- live events ----------
+function connectEvents() {
+  const es = new EventSource('/events');
+  es.onmessage = (m) => {
+    const e = JSON.parse(m.data);
+    switch (e.t) {
+      case 'state': {
+        // this page's calibration is the one Eddy uses: send it to the Pi on every (re)connect
+        if (e.connected && !S.connected) { calibSent = ''; saveCalib(); }
+        S.connected = e.connected; S.mode = e.mode; S.job = e.job; S.serialPort = e.serial.port;
+        $('#linkDot').className = 'dot ' + (e.connected ? 'ok' : 'bad');
+        $('#linkTxt').textContent = e.connected ? `Pi ${e.pi}` : e.pi ? `reconnecting to ${e.pi}…` : 'looking for the Pi…';
+        const sel = $('#port'), cur = sel.value;
+        sel.innerHTML = e.serial.ports.length ? e.serial.ports.map((p) => `<option>${p}</option>`).join('') : '<option value="">no port</option>';
+        if (e.serial.ports.includes(cur)) sel.value = cur;
+        if (e.serial.port) sel.value = e.serial.port;
+        $('#serialBtn').textContent = e.serial.port ? 'Close' : 'Listen';
+        $('#serialBtn').classList.toggle('pri', !!e.serial.port);
+        if (!e.job) $('#jogState').textContent = $('#jogState').textContent.endsWith('…') ? 'idle' : $('#jogState').textContent;
+        applyGates();
+        break;
+      }
+      case 'status': {
+        const procs = ['guardian', 'press_rm', 'doserA', 'doserB', 'clamp'].filter((k) => e[k]);
+        $('#procTxt').textContent = procs.length ? `running: ${procs.join(', ')}` : 'Eddy software stopped';
+        $('#procDot').className = 'dot ' + (procs.length === 5 ? 'ok' : procs.length ? 'warn' : '');
+        if (S.mode === 'bench') setPower(!!e.mains);
+        break;
+      }
+      case 'bench': {
+        const a = toMmHg(e.a, 'A'), b = toMmHg(e.b, 'B');
+        setReadout('A', a, e.a); setReadout('B', b, e.b);
+        pushPressure(a, b, e.a, e.b);
+        setPower(!!e.mains);
+        break;
+      }
+      case 'log': addLine($('#log'), e.text, e.level, e.at); break;
+      case 'serial':
+        if (/ALARM heartbeat lost/.test(e.line)) S.hbAlarm = true;
+        if (/heartbeat back/.test(e.line)) S.hbAlarm = false;
+        renderAlarmSound();
+        addLine($('#serial'), e.line, /ALARM|lost/i.test(e.line) ? 'error' : '', e.at); break;
+      case 'job': onJob(e); break;
+    }
+  };
+  es.onerror = () => { $('#linkDot').className = 'dot bad'; $('#linkTxt').textContent = 'panel server not running'; S.connected = false; applyGates(); };
+}
+function onJob(e) {
+  if (e.kind !== 'jog') {
+    if (e.phase === 'start') $('#jogState').textContent = `${e.kind} running…`;
+    if (e.phase === 'end') $('#jogState').textContent = 'idle';
+    return;
+  }
+  const chs = e.ch.split('');
+  const what = () => chs.map((c) => `${c} ${e.per[c].mm} mm`).join(', ');
+  if (e.phase === 'start') {
+    $('#jogState').textContent = `moving ${e.back ? 'back' : 'forward'}: ${what()}…`;
+    for (const c of ['A', 'B']) $('#prog' + c).style.width = '0';
+  }
+  if (e.phase === 'progress') {
+    for (const c of chs) $('#prog' + c).style.width = `${Math.min(100, (e.at[c] / e.per[c].mm) * 100)}%`;
+    paintRails(e);
+    $('#jogState').textContent = `moving ${e.back ? 'back' : 'forward'}: ` + chs.map((c) => `${c} ${e.at[c].toFixed(1)}/${e.per[c].mm}`).join(', ') + ' mm…';
+  }
+  if (e.phase === 'end') {
+    const moved = e.moved ?? { A: 0, B: 0 };
+    for (const c of chs) if (S.pos[c] != null) S.pos[c] = Math.min(TRAVEL, Math.max(0, S.pos[c] + (e.back ? -moved[c] : moved[c])));
+    savePos(); paintRails();
+    $('#jogState').textContent = e.code === 0 && e.moved
+      ? `${e.stopped ? 'stopped: ' : 'moved: '}` + chs.map((c) => `${c} ${moved[c].toFixed(1)} mm`).join(', ')
+      : 'move failed: see Activity';
+    for (const c of chs) $('#prog' + c).style.width = e.stopped || e.code ? '0' : '100%';
+  }
+}
+connectEvents();
+setInterval(() => { $('#clock').textContent = new Date().toLocaleTimeString([], { hour12: false }); }, 1000);
+applyGates();
+</script>
+</body>
+</html>

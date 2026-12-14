@@ -7,7 +7,9 @@
  *        sim only: {"c":"occlude","ch":"A","on":true}, {"c":"speed","x":60},
  *        {"c":"power","mains":false}, {"c":"reboot"},
  *        {"c":"sensor","ch":"A","ok":false}
- *        measurement: {"c":"trial_mode","on":true} */
+ *        measurement: {"c":"trial_mode","on":true}
+ *        {"c":"silence","ms":120000} mutes the alarms present now; ms 0 sounds again
+ *   tel carries "buzz":true|false and "silenced":ms left */
 #ifndef EDDY_PROTO_H
 #define EDDY_PROTO_H
 
@@ -28,7 +30,8 @@ typedef enum {
     CMD_POWER,
     CMD_REBOOT,
     CMD_TRIAL,
-    CMD_SENSOR
+    CMD_SENSOR,
+    CMD_SILENCE
 } cmd_type_t;
 
 typedef struct {

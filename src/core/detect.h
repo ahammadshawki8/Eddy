@@ -37,6 +37,8 @@ typedef struct {
 } detector_t;
 
 detect_params_t detect_defaults(void);
+void detect_set_threshold(double mmhg); /* 5 to HARD_LIMIT_MMHG; others ignored */
+double detect_threshold(void);
 void det_init(detector_t *d, const detect_params_t *p);
 void det_rebaseline(detector_t *d, uint64_t t_ms);
 uint32_t det_update(detector_t *d, uint64_t t_ms, float p_mmhg, double residual_mmhg);

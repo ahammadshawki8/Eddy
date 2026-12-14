@@ -5,7 +5,7 @@
  * drives the heartbeat the Arduino supervisor watches, and journals state with
  * fsync so a power cut loses nothing. The bridge talks only to this process.
  *
- *   guardian [-sim] [-j journal] [-trials]
+ *   guardian [-sim] [-j journal] [-trials] [-thr mmHg]   (-thr: fixed blockage limit, default 300)
  *
  * On start it recovers the journal: every channel comes back PAUSED and needs
  * one RESUME. If a doser stops answering, that channel is paused at once. */
@@ -157,6 +157,7 @@ static void tick(void) {
     if (hw) {
         if (go.heartbeat_level) gpio_set(PIN_HEARTBEAT); else gpio_clr(PIN_HEARTBEAT);
         if (go.motor_enable) gpio_set(PIN_MOTOR_ENABLE_REQ); else gpio_clr(PIN_MOTOR_ENABLE_REQ);
+        if (go.alarm_sound) gpio_set(PIN_BUZZER); else gpio_clr(PIN_BUZZER); /* Arduino D4 sounds it */
     }
     g_event_t e;
     while (g_pop_event(&g, &e)) {
@@ -244,6 +245,7 @@ static void handle_cmd(const char *line, rep_guard_cmd_t *rep) {
         snprintf(o, cap, "{\"t\":\"err\",\"detail\":\"speed: the QNX build runs in real time\"}");
         rc = -2;
         break;
+    case CMD_SILENCE: g_silence(&g, (uint32_t)c.value); break;
     case CMD_REBOOT:
         snprintf(o, cap, "{\"t\":\"err\",\"detail\":\"reboot: cut the real power instead\"}");
         rc = -2;
@@ -283,6 +285,7 @@ int main(int argc, char **argv) {
         if (!strcmp(argv[i], "-sim")) use_sim = 1;
         else if (!strcmp(argv[i], "-trials")) allow_trials = 1;
         else if (!strcmp(argv[i], "-j") && i + 1 < argc) jpath = argv[++i];
+        else if (!strcmp(argv[i], "-thr") && i + 1 < argc) detect_set_threshold(atof(argv[++i]));
     }
     hw = !use_sim;
     if (hw) {
@@ -292,6 +295,8 @@ int main(int argc, char **argv) {
         }
         gpio_mode(PIN_HEARTBEAT, 1);
         gpio_mode(PIN_MOTOR_ENABLE_REQ, 1);
+        gpio_mode(PIN_BUZZER, 1);
+        gpio_clr(PIN_BUZZER);
         gpio_mode(PIN_POWER_FAIL, 0);
         gpio_pull(PIN_POWER_FAIL, GPIO_PULL_DOWN);
     }

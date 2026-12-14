@@ -21,6 +21,7 @@
     <symbol id="i-reboot" viewBox="0 0 24 24"><path d="M11 2h2v9h-2zM6.3 5.3l1.4 1.4A7 7 0 1 0 16.3 6.7l1.4-1.4A9 9 0 1 1 6.3 5.3z"/></symbol>
     <symbol id="i-sensor" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 9 9h-2a7 7 0 0 0-14 0H3a9 9 0 0 1 9-9zm0 4a5 5 0 0 1 5 5h-2a3 3 0 0 0-6 0H7a5 5 0 0 1 5-5zm-1 6h2v8h-2z"/></symbol>
     <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 6l8 6-8 6zm8 0 8 6-8 6z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm11.5-1.5a6 6 0 0 1 0 9l-1.4-1.4a4 4 0 0 0 0-6.2zm2.8-2.8a10 10 0 0 1 0 14.6l-1.4-1.4a8 8 0 0 0 0-11.8z"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm12.6 0L18 10.4 19.4 9l1.4 1.4L19.4 12l1.4 1.4-1.4 1.4L18 13.4l-1.4 1.4-1.4-1.4 1.4-1.4-1.4-1.6z"/></symbol>
   </svg>
 
@@ -32,9 +33,12 @@
         <a class="tab" href="safety.html"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5zm-1 13-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 8z"/></svg>Safety case</a>
       </nav>
       <div class="status" aria-label="System status">
+        <span class="src-switch" role="group" aria-label="Data source">
+          <button type="button" data-src="sim" title="Run on the built-in simulator">Simulation</button><button type="button" data-src="pi" title="Connect to the real pump on the Raspberry Pi">Live pump</button>
+        </span>
         <span id="link" class="st"><i class="led"></i><span>Connecting</span></span>
         <span id="power" class="st"><svg class="ic" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="pw">Mains</span></span>
-        <span class="st clockwrap"><span class="lbl">Sim time</span><span id="clock" class="mono">00:00:00</span></span>
+        <span class="st clockwrap"><span class="lbl" id="clock-lbl">Sim time</span><span id="clock" class="mono">00:00:00</span></span>
         <span id="sim-badge" class="sim-chip" hidden>Simulated</span>
         <button id="tour-btn" class="tour-btn" type="button" aria-label="Take the guided tour" title="Take the tour"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm-1 11h2v2h-2zm1-9a3.5 3.5 0 0 1 1.2 6.8c-.3.1-.2.4-.2.7v.5h-2v-.6c0-1.1.5-1.9 1.4-2.3A1.5 1.5 0 1 0 10.5 9.5h-2A3.5 3.5 0 0 1 12 6z"/></svg></button>
       </div>
@@ -80,7 +84,7 @@
         <div id="alarm" class="alarm" role="alert" hidden>
           <span class="alarm-dot" aria-hidden="true"></span>
           <p id="alarm-text"></p>
-          <button id="silence" type="button" class="btn btn-quiet"><svg class="ic"><use href="#i-mute"/></svg>Silence 2 min</button>
+          <button id="silence" type="button" class="btn btn-quiet" title="Mutes this screen and the pump buzzer. A new alarm sounds again at once."><svg class="ic"><use href="#i-mute"/></svg><span id="silence-lbl">Silence 2 min</span></button>
         </div>
         <dl class="line-stats">
           <div><dt>Total flow</dt><dd id="ls-total">0.00 mL/h</dd></div>
@@ -98,14 +102,14 @@
           <ol id="events"><li class="empty">Nothing yet. Start a pump to begin.</li></ol>
         </section>
         <section id="simpanel" class="card deck" hidden>
-          <header class="card-head"><h2>Demo controls</h2><span class="hint">simulator only</span></header>
+          <header class="card-head"><h2 id="tools-title">Demo controls</h2><span class="hint" id="tools-hint">simulator</span></header>
           <div class="tiles">
             <button type="button" class="tile" data-occlude="A"><svg class="ic"><use href="#i-clamp"/></svg><span>Block A</span></button>
             <button type="button" class="tile" data-occlude="B"><svg class="ic"><use href="#i-clamp"/></svg><span>Block B</span></button>
-            <button type="button" class="tile" data-sensor="A"><svg class="ic"><use href="#i-sensor"/></svg><span>Fail sensor A</span></button>
-            <button type="button" class="tile" id="mains"><svg class="ic"><use href="#i-bolt"/></svg><span>Cut mains</span></button>
-            <button type="button" class="tile" id="reboot"><svg class="ic"><use href="#i-reboot"/></svg><span>Pull plug</span></button>
-            <button type="button" class="tile" id="speed"><svg class="ic"><use href="#i-speed"/></svg><span>Speed <b id="speed-val">1x</b></span></button>
+            <button type="button" class="tile sim-only" data-sensor="A"><svg class="ic"><use href="#i-sensor"/></svg><span>Fail sensor A</span></button>
+            <button type="button" class="tile sim-only" id="mains"><svg class="ic"><use href="#i-bolt"/></svg><span>Cut mains</span></button>
+            <button type="button" class="tile sim-only" id="reboot"><svg class="ic"><use href="#i-reboot"/></svg><span>Pull plug</span></button>
+            <button type="button" class="tile sim-only" id="speed"><svg class="ic"><use href="#i-speed"/></svg><span>Speed <b id="speed-val">1x</b></span></button>
           </div>
         </section>
       </aside>

@@ -43,6 +43,8 @@ void gpio_pull(int pin, int up_down) {
 void gpio_set(int pin) { *reg(GPSET0) = 1u << pin; }
 void gpio_clr(int pin) { *reg(GPCLR0) = 1u << pin; }
 int gpio_get(int pin) { return (*reg(GPLEV0) >> pin) & 1u; }
+int gpio_func(int pin) { return (*reg(GPFSEL0 + 4u * (pin / 10)) >> ((pin % 10) * 3)) & 7u; }
+int gpio_pull_get(int pin) { return (*reg(GPIO_PUP_PDN_CNTRL_REG0 + 4u * (pin / 16)) >> ((pin % 16) * 2)) & 3u; }
 
 static inline uint64_t ns_since(uint64_t c0) {
     if (!cps) cps = SYSPAGE_ENTRY(qtime)->cycles_per_sec;

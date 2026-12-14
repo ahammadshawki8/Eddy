@@ -102,6 +102,10 @@ int proto_parse_cmd(const char *line, cmd_t *out) {
         out->type = CMD_TRIAL;
         return get_bool(line, "on", &out->flag) ? -1 : 0;
     }
+    if (!strcmp(c, "silence")) {
+        out->type = CMD_SILENCE;
+        return (get_num(line, "ms", &out->value) || out->value < 0 || out->value > 600000) ? -1 : 0;
+    }
     if (!strcmp(c, "power")) {
         out->type = CMD_POWER;
         return get_bool(line, "mains", &out->flag) ? -1 : 0;
@@ -139,14 +143,16 @@ int proto_tel(const guardian_t *g, int sim, uint64_t t_ms, char *buf, size_t n) 
         used += snprintf(buf + used, n - used,
                          "%s{\"id\":\"%c\",\"state\":\"%s\",\"rate\":%.3f,\"delivered\":%.4f,"
                          "\"remaining\":%.4f,\"p\":%.2f,\"alarms\":%s,\"syringe\":%d,"
-                         "\"learned\":%s,\"compliance\":%.2f}",
+                         "\"learned\":%s,\"compliance\":%.2f,\"expect\":%.2f}",
                          i ? "," : "", 'A' + i, g_state_name(c->state), c->rate,
                          g_delivered_ml(g, i), g_remaining_ml(g, i), c->last_p, al,
                          (int)c->syringe->nominal_ml, lm_ready(&c->lm) ? "true" : "false",
-                         lm_ready(&c->lm) ? lm_compliance_ul_per_mmhg(&c->lm) : 0.0);
+                         lm_ready(&c->lm) ? lm_compliance_ul_per_mmhg(&c->lm) : 0.0,
+                         lm_ready(&c->lm) ? c->lm.p_model : c->last_p);
     }
     if (used < n)
-        used += snprintf(buf + used, n - used, "],\"power\":\"%s\"}", g->mains_ok ? "MAINS" : "BATTERY");
+        used += snprintf(buf + used, n - used, "],\"power\":\"%s\",\"buzz\":%s,\"silenced\":%u,\"limit\":%.0f}", g->mains_ok ? "MAINS" : "BATTERY",
+                         g_alarm_sounding(g) ? "true" : "false", (unsigned)g_silence_left_ms(g), detect_threshold());
     return used < n ? (int)used : -1;
 }
 

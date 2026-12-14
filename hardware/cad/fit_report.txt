@@ -7,7 +7,7 @@ clearances
   retainer to end block at end of travel: 1.0 mm
   carriage body to inner guide nut at end of travel: 1.9 mm
   motor shaft inside coupler: 12.5 mm (shaft assumed 24 mm; a 20 mm shaft still gives 8.5 mm)
-  lead screw inside coupler: 12.5 mm
+  lead screw inside coupler: 10.0 mm
   M3 thread in motor: 4.0 mm (motor holes 4.5 mm deep)
   M3 into carriage pilot hole: 5.0 mm
 
@@ -23,6 +23,9 @@ syringes (barrel in the V, thumb in the retainer)
         flange: no spacer; 0.7 mm free in the slot, rear wall holds 16.0 mm a side
 
 lengths to cut from the 1 m M8 rod (per channel)
-  lead screw 202 mm, guide rod 227 mm; two channels use 859 mm
+  design: lead screw 202 mm, guide rod 227 mm; two channels use 859 mm
+  as cut (modelled above): lead screw 197 mm, guide rod 233 mm
+  lead screw: 10.0 mm inside the coupler, end +0.4 mm past the lock nut's outer face (plain nut fully on the thread)
+  guide rod: 4.9 mm past the outer nut at the motor end, 4.9 mm at the end-block end
 
 RESULT: PASS, no unexpected overlaps

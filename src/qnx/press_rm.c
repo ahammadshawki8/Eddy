@@ -4,7 +4,8 @@
  * both channels at 10 Hz, from the HX710B chips on the Pi or from simrig.
  *
  *   press_rm -sim
- *   press_rm [-k counts_per_mmhg]     (hardware: zeroes itself over the first second,
+ *   press_rm [-k counts_per_mmhg] [-ka n] [-kb n]   (-ka/-kb: one channel's scale;
+ *                                      hardware: zeroes itself over the first second,
  *                                      so start it with the lines open to air)
  *
  * If press_rm dies, the guardian stops getting fresh samples and raises
@@ -121,12 +122,14 @@ static void zero_hw(void) {
 }
 
 int main(int argc, char **argv) {
-    double k = 1.0;
+    double k = 1.0, kch[2] = {0, 0};
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-sim")) use_sim = 1;
         else if (!strcmp(argv[i], "-k") && i + 1 < argc) k = atof(argv[++i]);
+        else if (!strcmp(argv[i], "-ka") && i + 1 < argc) kch[0] = atof(argv[++i]);
+        else if (!strcmp(argv[i], "-kb") && i + 1 < argc) kch[1] = atof(argv[++i]);
     }
-    cal[0].counts_per_mmhg = cal[1].counts_per_mmhg = k;
+    for (int c = 0; c < 2; c++) cal[c].counts_per_mmhg = kch[c] != 0 ? kch[c] : k;
     if (!use_sim) {
         if (ThreadCtl(_NTO_TCTL_IO, 0) == -1 || gpio_open() != 0) {
             log_line("press_rm", "GPIO access refused (needs I/O privity and MEM_PHYS ability)");

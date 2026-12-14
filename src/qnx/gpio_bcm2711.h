@@ -17,6 +17,8 @@ void gpio_pull(int pin, int up_down);
 void gpio_set(int pin);
 void gpio_clr(int pin);
 int gpio_get(int pin);
+int gpio_func(int pin);               /* 0 input, 1 output, else an alternate function */
+int gpio_pull_get(int pin);           /* current GPIO_PULL_* setting */
 
 /* Clock one HX710B frame: waits up to timeout_ms for DATA low (ready), then sends
  * `pulses` clock pulses (25 = differential input at 10 Hz). Each high phase runs

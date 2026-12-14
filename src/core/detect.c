@@ -5,9 +5,17 @@
 
 #include "config.h"
 
+/* Fixed blockage limit for this rig. 300 mmHg is the conventional-pump figure;
+ * the bench rig runs near 0 to 5 mmHg, so it is calibrated lower (guardian -thr). */
+static double threshold_mmhg = 300.0;
+void detect_set_threshold(double mmhg) {
+    if (mmhg >= 5.0 && mmhg <= HARD_LIMIT_MMHG) threshold_mmhg = mmhg;
+}
+double detect_threshold(void) { return threshold_mmhg; }
+
 detect_params_t detect_defaults(void) {
     detect_params_t p;
-    p.threshold_mmhg = 300.0;
+    p.threshold_mmhg = threshold_mmhg;
     p.sd2_baseline_s = 120.0;
     p.sd2_window_s = 10.0;
     p.cusum_k = 0.5;

@@ -422,7 +422,72 @@ TEST(test_no_false_alarm_after_interrupted_prime) {
     ASSERT(r.g.ch[0].state == CH_ALARM);
 }
 
+TEST(test_alarm_sound_and_silence) {
+    static rig_t r;
+    rig_init(&r);
+    g_cmd_set_rate(&r.g, 0, 5.0, G_RATE_APPLY);
+    g_cmd_set_rate(&r.g, 1, 5.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    g_cmd_start(&r.g, 1);
+    rig_run(&r, 2);
+    ASSERT(!r.out.alarm_sound);
+    r.sensor_dead[0] = 1; /* SENSOR_FAULT on A */
+    rig_run(&r, 1);
+    ASSERT(r.out.alarm_sound && g_alarm_sounding(&r.g));
+    g_silence(&r.g, 120000);
+    rig_run(&r, 1);
+    ASSERT(!r.out.alarm_sound && g_silence_left_ms(&r.g) > 100000);
+    r.sensor_dead[1] = 1; /* a new alarm on B breaks the silence */
+    rig_run(&r, 1);
+    ASSERT(r.out.alarm_sound && g_silence_left_ms(&r.g) == 0);
+    g_silence(&r.g, 2000);
+    rig_run(&r, 1);
+    ASSERT(!r.out.alarm_sound);
+    rig_run(&r, 2); /* time up */
+    ASSERT(r.out.alarm_sound);
+    g_silence(&r.g, 60000);
+    rig_run(&r, 0.1);
+    ASSERT(!r.out.alarm_sound);
+    g_silence(&r.g, 0); /* sound again */
+    rig_run(&r, 0.1);
+    ASSERT(r.out.alarm_sound);
+}
+
+TEST(test_calibrated_threshold_catches_block_right_after_resume) {
+    static rig_t r;
+    rig_init(&r);
+    detect_set_threshold(50.0);
+    g_cmd_set_rate(&r.g, 0, 20.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 30);
+    g_cmd_pause(&r.g, 0);
+    g_cmd_resume(&r.g, 0);
+    sim_set_occlusion(&r.sim, 0, 1); /* blocked straight after a resume: 2xSD has no baseline yet */
+    rig_run(&r, 60);
+    detect_set_threshold(300.0);
+    ASSERT(r.g.ch[0].state == CH_ALARM);
+    ASSERT(r.g.ch[0].alarms & (AL_THRESHOLD | AL_RESIDUAL | AL_SD2));
+}
+
+TEST(test_residual_quiet_after_resume_then_catches_block) {
+    static rig_t r;
+    rig_init(&r);
+    g_cmd_set_rate(&r.g, 0, 5.0, G_RATE_APPLY);
+    g_cmd_start(&r.g, 0);
+    rig_run(&r, G_PRIME_S + 300);
+    g_cmd_pause(&r.g, 0);
+    g_cmd_resume(&r.g, 0);
+    sim_set_occlusion(&r.sim, 0, 1); /* blocked at once: residual must wait out the start-up window */
+    rig_run(&r, G_RESID_QUIET_MS / 1000.0 - 1.0);
+    ASSERT(!(r.g.ch[0].alarms & AL_RESIDUAL));
+    rig_run(&r, 120);
+    ASSERT(r.g.ch[0].state == CH_ALARM); /* and once the window ends, the block is caught */
+}
+
 int main(void) {
+    RUN(test_residual_quiet_after_resume_then_catches_block);
+    RUN(test_calibrated_threshold_catches_block_right_after_resume);
+    RUN(test_alarm_sound_and_silence);
     RUN(test_no_false_alarm_after_interrupted_prime);
     RUN(test_no_co_occlusion_from_resume_transient);
     RUN(test_no_false_alarm_after_long_idle);

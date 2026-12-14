@@ -6,7 +6,8 @@
  * measure it once on the rig, test T6). Moves run in a worker thread, so the
  * guardian's request returns at once and its control loop never waits.
  *
- *   clamp [-t ms] */
+ *   clamp [-t ms] [-ta ms] [-tb ms] [-tca ms] [-toa ms] [-tcb ms] [-tob ms]
+ *     -t all moves; -ta/-tb one clamp; -tca/-toa clamp A close/open; -tcb/-tob clamp B close/open */
 #include <errno.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -22,7 +23,7 @@
 #include "gpio_bcm2711.h"
 #include "ipc.h"
 
-static int move_ms = 700;
+static int move_ms = 700, move_ch_ms[2] = {0, 0}, move_dir_ms[2][2]; /* [ch][close] */
 static pthread_mutex_t lk = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t cv = PTHREAD_COND_INITIALIZER;
 static int want[2] = {-1, -1}; /* -1 none, 0 open, 1 close */
@@ -43,7 +44,8 @@ static void *worker(void *arg) {
         int in1, in2;
         pins(ch, &in1, &in2);
         if (close) { gpio_clr(in2); gpio_set(in1); } else { gpio_clr(in1); gpio_set(in2); }
-        struct timespec ts = {move_ms / 1000, (move_ms % 1000) * 1000000L};
+        int ms = move_dir_ms[ch][close];
+        struct timespec ts = {ms / 1000, (ms % 1000) * 1000000L};
         nanosleep(&ts, NULL);
         gpio_clr(in1);
         gpio_clr(in2);
@@ -61,7 +63,17 @@ typedef union {
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "-t") && i + 1 < argc) move_ms = atoi(argv[++i]);
-    if (move_ms < 50 || move_ms > 5000) { fprintf(stderr, "clamp: -t must be 50 to 5000 ms\n"); return 2; }
+        else if (!strcmp(argv[i], "-ta") && i + 1 < argc) move_ch_ms[0] = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-tb") && i + 1 < argc) move_ch_ms[1] = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-tca") && i + 1 < argc) move_dir_ms[0][1] = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-toa") && i + 1 < argc) move_dir_ms[0][0] = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-tcb") && i + 1 < argc) move_dir_ms[1][1] = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-tob") && i + 1 < argc) move_dir_ms[1][0] = atoi(argv[++i]);
+    for (int c = 0; c < 2; c++)
+        for (int d = 0; d < 2; d++) {
+            if (!move_dir_ms[c][d]) move_dir_ms[c][d] = move_ch_ms[c] ? move_ch_ms[c] : move_ms;
+            if (move_dir_ms[c][d] < 50 || move_dir_ms[c][d] > 5000) { fprintf(stderr, "clamp: move times must be 50 to 5000 ms\n"); return 2; }
+        }
     if (ThreadCtl(_NTO_TCTL_IO, 0) == -1 || gpio_open() != 0) {
         log_line("clamp", "GPIO access refused (needs I/O privity and MEM_PHYS ability)");
         return 1;
@@ -78,7 +90,8 @@ int main(int argc, char **argv) {
     if (!att) { log_line("clamp", "name_attach failed: %s", strerror(errno)); return 1; }
     pthread_t th;
     pthread_create(&th, NULL, worker, NULL);
-    log_line("clamp", "ready (move %d ms)", move_ms);
+    log_line("clamp", "ready (A close %d / open %d ms, B close %d / open %d ms)", move_dir_ms[0][1], move_dir_ms[0][0],
+             move_dir_ms[1][1], move_dir_ms[1][0]);
 
     rx_t m;
     for (;;) {

@@ -140,7 +140,18 @@ $('#speed').addEventListener('click', () => {
   $('#speed-val').textContent = `${SPEEDS[state.speedIdx]}x`;
   send({ c: 'speed', x: SPEEDS[state.speedIdx] });
 });
-$('#silence').addEventListener('click', () => { state.silencedUntil = Date.now() + 120000; state.silencedKey = state.lastAlarmKey; renderAlarm(); });
+// Silence lives in the guardian when it reports "buzz": one press mutes this screen,
+// the pump's own buzzer and any other open dashboard together; a new alarm ends it.
+$('#silence').addEventListener('click', () => {
+  const t = state.tel, shared = t && typeof t.buzz === 'boolean';
+  const muted = shared ? t.silenced > 0 : Date.now() < state.silencedUntil;
+  if (shared) {
+    send({ c: 'silence', ms: muted ? 0 : 120000 });
+    t.silenced = muted ? 0 : 120000; t.buzz = muted; // show it now; the next telemetry confirms
+  }
+  state.silencedUntil = muted ? 0 : Date.now() + 120000; state.silencedKey = state.lastAlarmKey;
+  renderAlarm();
+});
 
 // ---------- transport ----------
 async function send(cmd) {
@@ -160,9 +171,33 @@ es.onmessage = (e) => {
   else if (m.t === 'evt') onEvent(m);
   else if (m.t === 'ig') showIg(m);
   else if (m.t === 'link') onLink(m.up);
+  else if (m.t === 'source') onSource(m);
+  else if (m.t === 'startup') toast(m.ok ? `Pump: ${m.detail.replace(/^eddy: /, '')}` : `Could not start the pump software: ${m.detail}`);
   else if (m.t === 'err') toast(friendlyError(m.detail));
 };
 es.onerror = () => onLink(false);
+
+// ---- data source: simulator or the live pump on the Pi ----
+let currentSource = null;
+function onSource(m) {
+  // a switch made here or in another tab: start clean so old traces and events do not mix in
+  if (currentSource && m.source !== currentSource) { location.reload(); return; }
+  currentSource = m.source;
+  document.querySelectorAll('.src-switch button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.src === m.source));
+    b.disabled = !m.available.includes(b.dataset.src);
+    if (b.disabled) b.title = b.dataset.src === 'pi' ? 'No Pi address known: start the test panel once, or run the dashboard with --pi <ip>' : 'Simulator not built (run make)';
+  });
+  const lbl = document.getElementById('clock-lbl');
+  if (lbl) lbl.textContent = m.source === 'pi' ? 'Pump time' : 'Sim time';
+}
+document.querySelectorAll('.src-switch button').forEach((b) => b.addEventListener('click', async () => {
+  if (b.dataset.src === currentSource || b.disabled) return;
+  if (b.dataset.src === 'pi' && !confirm('Switch to the live pump? This starts the Eddy software on the Pi (with the test panel\'s calibration), and commands from this page will move the real syringes.')) return;
+  const r = await fetch('/source', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: b.dataset.src }) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) toast(j.error || 'Could not switch the data source');
+}));
 
 function friendlyError(d) {
   if (String(d).includes('-16')) return 'That pump is paused, empty or in alarm. Resume it (or fit a new syringe) first.';
@@ -184,7 +219,11 @@ function onTel(t) {
   state.sim = t.sim;
   state.lastTelAt = Date.now();
   $('#sim-badge').hidden = !t.sim;
-  $('#simpanel').hidden = !t.sim;
+  // the clamp tiles work on the real rig too (guardian -> clamp process); the rest are simulator-only
+  $('#simpanel').hidden = false;
+  document.querySelectorAll('#simpanel .sim-only').forEach((el) => { el.hidden = !t.sim; });
+  $('#tools-title').textContent = t.sim ? 'Demo controls' : 'Blockage test';
+  $('#tools-hint').textContent = t.sim ? 'simulator' : 'real tube clamps on the rig';
   $('#clock').textContent = clock(t.ts);
   const p = $('#power');
   $('.pw', p).textContent = t.power === 'MAINS' ? 'Mains power' : 'On battery';
@@ -333,11 +372,33 @@ function renderAlarm() {
   const action = empty ? ' Fit a new syringe (pick its size on the pump).' : ' Check the line, then press Resume.';
   $('#alarm-text').textContent = items.join(' ') + (high ? action : '');
   const key = items.filter((x) => !x.startsWith('No data') && !x.startsWith('Pump not connected')).join('|');
-  const silenced = Date.now() < state.silencedUntil && key === state.silencedKey; // new alarms are never pre-silenced
-  if (key && key !== state.lastAlarmKey) { state.lastAlarmKey = key; if (!silenced && high) beep(); }
-  if (high && !beepTimer && !silenced) beepTimer = setInterval(() => { if (!(Date.now() < state.silencedUntil && state.lastAlarmKey === state.silencedKey)) beep(); }, 10000);
-  if (silenced || !high) { clearInterval(beepTimer); beepTimer = null; }
+  if (key !== state.lastAlarmKey && Date.now() < state.silencedUntil && !(t && typeof t.buzz === 'boolean')) state.silencedUntil = 0; // new alarm: sound again
+  state.lastAlarmKey = key;
+  // what is sounding: the guardian's word if it gives one (same as the pump buzzer), else our own
+  const shared = t && typeof t.buzz === 'boolean' && state.linkUp;
+  const leftMs = shared ? t.silenced : Math.max(0, state.silencedUntil - Date.now());
+  const muted = leftMs > 0;
+  const sounding = shared ? t.buzz : high && !muted;
+  const btn = $('#silence');
+  btn.hidden = !high;
+  btn.classList.toggle('on', muted);
+  btn.querySelector('use').setAttribute('href', muted ? '#i-sound' : '#i-mute');
+  const mmss = `${Math.floor(leftMs / 60000)}:${String(Math.floor(leftMs / 1000) % 60).padStart(2, '0')}`;
+  $('#silence-lbl').textContent = muted ? `Muted ${mmss} \u00b7 Unmute` : 'Silence 2 min';
+  btn.title = muted ? 'Sound is off on every screen and the pump buzzer. Press to turn it back on now.'
+    : 'Mutes this screen and the pump buzzer for 2 min. A new alarm sounds again at once.';
+  box.classList.toggle('muted', muted);
+  if (high) {
+    const note = document.createElement('span');
+    note.className = 'alarm-note';
+    note.textContent = muted ? `Sound muted for ${mmss} on all screens${shared ? ' and the pump buzzer' : ''}. A new alarm will sound at once.`
+      : `Alarm sounding${shared ? ' here and on the pump buzzer' : ''}.`;
+    $('#alarm-text').append(note);
+  }
+  if (sounding && !beepTimer) { beep(); beepTimer = setInterval(beep, 4000); }
+  if (!sounding) { clearInterval(beepTimer); beepTimer = null; }
 }
+setInterval(() => { if (state.tel && !$('#alarm').hidden) renderAlarm(); }, 1000); // countdown
 
 // ---------- Eddy ----------
 function renderEddy() {

@@ -122,6 +122,7 @@ static void handle(world_t *w, const char *line) {
     case CMD_POWER: g_power_event(&w->g, c.flag); break;
     case CMD_TRIAL: g_set_trial_mode(&w->g, c.flag); break; /* simulator only: the Pi bridge must not accept it */
     case CMD_SENSOR: w->sensor_dead[c.ch] = !c.flag; break;
+    case CMD_SILENCE: g_silence(&w->g, (uint32_t)c.value); break;
     case CMD_REBOOT: {
         /* simulate a full power loss: lose all memory, recover from the journal */
         eddy_state_t st;

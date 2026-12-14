@@ -260,9 +260,18 @@ def main():
                           f"(was {bp.FLANGE_SLOT - ft:.1f}); wall holds {(fl - bp.SPACER_U) / 2:.1f} mm a side "
                           f"(was {(fl - bp.REAR_U) / 2:.1f}); rod {sy['rod']} in the {bp.SPACER_U:.0f} mm opening")
     report.append("")
+    lead_d = bp.LEAD_DESIGN_X1 - bp.LEAD_DESIGN_X0
+    guide_d = bp.GUIDE_DESIGN_X1 - bp.GUIDE_DESIGN_X0
     report.append("lengths to cut from the 1 m M8 rod (per channel)")
-    report.append(f"  lead screw {bp.LEAD_X1 - bp.LEAD_X0:.0f} mm, guide rod {bp.GUIDE_X1 - bp.GUIDE_X0:.0f} mm; "
-                  f"two channels use {2 * (bp.LEAD_X1 - bp.LEAD_X0 + bp.GUIDE_X1 - bp.GUIDE_X0):.0f} mm")
+    report.append(f"  design: lead screw {lead_d:.0f} mm, guide rod {guide_d:.0f} mm; two channels use {2 * (lead_d + guide_d):.0f} mm")
+    report.append(f"  as cut (modelled above): lead screw {bp.LEAD_X1 - bp.LEAD_X0:.0f} mm, guide rod {bp.GUIDE_X1 - bp.GUIDE_X0:.0f} mm")
+    past_lock = bp.LEAD_X1 - bp.LOCK_NUT_X1
+    report.append(f"  lead screw: {bp.COUPLER_X1 - bp.LEAD_X0:.1f} mm inside the coupler, end {past_lock:+.1f} mm past the lock nut's outer face "
+                  f"(plain nut fully on the thread)")
+    report.append(f"  guide rod: {-bp.GUIDE_X0 - bp.M8_WASHER_T - bp.M8_NUT_T:.1f} mm past the outer nut at the motor end, "
+                  f"{bp.GUIDE_X1 - (bp.L + bp.EB_T + bp.M8_WASHER_T + bp.M8_NUT_T):.1f} mm at the end-block end")
+    if past_lock < -bp.M8_LOCK_T / 2:
+        failures.append(f"lead screw ends {past_lock:.1f} mm short of the lock nut's outer face: the lock nut has under half its thread")
 
     report.append("")
     if failures:

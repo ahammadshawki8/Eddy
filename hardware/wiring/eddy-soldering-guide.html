@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eddy: soldering and wiring guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --navy:#0E2A5C; --cyan:#12B5E5; --muted:#5B6B82; --line:#E3EAF2; --warn:#B45309;
+          --font:"Space Grotesk","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",Consolas,monospace; }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background:#c9d2de; font: 10.2pt/1.42 var(--font); color: var(--navy); }
+  .page { width:210mm; height:297mm; margin:8mm auto; padding:11mm 12mm 12mm; background:#fff; position:relative;
+          overflow:hidden; page-break-after:always; display:flex; flex-direction:column; gap:3.2mm; }
+  @media print { body{background:#fff} .page{margin:0} }
+  .hd { display:flex; align-items:center; justify-content:space-between; border-bottom:.4mm solid var(--line); padding-bottom:2.2mm; }
+  .hd b { font-size:9pt; letter-spacing:.08em; color:var(--cyan); }
+  .hd span { font: 500 8pt var(--mono); color:var(--muted); }
+  h1 { font-size:24pt; line-height:1.05; letter-spacing:-.02em; }
+  h2 { font-size:15pt; letter-spacing:-.01em; }
+  h3 { font-size:11pt; margin-top:1mm; }
+  p, li { font-size:10pt; }
+  ul, ol { padding-left:5mm; }
+  li { margin:.6mm 0; }
+  .lead { font-size:11pt; color:var(--muted); }
+  .num { display:inline-grid; place-items:center; width:7mm; height:7mm; border-radius:50%; background:var(--navy); color:#fff; font-size:10pt; margin-right:2mm; vertical-align:middle; }
+  .box { border:.35mm solid var(--line); border-radius:3mm; padding:3mm 4mm; }
+  .warn { border-left:1.4mm solid #F59E0B; background:#FFF8EB; border-radius:2mm; padding:2.4mm 3.6mm; font-size:9.6pt; }
+  .warn b { color:var(--warn); }
+  .ok { border-left:1.4mm solid #16A34A; background:#F0FBF3; border-radius:2mm; padding:2.4mm 3.6mm; font-size:9.6pt; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
+  table { border-collapse:collapse; width:100%; font-size:9.4pt; }
+  th, td { text-align:left; padding:1.3mm 2mm; border-bottom:.25mm solid var(--line); vertical-align:top; }
+  th { font-size:8.4pt; color:var(--muted); font-weight:600; letter-spacing:.03em; }
+  td.m, .m { font-family:var(--mono); font-size:8.8pt; }
+  svg { display:block; width:100%; height:auto; }
+  svg text { font-family:var(--font); }
+  .foot { position:absolute; bottom:6mm; left:12mm; right:12mm; display:flex; justify-content:space-between; font: 500 7.6pt var(--mono); color:#9AA8BA; }
+  .chk li { list-style:none; position:relative; padding-left:6mm; }
+  .chk li::before { content:""; position:absolute; left:0; top:1mm; width:3.4mm; height:3.4mm; border:.35mm solid var(--navy); border-radius:.8mm; }
+  .tag { display:inline-block; font:700 8pt var(--mono); padding:.3mm 1.6mm; border-radius:1mm; color:#fff; }
+</style>
+</head>
+<body>
+<div id="doc"></div>
+<script>
+/* ============ drawing helpers (units: viewBox units, about 1 mm on paper) ============ */
+const COL = { v12:'#DC2626', v5:'#E11D48', v33:'#F59E0B', gnd:'#111827', stepA:'#2563EB', dirA:'#7C3AED',
+  stepB:'#0891B2', dirB:'#DB2777', hb:'#16A34A', enr:'#65A30D', en:'#92400E', pf:'#0D9488',
+  sck:'#2563EB', out:'#16A34A', in1:'#2563EB', in2:'#7C3AED', in3:'#0891B2', in4:'#DB2777', grey:'#94A3B8' };
+const S = (vb, body, h) => `<svg viewBox="${vb}" ${h ? `style="height:${h}"` : ''} xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.s || 3.4}" font-weight="${o.w || 500}" fill="${o.c || '#0E2A5C'}" text-anchor="${o.a || 'start'}" ${o.mono ? 'font-family="JetBrains Mono,Consolas,monospace"' : ''} ${o.rot ? `transform="rotate(${o.rot} ${x} ${y})"` : ''}>${t}</text>`;
+const Rc = (x, y, w, h, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r ?? 2}" fill="${o.f || '#fff'}" stroke="${o.st || '#0E2A5C'}" stroke-width="${o.sw ?? .5}" ${o.dash ? 'stroke-dasharray="2 1.5"' : ''}/>`;
+const W = (pts, c, w = 1.1) => { const p = pts.map(q => q.join(',')).join(' ');
+  return `<polyline points="${p}" fill="none" stroke="#fff" stroke-width="${w + 1.4}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`; };
+const pin = (x, y, f = '#E5C07B') => `<circle cx="${x}" cy="${y}" r="1.5" fill="${f}" stroke="#7A5C1E" stroke-width=".35"/>`;
+const joint = (x, y) => `<circle cx="${x}" cy="${y}" r="1.25" fill="#9CA3AF" stroke="#4B5563" stroke-width=".35"/>`;
+const BANDS = { '10k':['#7C4A1E','#111','#F97316','#C9A227'], '2.7k':['#DC2626','#7C3AED','#DC2626','#C9A227'] };
+function res(x1, y1, x2, y2, val, lab = true) { // resistor along a straight line, body centred
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, vert = x1 === x2, L = 11, H = 3.8;
+  const b = BANDS[val]; let s = W([[x1, y1], [x2, y2]], '#6B7280', .6);
+  if (vert) { s += `<rect x="${mx - H / 2}" y="${my - L / 2}" width="${H}" height="${L}" rx="1.6" fill="#E9D5A8" stroke="#8B6B3A" stroke-width=".35"/>`;
+    b.forEach((c, i) => s += `<rect x="${mx - H / 2}" y="${my - L / 2 + 1.8 + i * 2.1 + (i === 3 ? 1 : 0)}" width="${H}" height="1.1" fill="${c}"/>`);
+    if (lab) s += T(mx + 3.6, my + 1.2, `${val}Ω`.replace('kΩ', ' kΩ'), { s: 3.2, w: 700 }); }
+  else { s += `<rect x="${mx - L / 2}" y="${my - H / 2}" width="${L}" height="${H}" rx="1.6" fill="#E9D5A8" stroke="#8B6B3A" stroke-width=".35"/>`;
+    b.forEach((c, i) => s += `<rect x="${mx - L / 2 + 1.8 + i * 2.1 + (i === 3 ? 1 : 0)}" y="${my - H / 2}" width="1.1" height="${H}" fill="${c}"/>`);
+    if (lab) s += T(mx, my - 3.2, `${val}Ω`.replace('kΩ', ' kΩ'), { s: 3.2, w: 700, a: 'middle' }); }
+  return s; }
+function capV(x, ytop, ybot, label = true) { // electrolytic cap standing between two horizontal wires; stripe (−) at bottom
+  const my = (ytop + ybot) / 2;
+  return W([[x, ytop], [x, my - 4]], '#6B7280', .6) + W([[x, my + 4], [x, ybot]], '#6B7280', .6) +
+    `<rect x="${x - 3}" y="${my - 4.5}" width="6" height="9" rx="1.2" fill="#1E3A8A" stroke="#0B1A40" stroke-width=".35"/>` +
+    `<rect x="${x - 3}" y="${my + 1.6}" width="6" height="2.6" fill="#CBD5E1"/>` + T(x, my + 3.6, '−', { s: 3, w: 700, a: 'middle', c: '#0B1A40' }) +
+    joint(x, ytop) + joint(x, ybot); }
+const page = (n, title, body) => `<section class="page"><div class="hd"><b>EDDY · SOLDERING &amp; WIRING</b><span>${title}</span></div>${body}<div class="foot"><span>Power OFF while wiring. Check every wire twice before power-on.</span><span>page ${n}</span></div></section>`;
+
+/* ============ part pictures ============ */
+const partRes = (x, y, val, name) => res(x, y, x + 34, y, val, false) + T(x + 17, y + 8, name, { s: 3.2, a: 'middle', w: 600 }) +
+  T(x + 17, y + 12.4, val === '10k' ? 'brown · black · orange · gold' : 'red · violet · red · gold', { s: 2.6, a: 'middle', c: '#5B6B82' });
+function partsSvg() {
+  let s = '';
+  s += partRes(4, 10, '10k', '10 kΩ resistor  ×4');
+  s += partRes(48, 10, '2.7k', '2.7 kΩ resistor  ×1');
+  // capacitor
+  s += `<g transform="translate(100 2)"><rect x="0" y="0" width="10" height="15" rx="2" fill="#1E3A8A" stroke="#0B1A40" stroke-width=".4"/><rect x="6.5" y="0" width="3.5" height="15" fill="#CBD5E1"/>
+    ${T(8.25, 9.5, '−', { s: 3.6, w: 700, a: 'middle', c: '#0B1A40' })}<line x1="3" y1="15" x2="3" y2="25" stroke="#9CA3AF" stroke-width=".8"/><line x1="7.5" y1="15" x2="7.5" y2="21" stroke="#9CA3AF" stroke-width=".8"/>
+    ${T(-1, 28, '+ long leg', { s: 2.4, c: '#5B6B82' })}${T(8, 24.5, '− short', { s: 2.4, c: '#5B6B82' })}</g>`;
+  s += T(105, 36, '100 µF, 25 V or more  ×2', { s: 3.2, a: 'middle', w: 600 }) + T(105, 40.4, 'stripe = minus (−)', { s: 2.6, a: 'middle', c: '#5B6B82' });
+  // screw terminal
+  s += `<g transform="translate(134 4)"><rect x="0" y="0" width="16" height="11" rx="1" fill="#16A34A" stroke="#14532D" stroke-width=".4"/><circle cx="4" cy="5.5" r="2.6" fill="#D1D5DB" stroke="#6B7280" stroke-width=".4"/><circle cx="12" cy="5.5" r="2.6" fill="#D1D5DB" stroke="#6B7280" stroke-width=".4"/><line x1="2.4" y1="5.5" x2="5.6" y2="5.5" stroke="#6B7280" stroke-width=".5"/><line x1="10.4" y1="5.5" x2="13.6" y2="5.5" stroke="#6B7280" stroke-width=".5"/></g>`;
+  s += T(142, 22, '2-pin screw terminal ×1', { s: 3.2, a: 'middle', w: 600 }) + T(142, 26.4, 'for the 12 V adapter', { s: 2.6, a: 'middle', c: '#5B6B82' });
+  // perfboard
+  s += `<g transform="translate(160 3)"><rect width="26" height="18" rx="1" fill="#E8C77A" stroke="#A07A2C" stroke-width=".4"/>`;
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) s += `<circle cx="${2.6 + i * 2.6}" cy="${2.4 + j * 2.6}" r=".55" fill="#7A5C1E"/>`;
+  s += `</g>` + T(173, 26, 'perfboard ~7×9 cm', { s: 3.2, a: 'middle', w: 600 });
+  // headers
+  s += `<g transform="translate(6 48)"><rect width="42" height="3.2" fill="#111"/>`; for (let i = 0; i < 16; i++) s += `<rect x="${1 + i * 2.6}" y="-5" width=".9" height="13" fill="#E5C07B"/>`; s += `</g>`;
+  s += T(27, 64, 'male header pins (~40)', { s: 3.2, a: 'middle', w: 600 });
+  s += `<g transform="translate(56 47)"><rect width="22" height="6" fill="#111" rx=".5"/>`; for (let i = 0; i < 8; i++) s += `<rect x="${1.4 + i * 2.6}" y="2" width="1.4" height="1.4" fill="#444"/>`; s += `</g>`;
+  s += T(67, 60, 'female header 1×8', { s: 3.2, a: 'middle', w: 600 }) + T(67, 64.4, '×4 (sockets for 2 A4988)', { s: 2.6, a: 'middle', c: '#5B6B82' });
+  // wire + heat shrink + jumpers
+  s += `<path d="M88 50 C 96 44, 102 56, 112 50" stroke="#DC2626" stroke-width="1.2" fill="none"/><path d="M88 54 C 96 48, 102 60, 112 54" stroke="#111" stroke-width="1.2" fill="none"/><path d="M88 58 C 96 52, 102 64, 112 58" stroke="#F59E0B" stroke-width="1.2" fill="none"/>`;
+  s += T(100, 68, 'hook-up wire: red, black, + colours', { s: 3.2, a: 'middle', w: 600 });
+  s += `<rect x="122" y="49" width="16" height="3.4" rx="1.6" fill="#1F2937"/><rect x="122" y="55" width="12" height="3.4" rx="1.6" fill="#DC2626"/>`;
+  s += T(130, 64, 'heat-shrink', { s: 3.2, a: 'middle', w: 600 });
+  s += `<g transform="translate(150 47)"><rect x="0" y="2" width="5" height="8" fill="#111" rx=".6"/><path d="M5 6 C 14 6, 16 14, 26 12" stroke="#7C3AED" stroke-width="1.1" fill="none"/><rect x="26" y="8" width="5" height="8" fill="#111" rx=".6"/></g>`;
+  s += T(167, 68, 'jumper wires F–F and M–F', { s: 3.2, a: 'middle', w: 600 });
+  return S('0 0 190 72', s);
+}
+
+/* ============ overview ============ */
+function overviewSvg() {
+  let s = '';
+  const box = (x, y, w, h, t, sub, f, tc = '#fff') => Rc(x, y, w, h, { f, st: 'none', r: 3 }) + T(x + w / 2, y + h / 2 - (sub ? .6 : -1.2), t, { s: 3.8, w: 700, a: 'middle', c: tc }) + (sub ? T(x + w / 2, y + h / 2 + 4, sub, { s: 2.7, a: 'middle', c: tc }) : '');
+  const lab = (x, y, t, c = '#5B6B82', a = 'middle') => T(x, y, t, { s: 2.75, c, a, w: 600 });
+  // wires first
+  s += W([[36, 22], [66, 22], [66, 60]], COL.sck, 1.4) + lab(48, 19.5, 'sensor A: 4 wires');
+  s += W([[36, 122], [66, 122], [66, 96]], COL.sck, 1.4) + lab(48, 128, 'sensor B: 4 wires');
+  s += W([[110, 66], [136, 66]], COL.stepA, 1.4) + lab(123, 63, 'STEP/DIR ×2');
+  s += W([[110, 74], [136, 74]], COL.v33, 1.4) + lab(123, 79, '3.3 V, GND');
+  s += W([[110, 82], [136, 82]], COL.pf, 1.4) + lab(123, 87.5, 'power-fail');
+  s += W([[96, 56], [96, 40]], COL.hb, 1.4) + lab(108, 50, 'heartbeat,', '#5B6B82') + lab(108, 54, 'enable request');
+  s += W([[118, 26], [160, 26], [160, 54]], COL.en, 1.4) + lab(140, 23, 'EN, 5 V, GND');
+  s += W([[172, 26], [172, 54]], COL.v12, 1.6) + lab(180, 42, '12 V', COL.v12);
+  s += W([[150, 102], [150, 116]], '#111', 1.4) + W([[174, 102], [174, 116]], '#111', 1.4) + lab(162, 112, '4 wires each');
+  s += W([[86, 96], [86, 112]], COL.in1, 1.4) + lab(70, 106, 'IN1–IN4, GND');
+  s += W([[36, 138], [60, 138]], COL.v12, 1.4) + lab(48, 135, '6 V');
+  s += W([[110, 132], [124, 132]], '#111', 1.2) + W([[110, 140], [124, 140]], '#111', 1.2);
+  s += W([[74, 26], [56, 26], [56, 34]], '#111', 1.2);
+  // boxes
+  s += box(4, 12, 32, 20, 'HX710B  A', 'pressure, channel A', '#1D4ED8');
+  s += box(4, 112, 32, 20, 'HX710B  B', 'pressure, channel B', '#1D4ED8');
+  s += box(56, 56, 54, 40, 'Raspberry Pi 4', 'QNX · 40-pin header', '#15803D');
+  s += box(74, 14, 44, 26, 'Arduino Uno', 'safety supervisor', '#0E7490');
+  s += box(46, 34, 20, 9, 'buzzer', '', '#334155');
+  s += box(136, 54, 50, 48, 'DRIVER BOARD', '', '#0E2A5C');
+  s += T(161, 82, 'you solder this', { s: 2.9, a: 'middle', c: '#9ED8F2', w: 600 });
+  s += Rc(140, 86, 19, 11, { f: '#047857', st: 'none', r: 1.5 }) + T(149.5, 93, 'A4988 A', { s: 2.6, a: 'middle', c: '#fff', w: 700 });
+  s += Rc(163, 86, 19, 11, { f: '#047857', st: 'none', r: 1.5 }) + T(172.5, 93, 'A4988 B', { s: 2.6, a: 'middle', c: '#fff', w: 700 });
+  s += box(156, 6, 30, 16, '12 V adapter', 'for steppers', '#B91C1C');
+  s += box(136, 116, 28, 16, 'stepper A', 'NEMA17', '#374151');
+  s += box(166, 116, 24, 16, 'stepper B', 'NEMA17', '#374151');
+  s += box(60, 112, 50, 32, 'L298N', 'H-bridge for clamps', '#B91C1C');
+  s += box(4, 130, 32, 16, '4×AA, 6 V', 'clamp motors only', '#92400E');
+  s += box(124, 128, 26, 9, 'TT blue · A', '', '#1D4ED8') + box(124, 139, 26, 9, 'TT yellow · B', '', '#CA8A04');
+  return S('0 0 190 150', s);
+}
+
+/* ============ solder job pictures ============ */
+function headerJobSvg() {
+  let s = '';
+  // side view: breadboard, pins, module
+  s += Rc(4, 40, 70, 10, { f: '#F1F5F9', st: '#CBD5E1', r: 1.5 }) + T(39, 47, 'breadboard (only to hold the pins)', { s: 2.6, a: 'middle', c: '#64748B' });
+  for (let i = 0; i < 6; i++) { const x = 12 + i * 10; s += `<rect x="${x - .5}" y="18" width="1" height="26" fill="#C9A227"/>`; }
+  s += `<rect x="6" y="30" width="66" height="3.2" fill="#111"/>`;
+  s += `<rect x="6" y="20" width="66" height="4" fill="#1D4ED8"/>` + T(4, 12, 'module, labels facing up', { s: 2.8, w: 600 });
+  for (let i = 0; i < 6; i++) { const x = 12 + i * 10; s += `<path d="M${x - 2.4} 20 L${x} 15.5 L${x + 2.4} 20 Z" fill="#B0B7C3"/>`; }
+  // iron
+  s += `<path d="M58 2 L78 -12" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/><path d="M52 12.5 L58 2" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round"/>`;
+  s += T(80, 6, 'iron touches pad AND pin,', { s: 2.8, w: 600 }) + T(80, 10, '2 s, then feed solder', { s: 2.8, w: 600 });
+  // good / bad joints
+  const jx = 96;
+  s += `<g transform="translate(${jx} 18)"><rect x="0" y="12" width="22" height="2" fill="#1D4ED8"/><rect x="10.5" y="0" width="1" height="22" fill="#C9A227"/><path d="M5 12 Q11 2 17 12 Z" fill="#B0B7C3"/></g>` + T(jx + 11, 46, 'GOOD: shiny cone', { s: 2.5, a: 'middle', w: 700, c: '#15803D' });
+  s += `<g transform="translate(${jx + 32} 18)"><rect x="0" y="12" width="22" height="2" fill="#1D4ED8"/><rect x="10.5" y="0" width="1" height="22" fill="#C9A227"/><circle cx="11" cy="8" r="4.6" fill="#B0B7C3"/></g>` + T(jx + 43, 46, 'BAD: ball on the pin', { s: 2.5, a: 'middle', w: 700, c: '#B91C1C' });
+  s += `<g transform="translate(${jx + 64} 18)"><rect x="0" y="12" width="26" height="2" fill="#1D4ED8"/><rect x="6.5" y="0" width="1" height="22" fill="#C9A227"/><rect x="18.5" y="0" width="1" height="22" fill="#C9A227"/><path d="M3 12 Q13 3 23 12 Z" fill="#B0B7C3"/></g>` + T(jx + 77, 46, 'BAD: two pins bridged', { s: 2.5, a: 'middle', w: 700, c: '#B91C1C' });
+  return S('0 -14 190 64', s);
+}
+function ttJobSvg() {
+  let s = '';
+  s += `<rect x="20" y="8" width="44" height="22" rx="3" fill="#FACC15" stroke="#A16207" stroke-width=".5"/><rect x="64" y="12" width="14" height="14" rx="2" fill="#E5E7EB" stroke="#6B7280" stroke-width=".5"/>`;
+  s += T(42, 21, 'TT gear motor', { s: 3.2, a: 'middle', w: 700, c: '#713F12' });
+  s += `<rect x="9" y="11" width="11" height="16" rx="1.5" fill="#E5E7EB" stroke="#6B7280" stroke-width=".5"/>`;
+  s += `<rect x="4" y="12.5" width="5" height="2.6" fill="#C9A227"/><rect x="4" y="22.9" width="5" height="2.6" fill="#C9A227"/>`;
+  s += `<path d="M4 13.8 C -6 13.8, -10 6, -22 6" stroke="#DC2626" stroke-width="1.2" fill="none"/><path d="M4 24.2 C -6 24.2, -10 32, -22 32" stroke="#111" stroke-width="1.2" fill="none"/>`;
+  s += `<rect x="-6" y="11.8" width="9" height="4" rx="1.5" fill="#1F2937" opacity=".85"/><rect x="-6" y="22.2" width="9" height="4" rx="1.5" fill="#1F2937" opacity=".85"/>`;
+  s += T(-22, 2.5, 'red (any colour is fine)', { s: 2.7, c: '#5B6B82' }) + T(-22, 38, 'black', { s: 2.7, c: '#5B6B82' });
+  s += T(86, 9, '1  Slide heat-shrink onto each wire first.', { s: 3, w: 600 });
+  s += T(86, 15, '2  Tin the wire end, hook it through the tab.', { s: 3, w: 600 });
+  s += T(86, 21, '3  Solder fast: under 3 s. The motor end cap is', { s: 3, w: 600 });
+  s += T(91, 25.4, 'plastic and melts; the tabs break if bent.', { s: 3, w: 600 });
+  s += T(86, 31.4, '4  Shrink the tube over the joint.', { s: 3, w: 600 });
+  s += T(86, 37.4, 'Same for both motors. Leads about 20 cm.', { s: 3, w: 700, c: '#0E7490' });
+  return S('-24 -2 214 44', s);
+}
+function coilSvg() {
+  let s = '';
+  s += `<rect x="4" y="6" width="30" height="30" rx="3" fill="#374151"/><circle cx="19" cy="21" r="6" fill="#9CA3AF"/>` + T(19, 41, 'NEMA17', { s: 2.8, a: 'middle', w: 600 });
+  const wc = ['#111', '#16A34A', '#DC2626', '#2563EB'], nm = ['black', 'green', 'red', 'blue'];
+  wc.forEach((c, i) => { s += `<path d="M34 ${13 + i * 5} L70 ${13 + i * 5}" stroke="${c}" stroke-width="1.3"/>` + T(71.5, 14.2 + i * 5, nm[i], { s: 2.7, c: '#5B6B82' }); });
+  s += `<rect x="80" y="4" width="30" height="36" rx="3" fill="#FACC15" stroke="#A16207" stroke-width=".5"/><rect x="84" y="8" width="22" height="10" rx="1" fill="#D9F99D" stroke="#65A30D" stroke-width=".4"/>`;
+  s += T(95, 15, '1.6 Ω', { s: 4, a: 'middle', w: 700, mono: 1 }) + T(95, 26, 'Ω range', { s: 2.6, a: 'middle', c: '#713F12', w: 600 });
+  s += `<path d="M88 40 L88 48 L56 48 L56 13" stroke="#DC2626" stroke-width=".8" fill="none"/><path d="M102 40 L102 52 L61 52 L61 18" stroke="#111" stroke-width=".8" fill="none"/><circle cx="56" cy="13" r="1.1" fill="#DC2626"/><circle cx="61" cy="18" r="1.1" fill="#111"/>`;
+  s += T(116, 12, 'Probe two wires at a time.', { s: 3.1, w: 700 });
+  s += T(116, 18, 'About 1 to 2 Ω  → same coil (a pair).', { s: 3, w: 600, c: '#15803D' });
+  s += T(116, 23.4, 'OL / nothing      → different coils.', { s: 3, w: 600, c: '#B91C1C' });
+  s += T(116, 30, 'Pair 1 → 1A, 1B.  Pair 2 → 2A, 2B.', { s: 3, w: 600 });
+  s += T(116, 35.4, 'Usually black+green and red+blue,', { s: 2.8, c: '#5B6B82' });
+  s += T(116, 39.6, 'but measure: cables differ.', { s: 2.8, c: '#5B6B82' });
+  s += T(116, 45.4, 'Motor runs backwards? Swap the', { s: 2.8, c: '#5B6B82' }) + T(116, 49.6, 'two wires of ONE pair.', { s: 2.8, c: '#5B6B82' });
+  return S('0 0 190 54', s);
+}
+
+/* ============ driver board ============ */
+function a4988Svg() {
+  let s = '';
+  const L = ['EN', 'MS1', 'MS2', 'MS3', 'RST', 'SLP', 'STEP', 'DIR'], R = ['VMOT', 'GND', '2B', '2A', '1A', '1B', 'VDD', 'GND'];
+  const y = i => 18 + i * 14, xl = 80, xr = 110;
+  // wires left
+  s += W([[xl, y(0)], [16, y(0)]], COL.en, 1.3) + T(16, y(0) - 2.4, 'EN → shared EN line (both drivers)', { s: 3, w: 700, c: COL.en }) + T(16, y(0) + 5, 'pulled up to 5 V by 10 kΩ, goes to Arduino D8', { s: 2.6, c: '#5B6B82' });
+  s += W([[xl, y(1)], [68, y(1)], [68, y(3)], [xl, y(3)]], COL.v33, 1.3) + W([[xl, y(2)], [68, y(2)]], COL.v33, 1.3) + W([[68, y(2)], [16, y(2)]], COL.v33, 1.3);
+  s += T(16, y(2) - 2.4, 'MS1 + MS2 + MS3 → 3.3 V rail', { s: 3, w: 700, c: '#B45309' }) + T(16, y(2) + 5, 'all three HIGH = 1/16 microstep', { s: 2.6, c: '#5B6B82' });
+  s += W([[xl, y(4)], [70, y(4)], [70, y(5)], [xl, y(5)]], '#475569', 1.3) + W([[70, (y(4) + y(5)) / 2], [16, (y(4) + y(5)) / 2]], COL.grey, .5);
+  s += T(16, (y(4) + y(5)) / 2 - 2, 'bridge RST to SLP', { s: 3, w: 700, c: '#475569' }) + T(16, (y(4) + y(5)) / 2 + 4.6, 'one short wire (keeps the chip awake)', { s: 2.6, c: '#5B6B82' });
+  s += W([[xl, y(6)], [16, y(6)]], COL.stepA, 1.3) + T(16, y(6) - 2.4, 'STEP → Pi pin 29 (A) · pin 36 (B)', { s: 3, w: 700, c: COL.stepA });
+  s += W([[xl, y(7)], [16, y(7)]], COL.dirA, 1.3) + T(16, y(7) - 2.4, 'DIR → Pi pin 31 (A) · pin 38 (B)', { s: 3, w: 700, c: COL.dirA });
+  // wires right
+  s += W([[xr, y(0)], [186, y(0)]], COL.v12, 1.5) + T(186, y(0) - 2.4, '→ +12 V rail', { s: 3, w: 700, c: COL.v12, a: 'end' });
+  s += W([[xr, y(1)], [186, y(1)]], COL.gnd, 1.5) + T(186, y(1) + 5, '→ GND rail', { s: 3, w: 700, a: 'end' });
+  s += capV(124, y(0), y(1)) + T(130, y(0) + 6.6, '100 µF: stripe (−) to GND,', { s: 2.8, w: 700, c: '#1E3A8A' }) + T(130, y(0) + 10.4, 'as close to the pins as you can', { s: 2.6, c: '#5B6B82' });
+  const mc = ['#2563EB', '#DC2626', '#111', '#16A34A'];
+  [2, 3, 4, 5].forEach((k, i) => { s += W([[xr, y(k)], [150, y(k)]], mc[i], 1.3) + pin(150, y(k), '#E5C07B'); });
+  s += Rc(146, y(2) - 4, 8, y(5) - y(2) + 8, { f: 'none', st: '#111', sw: .5, r: 1 });
+  s += T(158, y(2) + 1, '4-pin header', { s: 3, w: 700 }) + T(158, y(2) + 5.4, 'to the stepper', { s: 2.8, c: '#5B6B82' });
+  s += T(158, y(3) + 6, 'coil pair 2 → 2B, 2A', { s: 2.8, w: 600 }) + T(158, y(4) + 6, 'coil pair 1 → 1A, 1B', { s: 2.8, w: 600 });
+  s += W([[xr, y(6)], [186, y(6)]], COL.v33, 1.3) + T(186, y(6) - 2.4, '→ 3.3 V rail (logic power)', { s: 3, w: 700, c: '#B45309', a: 'end' });
+  s += W([[xr, y(7)], [186, y(7)]], COL.gnd, 1.3) + T(186, y(7) - 2.4, '→ GND rail', { s: 3, w: 700, a: 'end' });
+  // module
+  s += Rc(xl - 5, 8, 40, 120, { f: '#047857', st: '#064E3B', sw: .6, r: 2 });
+  s += `<rect x="88" y="54" width="14" height="14" rx="1" fill="#111827"/><circle cx="95" cy="98" r="4" fill="#E5E7EB" stroke="#6B7280" stroke-width=".4"/><path d="M93 98 L97 98" stroke="#374151" stroke-width=".8"/>`;
+  s += T(95, 44, 'A4988', { s: 3.4, w: 700, a: 'middle', c: '#fff' }) + T(95, 108, 'current pot', { s: 2.3, a: 'middle', c: '#D1FAE5' });
+  L.forEach((t, i) => { s += pin(xl, y(i)) + T(xl + 3, y(i) + 1.2, t, { s: 2.9, w: 700, c: '#fff' }); });
+  R.forEach((t, i) => { s += pin(xr, y(i)) + T(xr - 3, y(i) + 1.2, t, { s: 2.9, w: 700, c: '#fff', a: 'end' }); });
+  return S('0 0 190 134', s);
+}
+function safetySvg() {
+  let s = '';
+  const col = (x, inLab, outLab, c, up, title) => {
+    let g = '';
+    g += T(x + 25, 6, title, { s: 3.3, w: 700, a: 'middle', c });
+    g += W([[x + 2, 30], [x + 48, 30]], c, 1.3) + pin(x + 2, 30) + pin(x + 48, 30) + joint(x + 25, 30);
+    g += T(x + 2, 26, inLab, { s: 2.7, w: 600 }) + T(x + 48, 37, outLab, { s: 2.7, w: 600, a: 'end' });
+    if (up) { g += res(x + 25, 30, x + 25, 12, '10k') + W([[x + 10, 12], [x + 40, 12]], COL.v5, 1.4) + T(x + 9, 12.8, '5 V', { s: 2.8, w: 700, c: COL.v5, a: 'end' }); }
+    else { g += res(x + 25, 30, x + 25, 50, '10k') + W([[x + 10, 50], [x + 40, 50]], COL.gnd, 1.4) + T(x + 9, 51, 'GND', { s: 2.8, w: 700, a: 'end' }); }
+    return g; };
+  s += col(4, 'from Pi pin 37', 'to Arduino D2', COL.hb, 0, 'Heartbeat: pull-DOWN');
+  s += col(68, 'from Pi pin 40', 'to Arduino D3', COL.enr, 0, 'Enable request: pull-DOWN');
+  s += col(132, 'from Arduino D8', 'to EN of both A4988', COL.en, 1, 'EN line: pull-UP');
+  s += T(95, 60, 'Why: if the Pi or the Arduino is unplugged, the motors must stay OFF and nothing may read as "go".', { s: 2.9, a: 'middle', c: '#5B6B82' });
+  return S('0 0 190 63', s);
+}
+function dividerSvg() {
+  let s = '';
+  s += W([[10, 8], [60, 8]], COL.v12, 1.5) + T(8, 9, '+12 V rail', { s: 3, w: 700, c: COL.v12, a: 'end' });
+  s += res(40, 8, 40, 30, '10k') + joint(40, 8);
+  s += W([[40, 30], [96, 30]], COL.pf, 1.3) + joint(40, 30) + pin(96, 30) + T(100, 31.2, '→ Pi pin 7 (GPIO 4)', { s: 3.2, w: 700, c: COL.pf });
+  s += res(40, 30, 40, 52, '2.7k') + W([[10, 52], [60, 52]], COL.gnd, 1.5) + T(8, 53, 'GND rail', { s: 3, w: 700, a: 'end' }) + joint(40, 52);
+  s += T(100, 40, '12 V → about 2.6 V on the pin (safe, Pi max 3.3 V).', { s: 2.9, c: '#5B6B82' });
+  s += T(100, 45, 'The Pi sees the 12 V adapter unplugged at once.', { s: 2.9, c: '#5B6B82' });
+  s += T(100, 12, 'Check with a meter before plugging into the Pi:', { s: 2.9, w: 700, c: '#B45309' });
+  s += T(100, 17, 'between the pin-7 wire and GND: 2.4 to 2.9 V.', { s: 2.9, w: 700, c: '#B45309' });
+  return S('-22 0 212 58', s);
+}
+function boardPlanSvg() {
+  let s = `<rect x="2" y="2" width="186" height="96" rx="3" fill="#E8C77A" stroke="#A07A2C" stroke-width=".6"/>`;
+  for (let i = 0; i < 46; i++) for (let j = 0; j < 23; j++) s += `<circle cx="${6 + i * 4}" cy="${6 + j * 4}" r=".45" fill="#A07A2C" opacity=".55"/>`;
+  s += `<rect x="6" y="8" width="16" height="10" rx="1" fill="#16A34A"/>` + T(14, 22.5, '12 V IN', { s: 2.6, a: 'middle', w: 700 });
+  s += W([[24, 10], [184, 10]], COL.v12, 1.6) + T(184, 8.4, '+12 V rail', { s: 2.6, a: 'end', w: 700, c: COL.v12 });
+  s += W([[24, 16], [184, 16]], COL.gnd, 1.6) + T(184, 20.6, 'GND rail', { s: 2.6, a: 'end', w: 700 });
+  s += W([[22, 88], [184, 88]], COL.v33, 1.6) + T(184, 86.4, '3.3 V rail', { s: 2.6, a: 'end', w: 700, c: '#B45309' });
+  s += W([[22, 94], [184, 94]], COL.gnd, 1.6) + W([[186, 16], [186, 94]], COL.gnd, 1.2);
+  const sock = (x, n) => Rc(x, 28, 22, 44, { f: '#111', st: 'none', r: 1 }) + Rc(x + 3, 30, 16, 40, { f: '#047857', st: 'none', r: 1 }) + T(x + 11, 52, n, { s: 2.8, a: 'middle', c: '#fff', w: 700 }) + `<rect x="${x + 24}" y="28" width="4" height="7" rx=".8" fill="#1E3A8A"/>` + Rc(x + 30, 40, 4, 14, { f: '#111', st: 'none', r: .5 });
+  s += sock(52, 'A4988 A') + sock(110, 'A4988 B');
+  s += T(80, 76.5, 'motor A', { s: 2.4, a: 'middle', c: '#5B6B82' }) + T(138, 76.5, 'motor B', { s: 2.4, a: 'middle', c: '#5B6B82' });
+  s += Rc(6, 30, 8, 46, { f: '#111', st: 'none', r: .5 }) + T(17, 40, 'TO PI', { s: 2.8, w: 700 }) + T(17, 44.4, 'STEP A, DIR A,', { s: 2.4, c: '#3F2D0B' }) + T(17, 48.2, 'STEP B, DIR B,', { s: 2.4, c: '#3F2D0B' }) + T(17, 52, 'HB, EN-REQ, PF,', { s: 2.4, c: '#3F2D0B' }) + T(17, 55.8, '3V3 in, 3V3 out,', { s: 2.4, c: '#3F2D0B' }) + T(17, 59.6, 'GND', { s: 2.4, c: '#3F2D0B' });
+  s += Rc(176, 30, 8, 32, { f: '#111', st: 'none', r: .5 }) + T(174, 40, 'TO ARDUINO', { s: 2.8, w: 700, a: 'end' }) + T(174, 44.4, 'D2, D3, D8,', { s: 2.4, c: '#3F2D0B', a: 'end' }) + T(174, 48.2, '5 V, GND', { s: 2.4, c: '#3F2D0B', a: 'end' });
+  s += Rc(150, 64, 24, 18, { f: 'none', st: '#0E2A5C', dash: 1, r: 1.5 }) + T(162, 72, '3× 10 kΩ', { s: 2.6, a: 'middle', w: 700 }) + T(162, 76, 'safety', { s: 2.4, a: 'middle', c: '#3F2D0B' });
+  s += Rc(24, 64, 24, 18, { f: 'none', st: '#0E2A5C', dash: 1, r: 1.5 }) + T(36, 72, '10k + 2.7k', { s: 2.6, a: 'middle', w: 700 }) + T(36, 76, 'power-fail', { s: 2.4, a: 'middle', c: '#3F2D0B' });
+  s += T(81, 25.6, '100 µF', { s: 2.4, a: 'middle', c: '#1E3A8A', w: 700 }) + T(139, 25.6, '100 µF', { s: 2.4, a: 'middle', c: '#1E3A8A', w: 700 });
+  return S('0 0 190 100', s);
+}
+
+/* ============ Pi header ============ */
+const PI = {1:'3.3V',2:'5V',3:'GPIO 2',4:'5V',5:'GPIO 3',6:'GND',7:'GPIO 4',8:'GPIO 14',9:'GND',10:'GPIO 15',11:'GPIO 17',12:'GPIO 18',13:'GPIO 27',14:'GND',15:'GPIO 22',16:'GPIO 23',17:'3.3V',18:'GPIO 24',19:'GPIO 10',20:'GND',21:'GPIO 9',22:'GPIO 25',23:'GPIO 11',24:'GPIO 8',25:'GND',26:'GPIO 7',27:'ID_SD',28:'ID_SC',29:'GPIO 5',30:'GND',31:'GPIO 6',32:'GPIO 12',33:'GPIO 13',34:'GND',35:'GPIO 19',36:'GPIO 16',37:'GPIO 26',38:'GPIO 20',39:'GND',40:'GPIO 21'};
+const USE = {1:['HX710B A · VCC',COL.v33],6:['HX710B A · GND',COL.gnd],7:['board · PF (power-fail)',COL.pf],9:['HX710B B · GND',COL.gnd],
+  11:['HX710B B · SCK',COL.sck],13:['HX710B B · OUT',COL.out],14:['board · GND',COL.gnd],15:['L298N · IN1 (clamp A)',COL.in1],
+  16:['HX710B A · SCK',COL.sck],17:['board · 3V3 in',COL.v33],18:['HX710B A · OUT',COL.out],20:['L298N · GND',COL.gnd],22:['L298N · IN2 (clamp A)',COL.in2],
+  29:['board · STEP A',COL.stepA],31:['board · DIR A',COL.dirA],32:['L298N · IN3 (clamp B)',COL.in3],33:['L298N · IN4 (clamp B)',COL.in4],
+  36:['board · STEP B',COL.stepB],37:['board · HB (heartbeat)',COL.hb],38:['board · DIR B',COL.dirB],40:['board · EN-REQ',COL.enr],
+  2:['NEVER: 5 V',COL.v5],4:['NEVER: 5 V',COL.v5]};
+function piHeaderSvg() {
+  let s = '';
+  const xo = 89, xe = 101, y = r => 7 + r * 10.4;
+  s += Rc(xo - 6, 1.5, 24, y(19) + 4.5, { f: '#111827', st: 'none', r: 2 });
+  for (let r = 0; r < 20; r++) {
+    const o = 2 * r + 1, e = 2 * r + 2;
+    [[o, xo, 'end', -1], [e, xe, 'start', 1]].forEach(([n, x, a, dx]) => {
+      const u = USE[n];
+      const base = '#374151';
+      const fill = u ? u[1] : base;
+      s += n === 1 ? `<rect x="${x - 2.3}" y="${y(r) - 2.3}" width="4.6" height="4.6" fill="${fill}" stroke="#fff" stroke-width=".5"/>`
+                   : `<circle cx="${x}" cy="${y(r)}" r="2.3" fill="${fill}" stroke="${u ? '#fff' : '#4B5563'}" stroke-width=".5"/>`;
+      s += T(x + dx * 9, y(r) + 1.2, n, { s: 3.2, w: 700, a, mono: 1, c: u ? '#0E2A5C' : '#94A3B8' });
+      s += T(x + dx * 18, y(r) + 1.1, PI[n], { s: 2.8, a, c: '#94A3B8', mono: 1 });
+      if (u) { s += `<line x1="${x + dx * 33}" y1="${y(r)}" x2="${x + dx * 37}" y2="${y(r)}" stroke="${u[1]}" stroke-width="1.2"/>`;
+               s += T(x + dx * 39, y(r) + 1.2, u[0], { s: 3.2, w: 700, a, c: u[1] }); }
+    });
+  }
+  return S('0 0 190 213', s);
+}
+function piOrientSvg() {
+  let s = `<rect x="6" y="4" width="44" height="64" rx="3" fill="#15803D" stroke="#14532D" stroke-width=".5"/>`;
+  s += `<rect x="42" y="8" width="6" height="40" rx="1" fill="#111"/>`;
+  for (let r = 0; r < 20; r++) { s += `<circle cx="44" cy="${9.6 + r * 1.95}" r=".55" fill="#E5C07B"/><circle cx="46.4" cy="${9.6 + r * 1.95}" r=".55" fill="#E5C07B"/>`; }
+  s += `<rect x="43.2" y="8.8" width="1.6" height="1.6" fill="#F59E0B"/>`;
+  s += `<rect x="10" y="56" width="10" height="14" rx=".8" fill="#9CA3AF"/><rect x="22" y="56" width="10" height="14" rx=".8" fill="#9CA3AF"/><rect x="34" y="56" width="12" height="14" rx=".8" fill="#CBD5E1"/>`;
+  s += T(28, 76.5, 'USB + Ethernet at the bottom', { s: 3.2, a: 'middle', c: '#5B6B82' });
+  s += `<path d="M52 9.6 L60 9.6" stroke="#F59E0B" stroke-width=".8"/>` + T(61, 10.6, 'pin 1 (square pad)', { s: 3.6, w: 700, c: '#B45309' });
+  s += T(61, 15.6, 'top end, far from USB', { s: 3.2, c: '#5B6B82' });
+  s += T(61, 28, 'odd pins (1, 3, 5…)', { s: 3.6, w: 600 }) + T(61, 33, '= inner row', { s: 3.2, c: '#5B6B82' });
+  s += T(61, 42, 'even pins (2, 4, 6…)', { s: 3.6, w: 600 }) + T(61, 47, '= board-edge row', { s: 3.2, c: '#5B6B82' });
+  return S('0 0 112 80', s);
+}
+
+/* ============ HX710B, Arduino, L298N ============ */
+function hxSvg() {
+  let s = '';
+  const mod = (x, y, name, pins) => {
+    let g = Rc(x, y, 40, 30, { f: '#1D4ED8', st: '#1E3A8A', r: 2 }) + T(x, y - 12, name, { s: 3.2, w: 700 });
+    g += `<rect x="${x + 6}" y="${y + 7}" width="14" height="14" rx="1.5" fill="#E5E7EB" stroke="#6B7280" stroke-width=".4"/><rect x="${x + 11}" y="${y - 8}" width="4" height="15" rx="1" fill="#D1D5DB" stroke="#6B7280" stroke-width=".4"/>`;
+    g += T(x + 17, y - 3, 'air nozzle → air stub', { s: 2.4, c: '#5B6B82' });
+    g += `<rect x="${x + 21}" y="${y + 9}" width="8" height="8" fill="#111"/>` + T(x + 25, y + 25, 'HX710B', { s: 2.4, a: 'middle', c: '#DBEAFE', w: 700 });
+    pins.forEach((p, i) => { g += pin(x + 40, y + 6 + i * 6) + T(x + 37.6, y + 7.1 + i * 6, p, { s: 2.5, w: 700, c: '#fff', a: 'end' }); });
+    return g; };
+  const P = ['VCC', 'OUT', 'SCK', 'GND'];
+  s += mod(14, 16, 'Sensor A (channel A)', P) + mod(14, 66, 'Sensor B (channel B)', P);
+  const A = [['Pi pin 1  (3.3 V)', COL.v33], ['Pi pin 18 (GPIO 24)', COL.out], ['Pi pin 16 (GPIO 23)', COL.sck], ['Pi pin 6  (GND)', COL.gnd]];
+  const B = [['board 3V3 OUT', COL.v33], ['Pi pin 13 (GPIO 27)', COL.out], ['Pi pin 11 (GPIO 17)', COL.sck], ['Pi pin 9  (GND)', COL.gnd]];
+  A.forEach((a, i) => { s += W([[54, 22 + i * 6], [112, 22 + i * 6]], a[1], 1.1) + T(114, 23.1 + i * 6, a[0], { s: 3, w: 700, c: a[1], mono: 1 }); });
+  B.forEach((a, i) => { s += W([[54, 72 + i * 6], [112, 72 + i * 6]], a[1], 1.1) + T(114, 73.1 + i * 6, a[0], { s: 3, w: 700, c: a[1], mono: 1 }); });
+  return S('0 0 190 100', s);
+}
+function arduinoSvg() {
+  let s = Rc(30, 14, 94, 62, { f: '#0E7490', st: '#164E63', r: 3 });
+  s += `<rect x="22" y="22" width="16" height="13" rx="1" fill="#CBD5E1"/>` + T(24, 40, 'USB', { s: 2.6, a: 'middle', c: '#0E2A5C', w: 700 });
+  s += T(78, 48, 'Arduino Uno', { s: 4.2, w: 700, a: 'middle', c: '#fff' }) + T(78, 54, 'flash firmware/supervisor first', { s: 2.6, a: 'middle', c: '#CFFAFE' });
+  const top = ['AREF', 'GND', 'D13', 'D12', 'D11', 'D10', 'D9', 'D8', '', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'D0'];
+  const tx = i => 48 + i * 4.6;
+  s += `<rect x="${tx(0) - 2.2}" y="15" width="${4.6 * 8 + 0.2}" height="4.4" fill="#111"/><rect x="${tx(9) - 2.2}" y="15" width="${4.6 * 8 + 0.2}" height="4.4" fill="#111"/>`;
+  top.forEach((t, i) => { if (!t) return; s += `<circle cx="${tx(i)}" cy="17.2" r=".9" fill="#E5C07B"/>` + T(tx(i), 24.5, t, { s: 1.9, a: 'middle', c: '#fff', w: 700, rot: -90 }); });
+  const bot = ['IOREF', 'RESET', '3.3V', '5V', 'GND', 'GND', 'Vin'], bx = i => 52 + i * 4.6;
+  s += `<rect x="${bx(0) - 2.2}" y="71" width="${4.6 * 7 + .2}" height="4.4" fill="#111"/>`;
+  bot.forEach((t, i) => { s += `<circle cx="${bx(i)}" cy="73.2" r=".9" fill="#E5C07B"/>` + T(bx(i), 68.5, t, { s: 1.9, a: 'start', c: '#fff', w: 700, rot: -90 }); });
+  // wires from top header
+  s += W([[tx(7), 17.2], [tx(7), 3], [138, 3]], COL.en, 1.1) + T(140, 4.1, 'D8 → board EN (both A4988)', { s: 2.7, w: 700, c: COL.en });
+  s += W([[tx(14), 17.2], [tx(14), 7.5], [138, 7.5]], COL.hb, 1.1) + T(140, 8.6, 'D2 ← board HB out', { s: 2.7, w: 700, c: COL.hb });
+  s += W([[tx(13), 17.2], [tx(13), 12], [138, 12]], COL.enr, 1.1) + T(140, 13.1, 'D3 ← board EN-REQ out', { s: 2.7, w: 700, c: COL.enr });
+  // buzzer
+  s += W([[tx(6), 17.2], [tx(6), 0], [16, 0], [16, 52]], '#DC2626', 1) + W([[tx(1), 17.2], [tx(1), 11], [10, 11], [10, 52]], COL.gnd, 1);
+  s += `<circle cx="13" cy="58" r="7" fill="#111"/><circle cx="13" cy="58" r="1.4" fill="#374151"/>` + T(13, 69, 'buzzer', { s: 2.8, a: 'middle', w: 700 }) + T(13, 72.6, '+ (long leg) → D9', { s: 2.2, a: 'middle', c: '#5B6B82' }) + T(13, 75.6, '− → GND by D13', { s: 2.2, a: 'middle', c: '#5B6B82' });
+  // power
+  s += W([[bx(3), 73.2], [bx(3), 82], [138, 82]], COL.v5, 1.2) + T(140, 83.1, '5V → board 5 V (EN pull-up)', { s: 2.7, w: 700, c: COL.v5 });
+  s += W([[bx(4), 73.2], [bx(4), 87], [138, 87]], COL.gnd, 1.2) + T(140, 88.1, 'GND → board GND rail', { s: 2.7, w: 700 });
+  return S('0 -3 190 96', s);
+}
+function l298Svg() {
+  let s = Rc(56, 20, 62, 61, { f: '#B91C1C', st: '#7F1D1D', r: 2 });
+  s += `<rect x="74" y="26" width="26" height="20" rx="1" fill="#111"/>` + T(87, 38, 'L298N', { s: 3.2, w: 700, a: 'middle', c: '#fff' });
+  const term = (x, y, n, labs, up = 0) => { let g = `<rect x="${x}" y="${y}" width="${n * 6}" height="9" rx="1" fill="#2563EB"/>`; labs.forEach((l, i) => g += `<circle cx="${x + 3 + i * 6}" cy="${y + 4.5}" r="2" fill="#D1D5DB" stroke="#6B7280" stroke-width=".3"/>` + T(x + 3 + i * 6, up ? y - 1.6 : y + 12.6, l, { s: 2.1, a: 'middle', c: '#fff', w: 700 })); return g; };
+  s += term(57, 44, 2, ['OUT1', 'OUT2']) + term(105, 44, 2, ['OUT3', 'OUT4']);
+  s += term(68, 64, 3, ['12V', 'GND', '5V'], 1);
+  const hp = ['ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB'], hx = i => 88 + i * 4.4;
+  s += `<rect x="${hx(0) - 2}" y="66" width="26.4" height="4" fill="#111"/>`;
+  hp.forEach((t, i) => { s += `<circle cx="${hx(i)}" cy="68" r=".9" fill="#E5C07B"/>` + T(hx(i), 74.5, t, { s: 1.9, a: 'middle', c: '#fff', w: 700 }); });
+  s += `<rect x="${hx(0) - 1.6}" y="62" width="3.2" height="2.6" fill="#111"/><rect x="${hx(5) - 1.6}" y="62" width="3.2" height="2.6" fill="#111"/>`;
+  // motors
+  s += `<rect x="4" y="28" width="30" height="14" rx="2" fill="#1D4ED8"/>` + T(19, 36.6, 'TT blue', { s: 2.8, a: 'middle', c: '#fff', w: 700 }) + T(19, 47, 'clamp A (10 mL ch.)', { s: 2.4, a: 'middle', c: '#5B6B82' });
+  s += W([[60, 48.5], [60, 40], [38, 40], [34, 36]], '#DC2626', 1) + W([[66, 48.5], [66, 42], [36, 42], [34, 39]], '#111', 1);
+  s += `<rect x="152" y="28" width="30" height="14" rx="2" fill="#FACC15"/>` + T(167, 36.6, 'TT yellow', { s: 2.8, a: 'middle', c: '#713F12', w: 700 }) + T(167, 47, 'clamp B', { s: 2.4, a: 'middle', c: '#5B6B82' });
+  s += W([[108, 48.5], [108, 16], [150, 16], [152, 30]], '#DC2626', 1) + W([[114, 48.5], [114, 20], [148, 20], [152, 36]], '#111', 1);
+  // battery + ground
+  s += `<rect x="6" y="80" width="38" height="14" rx="2" fill="#92400E"/>` + T(25, 88.8, '4×AA = 6 V', { s: 2.8, a: 'middle', c: '#fff', w: 700 });
+  s += W([[44, 85], [71, 85], [71, 68.5]], COL.v12, 1.2) + T(46, 83.6, '+ → 12V terminal', { s: 2.3, c: COL.v12, w: 700 });
+  s += W([[44, 90], [77, 90], [77, 68.5]], COL.gnd, 1.2) + T(48, 93.6, '− → GND terminal', { s: 2.3, w: 700 });
+  s += W([[77, 90], [77, 101], [130, 101]], COL.gnd, 1.2) + T(132, 102, 'same GND screw → Pi pin 20', { s: 2.8, w: 700 });
+  // IN wires
+  const IN = [[1, 'Pi pin 15 (GPIO 22)', COL.in1], [2, 'Pi pin 22 (GPIO 25)', COL.in2], [3, 'Pi pin 32 (GPIO 12)', COL.in3], [4, 'Pi pin 33 (GPIO 13)', COL.in4]];
+  IN.forEach(([k, l, c], i) => { s += W([[hx(k), 68], [hx(k), 84 + i * 3.6], [130, 84 + i * 3.6]], c, .9) + T(132, 85.1 + i * 3.6, `IN${k} ← ${l}`, { s: 2.6, w: 700, c }); });
+  return S('0 10 190 96', s);
+}
+
+/* ============ pages ============ */
+const pages = [];
+pages.push(page(1, 'the 5 jobs and the parts', `
+  <h1>Soldering and wiring guide</h1>
+  <p class="lead">Everything you have to solder and every wire for Eddy, with pictures. Work through the pages in order. Pin numbers match the software (<span class="m">src/core/config.h</span>, <span class="m">firmware/supervisor</span>).</p>
+  <div class="box">
+    <h3 style="margin:0 0 1.5mm">What you actually solder: 5 jobs</h3>
+    <table>
+      <tr><td><span class="num">1</span></td><td><b>Header pins</b> onto the 2 pressure modules (HX710B) and the 2 A4988 drivers, if they came loose</td><td class="m">p.&nbsp;4</td></tr>
+      <tr><td><span class="num">2</span></td><td><b>Two wires</b> onto each TT clamp motor</td><td class="m">p.&nbsp;4</td></tr>
+      <tr><td><span class="num">3</span></td><td><b>The driver board</b> on perfboard: 2 A4988 sockets, 2 capacitors, power rails, motor headers</td><td class="m">p.&nbsp;5</td></tr>
+      <tr><td><span class="num">4</span></td><td><b>Safety resistors</b> (3 × 10 kΩ) and the <b>power-fail divider</b> (10 kΩ + 2.7 kΩ), on the same board</td><td class="m">p.&nbsp;6</td></tr>
+      <tr><td><span class="num">5</span></td><td><b>Header pins on the board edges</b> so jumper wires plug in to the Pi and the Arduino</td><td class="m">p.&nbsp;6</td></tr>
+    </table>
+    <p style="margin-top:1.6mm;color:#5B6B82;font-size:9.2pt">Not soldered: the Pi, the Arduino and the L298N use jumper wires and screw terminals. The HX710B sensors plug straight into the Pi.</p>
+  </div>
+  <h2>Parts to have on the bench</h2>
+  ${partsSvg()}
+  <p style="font-size:9.4pt"><b>Tools:</b> soldering iron (about 330 °C), thin rosin-core solder, side cutters, wire stripper, multimeter, a breadboard to hold pins straight, tape. <b>Colours in the drawings</b> only tell wires apart; use what you have, but keep <b style="color:#DC2626">red = +</b> and <b>black = GND</b>.</p>
+`));
+pages.push(page(2, 'the big picture, power and ground', `
+  <h2>The big picture</h2>
+  ${overviewSvg()}
+  <h2>Power and ground</h2>
+  <div class="grid2">
+    <div class="box"><h3 style="margin:0 0 1mm">Three separate supplies</h3>
+      <ul>
+        <li><b>Pi:</b> its own USB-C 5 V 3 A adapter.</li>
+        <li><b>Arduino:</b> USB cable (laptop or Pi USB port).</li>
+        <li><b style="color:#DC2626">12 V adapter:</b> only the steppers, through the driver board.</li>
+        <li><b style="color:#92400E">4×AA (6 V):</b> only the clamp motors, through the L298N. <b>Never 12 V</b> on the TT motors.</li>
+      </ul></div>
+    <div class="box"><h3 style="margin:0 0 1mm">One shared ground</h3>
+      <p>All grounds must meet: the Pi GND, the Arduino GND, the 12 V adapter minus, the battery minus. Otherwise signals have no reference and things behave randomly.</p>
+      <p style="margin-top:1.4mm">In this build they meet on the <b>driver board GND rail</b> (Pi pin 14, Arduino GND, 12 V minus) and at the <b>L298N GND screw</b> (battery minus, Pi pin 20).</p></div>
+  </div>
+  <div class="warn"><b>Never</b> touch Pi pins 2 and 4 (5 V). A 5 V wire on any GPIO pin kills that pin, sometimes the whole Pi. All Pi signals are 3.3 V.</div>
+  <div class="warn"><b>Never</b> plug or unplug a stepper while the 12 V adapter is on: it destroys the A4988 at once.</div>
+`));
+pages.push(page(3, 'before the first move', `
+  <h2>How the A4988 gets its current set (do this before the first move)</h2>
+  <div class="box">
+    <ol>
+      <li>Driver in its socket, 12 V on, 3.3 V logic on, <b>stepper unplugged</b>.</li>
+      <li>Multimeter in DC volts: black probe on GND, red probe touching the metal top of the small potentiometer.</li>
+      <li>Read the tiny sense resistors next to the chip: <span class="m">R100</span> (0.1 Ω), <span class="m">R068</span> (0.068 Ω, Pololu since 2017), <span class="m">R050</span> (0.05 Ω) or <span class="m">R200</span> (0.2 Ω).</li>
+      <li>Turn the pot with a small plastic or ceramic screwdriver until: <span class="m">R100 → 0.8 V</span>, <span class="m">R068 → 0.54 V</span>, <span class="m">R050 → 0.4 V</span>, <span class="m">R200 → 1.6 V</span>. That is about 1 A per coil: plenty for a syringe, and the driver stays cool.</li>
+      <li>If the motor skips steps under load, go up 10 %. If the driver gets too hot to touch, go down.</li>
+    </ol>
+  </div>
+  <h2>What else is on the bench</h2>
+  <div class="grid2">
+    <div class="ok"><b>Flash the Arduino first</b> with <span class="m">firmware/supervisor/supervisor.ino</span>, before it is wired to anything. Its LED on pin 13 lights only while the motors are allowed.</div>
+    <div class="ok"><b>Photograph</b> the wiring when done, and send the photo with the first test results.</div>
+  </div>
+  <div class="box">
+    <h3 style="margin:0 0 1mm">Soldering basics, if it is your first time</h3>
+    <ul>
+      <li>Wet the sponge (or use brass wool). Wipe the tip, then add a little solder to the tip: a shiny tip transfers heat.</li>
+      <li>Heat the <b>pad and the pin together</b> for 1 to 2 s, then feed solder into the joint, not onto the iron.</li>
+      <li>Remove solder first, then the iron. Do not move the part for 2 s.</li>
+      <li>A good joint is a shiny cone (picture on page 4). A dull ball means: reheat it.</li>
+      <li>Work in a ventilated room; wash hands after (solder may contain lead).</li>
+    </ul>
+  </div>
+`));
+pages.push(page(4, 'jobs 1 and 2: headers, motor leads, coil pairs', `
+  <h2><span class="num">1</span>Header pins on the modules</h2>
+  <p>For the 2 HX710B sensor modules and the 2 A4988 drivers, if their pins came loose. Push the long ends of the pins into a breadboard, lay the module on top (labels up), and solder each pin from above. The breadboard keeps them straight.</p>
+  ${headerJobSvg()}
+  <div class="warn"><b>A4988:</b> pins point <b>down</b>, so the potentiometer faces up once plugged in. <b>HX710B:</b> solder the 4-pin strip on the edge with VCC / OUT / SCK / GND printed; the order on your board may differ, so always wire by the <b>printed name</b>, not the position.</div>
+  <h2><span class="num">2</span>Wires onto the two TT clamp motors</h2>
+  ${ttJobSvg()}
+  <h2>Before wiring the steppers: find the coil pairs</h2>
+  <p>The NEMA17 has 4 wires = 2 coils. The A4988 needs each coil on its own pair of pins.</p>
+  ${coilSvg()}
+`));
+pages.push(page(5, 'job 3: the driver board', `
+  <h2><span class="num">3</span>Driver board: A4988 socket wiring</h2>
+  <p>Solder <b>female headers</b> to the perfboard as sockets so each A4988 just plugs in (a burnt driver is then a 2-minute swap). Wire each socket exactly like this. <b>Same for A and B</b>; only the Pi pins differ (shown on the left).</p>
+  ${a4988Svg()}
+  <h3>Where things sit on the board</h3>
+  ${boardPlanSvg()}
+  <div class="warn"><b>Capacitor polarity:</b> the stripe (−, short leg) goes to GND. Backwards on 12 V, it can pop. Put it right next to the VMOT and GND pins of each socket.</div>
+`));
+pages.push(page(6, 'job 4 and 5: safety resistors, power-fail, edge headers', `
+  <h2><span class="num">4</span>Safety resistors (3 × 10 kΩ)</h2>
+  <p>On the right of the board. Each line has <b>two header pins joined together</b> (one wire comes in, one goes on) and one 10 kΩ resistor to GND or to 5 V.</p>
+  ${safetySvg()}
+  <h2>Power-fail divider (10 kΩ + 2.7 kΩ)</h2>
+  ${dividerSvg()}
+  <h2><span class="num">5</span>Edge headers: what each pin carries</h2>
+  <div class="grid2">
+    <table>
+      <tr><th>TO PI header</th><th>goes to Pi pin</th></tr>
+      <tr><td><span class="tag" style="background:${COL.stepA}">STEP A</span></td><td class="m">29</td></tr>
+      <tr><td><span class="tag" style="background:${COL.dirA}">DIR A</span></td><td class="m">31</td></tr>
+      <tr><td><span class="tag" style="background:${COL.stepB}">STEP B</span></td><td class="m">36</td></tr>
+      <tr><td><span class="tag" style="background:${COL.dirB}">DIR B</span></td><td class="m">38</td></tr>
+      <tr><td><span class="tag" style="background:${COL.hb}">HB</span> heartbeat in</td><td class="m">37</td></tr>
+      <tr><td><span class="tag" style="background:${COL.enr}">EN-REQ</span> in</td><td class="m">40</td></tr>
+      <tr><td><span class="tag" style="background:${COL.pf}">PF</span> power-fail</td><td class="m">7</td></tr>
+      <tr><td><span class="tag" style="background:${COL.v33}">3V3 IN</span> → 3.3 V rail</td><td class="m">17</td></tr>
+      <tr><td><span class="tag" style="background:${COL.v33}">3V3 OUT</span> (from rail)</td><td class="m">to HX710B B VCC</td></tr>
+      <tr><td><span class="tag" style="background:#111">GND</span></td><td class="m">14</td></tr>
+    </table>
+    <table>
+      <tr><th>TO ARDUINO header</th><th>goes to Arduino</th></tr>
+      <tr><td><span class="tag" style="background:${COL.hb}">HB out</span></td><td class="m">D2</td></tr>
+      <tr><td><span class="tag" style="background:${COL.enr}">EN-REQ out</span></td><td class="m">D3</td></tr>
+      <tr><td><span class="tag" style="background:${COL.en}">EN</span> (both A4988)</td><td class="m">D8</td></tr>
+      <tr><td><span class="tag" style="background:${COL.v5}">5 V</span> (pull-up only)</td><td class="m">5V</td></tr>
+      <tr><td><span class="tag" style="background:#111">GND</span></td><td class="m">GND</td></tr>
+      <tr><th style="padding-top:3mm">Other headers</th><th style="padding-top:3mm"></th></tr>
+      <tr><td>MOTOR A, 4 pins</td><td class="m">stepper A coils</td></tr>
+      <tr><td>MOTOR B, 4 pins</td><td class="m">stepper B coils</td></tr>
+      <tr><td>12 V IN, screw terminal</td><td class="m">12 V adapter</td></tr>
+    </table>
+  </div>
+  <div class="ok"><b>Why HX710B B takes 3.3 V from the board:</b> the Pi has only two 3.3 V pins. Pin 1 feeds sensor A, pin 17 feeds the board, and the board passes 3.3 V on to sensor B.</div>
+`));
+pages.push(page(7, 'the Raspberry Pi header: every wire', `
+  <h2>Raspberry Pi 40-pin header</h2>
+  <div style="display:grid;grid-template-columns:52mm 1fr;gap:5mm;align-items:center">
+    <div>${piOrientSvg()}</div>
+    <p>Hold the Pi with the USB and Ethernet ports at the bottom: the header is on the right edge and the drawing below matches it pin for pin. <b>Coloured pins get a wire</b>; grey pins stay empty. Female–female jumpers everywhere.</p>
+  </div>
+  ${piHeaderSvg()}
+`));
+pages.push(page(8, 'sensors and the Arduino', `
+  <h2>Pressure sensors: 2 × HX710B → Pi</h2>
+  <p>Female–female jumpers, straight from the module to the Pi. <b>3.3 V only</b> (pin 1 or the board 3V3 OUT), never 5 V.</p>
+  ${hxSvg()}
+  <div class="warn"><b>Keep liquid out:</b> the sensor is for dry air only. The 15 cm air stub from the stopcock goes onto the metal nozzle; water must never reach it.</div>
+  <h2>Arduino Uno: safety supervisor</h2>
+  ${arduinoSvg()}
+  <p>The Arduino cuts the steppers (EN line high) if the Pi stops toggling the heartbeat for more than 300 ms, and sounds the buzzer. Either buzzer type works (with or without a built-in oscillator).</p>
+`));
+pages.push(page(9, 'clamp motors and final checks', `
+  <h2>L298N H-bridge → 2 clamp motors</h2>
+  ${l298Svg()}
+  <ul style="font-size:9.4pt">
+    <li>Leave the <b>ENA and ENB jumpers on</b>. Leave the <b>5V jumper</b> (near the terminal) on. Nothing goes into the 5V screw.</li>
+    <li>If a clamp turns the wrong way (it should close on IN1 / IN3 high), swap that motor's two wires at the screw terminal.</li>
+    <li><b>Different board?</b> (L9110S, MX1508, TB6612): same idea. Inputs to the same Pi pins, motor power 5 to 6 V, GND joined to the Pi.</li>
+  </ul>
+  <h2>Checklist before the first power-on</h2>
+  <div class="box">
+    <ul class="chk">
+      <li>Meter in continuity mode: <b>no beep</b> between +12 V rail and GND rail, and between 3.3 V rail and GND rail.</li>
+      <li>Both 100 µF capacitors: stripe on GND.</li>
+      <li>MS1, MS2, MS3 on 3.3 V; RST bridged to SLP; on both sockets.</li>
+      <li>No wire on Pi pin 2 or 4 (5 V).</li>
+      <li>Power-fail pin: 12 V on, Pi wire unplugged, meter shows 2.4 to 2.9 V. Only then plug it into pin 7.</li>
+      <li>A4988 current set (page 3) with the stepper unplugged; then plug the stepper in with 12 V <b>off</b>.</li>
+      <li>Arduino flashed; with the Pi off, its pin-13 LED stays off and the motors cannot move.</li>
+      <li>TT motors on the battery, never on 12 V.</li>
+      <li>All grounds joined: board GND rail, Arduino GND, Pi pins 6, 9, 14, 20, battery minus.</li>
+    </ul>
+  </div>
+  <h2>Power-on order</h2>
+  <ol>
+    <li>Arduino (USB) → 2. Pi → 3. 12 V adapter → 4. battery. Off in the reverse order.</li>
+    <li>First test: <span class="m">./hxbench -n 50</span> for the sensors, then <span class="m">./clamp</span> for the clamps, then one slow stepper move.</li>
+  </ol>
+`));
+document.getElementById('doc').innerHTML = pages.join('');
+</script>
+</body>
+</html>

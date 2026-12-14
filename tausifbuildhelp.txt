@@ -1,0 +1,294 @@
+EDDY - BUILD REFERENCE FOR DRAWINGS (3D, isometric, exploded views)
+====================================================================
+
+Eddy is a two-channel syringe pump rig for neonatal infusion safety research.
+A Raspberry Pi 4 running QNX drives two syringe pumps (channel A and channel B),
+reads a pressure sensor on each line, and an Arduino Uno acts as an independent
+safety supervisor that can cut the motors.
+
+Use the part names in this file as the labels in your drawings, so the drawings
+match the wiring guide, the CAD files and the software.
+
+Units: millimetres. "As built" = what is on the table now, where it differs
+from the original design.
+
+Where to look in the repo
+  hardware/cad/renders/assembly_iso.png, assembly_side.png    assembled pump (CAD)
+  hardware/cad/renders/carriage_detail.png, end_block_detail.png
+  hardware/cad/renders/parts/*.png                            one image per printed part
+  hardware/cad/stl/*.stl                                      printed parts, open in any 3D tool
+  hardware/cad/README.md                                      assembly steps, hardware list
+  hardware/cad/fit_report.txt                                 key clearances and positions
+  hardware/wiring/eddy-wiring-steps.pdf                       every wire, step by step
+  hardware/wiring/eddy-soldering-guide.pdf
+
+
+1. OVERALL LAYOUT
+-----------------
+
+Everything mechanical sits on one plywood board. The electronics sit beside it.
+
+  Base board     plywood, 450 long x 180 wide x 20 thick
+  Channels       two identical pump channels, running along the 450 mm length,
+                 parallel, about 100 mm apart (centre to centre); 95 also works
+  Motor end      motors about 10 mm from one short end of the board
+  Syringe end    the syringe tips are about 325 mm from the back of the motor;
+                 the remaining ~115 mm at that end holds the stopcocks, the
+                 pressure sensors and the two clamp motors with their walls
+
+Coordinate system used in the CAD (good for your views too), per channel:
+  X = along the lead screw. X = 0 at the motor face, + X towards the syringe nozzle
+  Y = across the board
+  Z = up from the top of the plywood (Z = 0)
+
+Key heights and offsets (from build_parts.py):
+  Lead screw axis height                    Z = 28
+  Guide rod                                 34 mm from the lead screw, across Y
+  Syringe axis                              Y = 17 from the lead screw
+  Syringe axis height: 10 mL                Z = 59.0
+                       20 mL                Z = 62.9
+                       50 mL                Z = 67.7
+  End block inner face                      X = 190
+  End block thickness (along X)             17
+  Carriage travel                           X = 38.5 to 156.0 (117.5 mm)
+
+Suggested drawings:
+  - Isometric of the whole rig (board, both channels, fluid path, electronics beside it)
+  - Exploded view of ONE pump channel (section 3)
+  - Exploded view of the syringe seat (end block + spacer + syringe + retainer)
+  - Clamp detail (TT motor + cam + tube + wall)
+  - Electronics block diagram (section 6) and a top view of the electronics
+  - Fluid path schematic (section 5)
+
+
+2. PRINTED PARTS (PLA, from hardware/cad/stl)
+---------------------------------------------
+
+Per rig: 2 of each listed below (one per channel), except the optional ones.
+
+motor_mount     38 x 72 x 54. L-shaped plate. The NEMA17 bolts to its flat side
+                (4 x M3 in counterbores, 31 mm square bolt pattern, 23 mm hole
+                for the motor boss). A foot screws to the plywood. The guide rod
+                also passes through it.
+
+end_block       47 x 68 x 78. Upright block at the syringe end. Has:
+                - a 90 degree V on top that the syringe barrel rests in
+                  (fits 10, 20 and 50 mL)
+                - a flange slot (3.2 mm wide) that holds the syringe's finger flange
+                - a pocket for the F688ZZ bearing (the lead screw end runs in it)
+                - a hole for the guide rod
+                - a foot that screws to the plywood
+
+carriage        24 x 58 x 72. Tall plate that rides along the lead screw. Has:
+                - two M8 nut pockets (the lead screw nuts, one from each side)
+                - a sliding hole on the guide rod (stops it turning)
+                - a push face that pushes the syringe plunger
+                - two pilot holes for the retainer screws
+
+retainer_20ml   U-shaped plate, slot 21.5 wide. Screws to the carriage and traps
+                the plunger's thumb-press, so the plunger cannot be pulled or
+                siphoned forward (anti-siphon). Gap 1.4 mm.
+retainer_10ml   same for 10 mL, slot 16.8, gap 1.6 mm
+retainer_50ml   same for 50 mL, slot 29 (OPTIONAL, only if 50 mL syringes are used)
+
+spacer_20ml     1.2 mm thin U-plate. Drops into the end block's flange slot
+                behind the 20 mL flange to take up the free play.
+spacer_10ml     same, 1.6 mm, for 10 mL. 50 mL needs no spacer.
+
+clamp_cam       24 mm off-centre disc with a raised hub. Fits on a TT gear motor
+                shaft (double-D hole 5.6 / 3.85 mm). Offset 5 mm: reaches 7 mm
+                from the shaft on its low side and 17 mm on its high side
+                (10 mm throw). Turning it pinches the IV tube shut against a wall.
+
+
+3. ONE PUMP CHANNEL - EXPLODED VIEW ORDER
+-----------------------------------------
+
+Along the X axis, from the motor end to the syringe end:
+
+  1. NEMA17 stepper motor (17HS4401S)
+     42.3 x 42.3 body, 40 long, 22 mm boss, 5 mm shaft 24 long
+  2. 4 x M3 x 10 socket head screws (through the mount into the motor face)
+  3. motor_mount
+  4. Rigid coupler 5 to 8 mm (cylinder 14 dia x 25 long, set screws)
+     on the motor shaft, about 3.5 mm from the plate
+  5. Lead screw: M8 threaded rod, 197 mm as cut (design 202).
+     Its end goes 10 mm into the coupler.
+  6. Two M8 nuts, pressed into the carriage's hex pockets
+     (one from each side); the lead screw threads through them
+  7. carriage
+  8. retainer (size to match the syringe), 2 x M3 x 10 into the carriage arm
+  9. Syringe plunger: thumb-press sits in the retainer gap, against the carriage push face
+ 10. Syringe barrel: rests in the end block's V; its finger flange sits in the flange slot
+ 11. spacer (in the flange slot, behind the flange, carriage side)
+ 12. end_block
+ 13. F688ZZ flanged bearing (8 x 16 x 5, flange 18 dia), pressed into the
+     end block's outer face, flange outwards. The lead screw passes through it.
+ 14. On the outside of the bearing: M8 washer, M8 nut, M8 lock nut
+     (takes the pushing load; the screw still turns freely)
+
+Guide rod: a second M8 threaded rod, 233 mm as cut (design 227), parallel to
+the lead screw. It passes through the motor_mount, the carriage (sliding) and the
+end_block. A washer and nut on both sides of the motor_mount and of the end_block.
+It sticks out about 5 mm past the outer nut at each end.
+
+Feet: motor_mount and end_block are each screwed to the plywood with pan-head
+wood screws, about 4 x 16 mm (2 per foot, 4 per channel).
+
+Motion: the motor turns the lead screw, and the carriage (held straight by the
+guide rod) moves along X, pushing the plunger into the barrel.
+  Lead 1.25 mm per turn; 200 steps x 16 microsteps per turn
+  20 mL syringe: 62 mm scale length = 3.1 mm per mL
+
+Bought hardware per channel:
+  1 x NEMA17, 1 x coupler, 2 rods, 1 x F688ZZ, 7 x M8 nut, 1 x M8 lock nut,
+  5 x M8 washer, 6 x M3 x 10, 4 wood screws.
+
+
+4. CLAMPS (automatic tube pinch, one per channel)
+-------------------------------------------------
+
+Each clamp is a TT gear motor turning a clamp_cam next to the tube, with a small
+wooden block (the "wall") on the other side of the tube.
+  - The cam's flat disc side faces the motor; the hub is away from it.
+  - An M2 x 8 screw (or the TT wheel screw) holds the cam on the shaft.
+  - Motor fixed to the board downstream of the pressure sensor, with hot glue or zip ties.
+  - Wall: about 19 mm from the shaft centre (tube squeezed flat on the cam's high side).
+  - Low side of the cam = tube open; high side = tube pinched shut.
+
+Clamp motors:
+  Blue TT motor     metal gearbox, 1:90, dual shaft, 3 to 6 V, about 110 RPM
+                    (the stronger one: goes on the 10 mL channel for the main trials)
+  Yellow TT motor   plastic gearbox, 3 to 6 V
+  Typical TT size: about 70 x 22.5 x 18.8 including the motor. Measure the real ones.
+
+Both clamp motors are powered by a separate 5 to 6 V battery pack, never by the 12 V rail.
+
+As built: the A/B clamp naming was found swapped on the rig and was fixed in
+software. Clamp A is now driven from the L298N IN3/IN4 inputs (Pi pins 32 and 33)
+and clamp B from IN1/IN2 (Pi pins 15 and 22). Check which physical motor sits on
+which line before labelling the drawing.
+
+
+5. FLUID PATH
+-------------
+
+Per channel, from the pump outwards:
+
+  syringe (Luer-lock; 20 mL or 10 mL used, JMI brand; 50 mL optional)
+   -> extension line (medical, about 100 to 150 cm)
+   -> 3-way stopcock (with extension)
+   -> pressure T: a side branch with a 10 cm or longer air stub of 4 mm aquarium
+      tube going to the pressure sensor (the sensor measures air; keep liquid out
+      of it)
+   -> past the clamp (the cam pinches the line here)
+
+Then both channels join a shared line, which runs to an outlet into a cup on a
+kitchen or jewellery scale (to weigh what was delivered).
+
+Tubing: medical extension lines for the drug, carrier and shared lines.
+4 mm aquarium tube only for the sensor air stubs and short soft sections at the clamps.
+Food colouring (two colours) shows the two drugs.
+
+
+6. ELECTRONICS (sit beside the board)
+-------------------------------------
+
+Module sizes below are typical. Measure the real boards before modelling.
+
+Raspberry Pi 4 Model B         85 x 56. Runs QNX 8; the main controller.
+                               40-pin GPIO header. Powered from USB-C.
+                               Laptop link over the phone hotspot (SSH).
+
+Arduino Uno R3                 68.6 x 53.4. Independent safety supervisor.
+                               Watches the Pi's heartbeat and can switch both
+                               motor drivers off. Drives the buzzer.
+
+Driver Board A, Driver Board B A4988 stepper driver modules, about 20 x 15, 2 x 8 pins,
+                               small heatsink and a Vref screw (current setting).
+                               One per NEMA17. Both plug into the half-size breadboard
+                               (columns 3-10 and 14-21).
+
+Half-size breadboard           about 82 x 55, 30 columns, rows a-j, two + and two - rails.
+                               Top + rail = 3.3 V logic, bottom + rail = 12 V motor power.
+                               Holds both A4988s, their capacitors and the resistors.
+
+L298N motor driver module      about 43 x 43 x 27, with heatsink and screw terminals.
+                               Drives the two clamp TT motors (OUT1/OUT2, OUT3/OUT4).
+
+Pressure sensor A, B           HX710B ADC module with an MPS20N0040D pressure sensor
+                               and a nozzle for the air tube. Small green board,
+                               4 pins (VCC, GND, SCK, OUT).
+                               As built: sensor B is broken and unplugged.
+
+12 V 2 A adapter               with a DC barrel pigtail (screw terminals).
+                               Motor power for both A4988s (bottom + rail).
+
+Battery pack                   power for the clamp motors through the L298N.
+
+Small parts on the breadboard:
+  2 x 100 uF electrolytic       one across each driver's motor supply (VMOT to GND)
+  10 kOhm resistors             EN pull-up, heartbeat pull-down, enable-request pull-down,
+                                and the top of the power-fail divider
+  3 x 1 kOhm in series          bottom of the power-fail divider (as built; the
+                                design used one 2.7 kOhm)
+  Active buzzer                 on Arduino pin 9
+  Jumper wires (M-M, F-F)       no soldered harness; joints taped or hot-glued
+
+Main connections (full list: hardware/wiring/eddy-wiring-steps.pdf):
+
+  Pi -> Driver Board A      STEP pin 29 (GPIO5), DIR pin 31 (GPIO6)
+  Pi -> Driver Board B      STEP pin 36 (GPIO16), DIR pin 38 (GPIO20)
+  Pi -> Arduino             heartbeat pin 37 (GPIO26) -> Arduino D2
+                            enable request pin 40 (GPIO21) -> Arduino D3
+                            Eddy alarm pin 12 (GPIO18) -> d26, Arduino D4 -> e26
+                            (10k pull-down c26 -> top - rail, wiring guide part 7)
+  Arduino -> buzzer         Arduino D9
+  Arduino -> both A4988 EN  Arduino D8 (shared EN line; HIGH = motors off)
+  Pi -> L298N               clamp inputs on pins 15, 22, 32, 33
+  Pi <- sensor A            SCK pin 16 (GPIO23), OUT pin 18 (GPIO24), 3.3 V pin 1, GND pin 6
+  Pi <- sensor B            SCK pin 11 (GPIO17), OUT pin 13 (GPIO27), 3.3 V rail, GND pin 9
+  Pi <- power-fail sense    pin 7 (GPIO4), from a divider on the 12 V rail
+                            (12 V present = mains OK)
+  Stepper A cable           j5-j8 (coil pair 1 in j5/j6, pair 2 in j7/j8)
+  Stepper B cable           j16-j19
+  Grounds                   Pi, Arduino, breadboard rails and L298N all share ground
+
+As-built additions not in the wiring PDF:
+  - Wake jumpers: a5 (Driver Board A SLP) and a16 (Driver Board B SLP) to the
+    top + rail (3.3 V). These A4988 clones have no on-board pull-up.
+  - Vref (current) screws raised from 0.38 V towards about 0.5 V, so the motors turn under load.
+
+Safety chain for a block diagram:
+  Pi guardian -> heartbeat + enable request -> Arduino supervisor -> A4988 EN -> motors.
+  If the Pi's heartbeat stops for 300 ms, the Arduino switches both drivers off
+  and sounds the buzzer.
+
+
+7. NAME LIST FOR LABELS
+-----------------------
+
+  Pump channel A / Pump channel B
+  NEMA17 stepper motor (17HS4401S)
+  motor_mount, end_block, carriage, retainer_20ml / retainer_10ml / retainer_50ml,
+  spacer_20ml / spacer_10ml, clamp_cam
+  Rigid coupler 5-8 mm
+  Lead screw (M8 threaded rod, 197 mm)
+  Guide rod (M8 threaded rod, 233 mm)
+  F688ZZ flanged bearing
+  M8 nut, M8 lock nut, M8 washer, M3 x 10 socket screw, wood screw 4 x 16
+  Plywood base board 450 x 180 x 20
+  Syringe (20 mL / 10 mL Luer-lock)
+  Extension line, 3-way stopcock, pressure T, air stub
+  Pressure sensor A / B (HX710B + MPS20N0040D)
+  Clamp A / Clamp B (TT gear motor + clamp_cam + wall)
+  Raspberry Pi 4 (QNX controller)
+  Arduino Uno (safety supervisor)
+  Driver Board A / Driver Board B (A4988)
+  L298N clamp driver
+  Half-size breadboard
+  12 V 2 A adapter, clamp battery pack
+  Buzzer
+  Outlet cup on a scale
+
+Questions about the build: ask Shawki.
