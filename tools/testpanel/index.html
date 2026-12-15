@@ -126,7 +126,7 @@
 <header>
   <h1><b>Eddy</b> · Bench &amp; Calibration</h1>
   <span class="pill" title="SSH link to the Raspberry Pi"><span class="dot" id="linkDot"></span><span id="linkTxt">connecting…</span></span>
-  <span class="pill" title="Eddy processes on the Pi"><span class="dot" id="procDot"></span><span id="procTxt">—</span></span>
+  <span class="pill" title="Eddy processes on the Pi"><span class="dot" id="procDot"></span><span id="procTxt">·</span></span>
   <button id="stopEddy" class="warn" hidden title="The dashboard's Live pump started the Eddy software, which owns the motors, sensors and clamps. Stop it to test here.">Stop Eddy for bench tests</button>
   <span class="grow"></span>
   <span class="row"><span class="dim">Arduino USB</span><select id="port"></select><button id="serialBtn">Listen</button></span>
@@ -163,12 +163,12 @@
 
   <!-- PRESSURE -->
   <section class="card" id="cPress" data-need="bench">
-    <h2>Pressure sensors <span class="tag dim" id="pressSrc">—</span></h2>
+    <h2>Pressure sensors <span class="tag dim" id="pressSrc">·</span></h2>
     <div class="gate"><div>The <b>Eddy software</b> is running (dashboard Live pump).<br>Press <b>Stop Eddy for bench tests</b> at the top to use this.</div></div>
     <div class="readouts">
-      <div class="readout"><div class="u ca">Sensor A</div><div class="v" id="pA">—</div><div class="u mono" id="rA">raw —</div>
+      <div class="readout"><div class="u ca">Sensor A</div><div class="v" id="pA">·</div><div class="u mono" id="rA">raw ·</div>
         <div class="cal"><span class="dim" title="counts per mmHg">k</span><input type="number" id="kA" step="any" title="Sensor A scale: raw counts per mmHg. Saved to the Pi for the Eddy software."><button data-zero="A" title="Take sensor A's current reading as 0 mmHg">Zero</button></div></div>
-      <div class="readout"><div class="u cb">Sensor B</div><div class="v" id="pB">—</div><div class="u mono" id="rB">raw —</div>
+      <div class="readout"><div class="u cb">Sensor B</div><div class="v" id="pB">·</div><div class="u mono" id="rB">raw ·</div>
         <div class="cal"><span class="dim" title="counts per mmHg">k</span><input type="number" id="kB" step="any" title="Sensor B scale: raw counts per mmHg. Saved to the Pi for the Eddy software."><button data-zero="B" title="Take sensor B's current reading as 0 mmHg">Zero</button></div></div>
     </div>
     <div class="fld" data-key="thr" data-label="Blockage alarm" data-min="10" data-max="300" data-hmin="5" data-hmax="300" data-step="5" data-val="50" data-unit="mmHg" title="Eddy stops a pump and sounds the alarm when its line pressure reaches this. Normal running on this rig is under about 5 mmHg."></div>
@@ -178,7 +178,7 @@
 
   <!-- CLAMPS -->
   <section class="card" id="cClamps" data-need="bench">
-    <h2>Tube clamps <span class="tag dim" id="clampVia">—</span></h2>
+    <h2>Tube clamps <span class="tag dim" id="clampVia">·</span></h2>
     <div class="gate"><div>The <b>Eddy software</b> is running (dashboard Live pump).<br>Press <b>Stop Eddy for bench tests</b> at the top to use this.</div></div>
     <div class="clampgrid">
       <span class="ca">A</span><button class="warn" data-clamp="A" data-close="1">Close (pinch)</button><button data-clamp="A" data-close="0">Open (release)</button>
@@ -195,7 +195,7 @@
   <section class="card" id="cSafety" data-need="bench">
     <h2>Arduino safety &amp; power</h2>
     <div class="gate"><div>The <b>Eddy software</b> is running (dashboard Live pump).<br>Press <b>Stop Eddy for bench tests</b> at the top to use this.</div></div>
-    <div class="power"><span class="dot" id="pwrDot"></span><span class="big" id="pwrTxt">—</span><span class="dim" id="pwrSub">12 V adapter sense (GPIO4)</span></div>
+    <div class="power"><span class="dot" id="pwrDot"></span><span class="big" id="pwrTxt">·</span><span class="dim" id="pwrSub">12 V adapter sense (GPIO4)</span></div>
     <div class="fld" data-key="enMs" data-label="Enable time" data-min="500" data-max="10000" data-hmin="100" data-hmax="30000" data-step="100" data-val="2000" data-unit="ms" data-need="bench"></div>
     <div class="fld" data-key="beepMs" data-label="Beep time" data-min="1000" data-max="10000" data-hmin="500" data-hmax="30000" data-step="500" data-val="3000" data-unit="ms" data-need="bench"></div>
     <div class="g2">
@@ -284,8 +284,8 @@ function applyGates() {
   for (const el of $$('#cClamps .fld input')) el.disabled = !S.connected || S.mode !== 'bench';
   $('#stopEddy').hidden = !(S.connected && S.mode === 'eddy');
   $('#stopEddy').disabled = busy;
-  $('#clampVia').textContent = S.mode === 'bench' ? 'direct drive' : '—';
-  $('#pressSrc').textContent = S.mode === 'bench' ? 'direct read, 10 per second' : '—';
+  $('#clampVia').textContent = S.mode === 'bench' ? 'direct drive' : '·';
+  $('#pressSrc').textContent = S.mode === 'bench' ? 'direct read, 10 per second' : '·';
   for (const z of $$('[data-zero]')) z.disabled = S.mode !== 'bench';
 }
 
@@ -381,7 +381,7 @@ for (const b of $$('[data-zero]')) b.onclick = () => {
 const toMmHg = (raw, c) => (raw == null ? null : (raw - (S.zero[c] ?? raw)) / kOf(c));
 function setReadout(c, mmhg, raw) {
   $('#p' + c).innerHTML = mmhg == null ? '<span class="dim">no sensor</span>' : `${mmhg.toFixed(1)}<span class="u"> mmHg</span>`;
-  $('#r' + c).textContent = raw === undefined ? 'raw — (Eddy mode)' : raw == null ? 'raw: no reading' : `raw ${raw.toLocaleString()}${S.zero[c] == null ? ' · not zeroed' : ''}`;
+  $('#r' + c).textContent = raw === undefined ? 'raw: not read (Eddy mode)' : raw == null ? 'raw: no reading' : `raw ${raw.toLocaleString()}${S.zero[c] == null ? ' · not zeroed' : ''}`;
 }
 function pushPressure(a, b, ra, rb) {
   S.hist.push({ a, b, ra, rb, t: Date.now() });

@@ -2,8 +2,9 @@
 # or qnxsdp-env.bat (cmd):
 #   make -C qnx                # Raspberry Pi 4 (aarch64le)
 #   make -C qnx ARCH=x86_64    # QEMU / VMware virtual target
-# Outputs go to build/qnx-<arch>/: hxbench, eddysim (simulator process) and
-# the core unit tests (test_*), all built with the same -Werror as the host.
+# Outputs go to build/qnx-<arch>/: the Eddy processes, the bench tools (hxbench,
+# hxdiag, bench, jog), eddysim and the core unit tests (test_*), all built with
+# the same -Werror as the host.
 ARCH    ?= aarch64le
 QCC     ?= qcc
 CFLAGS  ?= -V gcc_nto$(ARCH) -std=gnu11 -O2 -Wall -Wextra -Werror
@@ -14,7 +15,7 @@ CORE_H   := $(wildcard $(CORE)/*.h)
 TESTS    := $(patsubst ../tests/%.c,$(OUT)/%,$(filter-out ../tests/test_supervisor.c,$(wildcard ../tests/test_*.c)))
 
 .PHONY: all clean tests procs
-PROCS := $(OUT)/simrig $(OUT)/press_rm $(OUT)/doser $(OUT)/guardian $(OUT)/bridge $(OUT)/eddyctl $(OUT)/eddy_super $(OUT)/eddy_ham $(OUT)/clamp $(OUT)/jog $(OUT)/bench
+PROCS := $(OUT)/simrig $(OUT)/press_rm $(OUT)/doser $(OUT)/guardian $(OUT)/bridge $(OUT)/eddyctl $(OUT)/eddy_super $(OUT)/eddy_ham $(OUT)/clamp $(OUT)/jog $(OUT)/bench $(OUT)/hxdiag
 all: $(OUT)/hxbench $(OUT)/eddysim $(TESTS) $(PROCS)
 tests: $(TESTS)
 procs: $(PROCS)
@@ -65,6 +66,9 @@ $(OUT)/jog: ../src/qnx/jog.c $(CORE)/config.h $(GPIO) ../src/qnx/ipc.h | $(OUT)
 
 $(OUT)/bench: ../src/qnx/bench.c $(CORE)/config.h $(GPIO) $(CORE)/hx710b.c ../src/qnx/ipc.h | $(OUT)
 	$(QCC) $(CFLAGS) -o $@ ../src/qnx/bench.c $(GPIO) $(CORE)/hx710b.c -lm
+
+$(OUT)/hxdiag: ../src/qnx/hxdiag.c $(GPIO) | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ ../src/qnx/hxdiag.c $(GPIO)
 
 clean:
 	rm -rf $(OUT)
