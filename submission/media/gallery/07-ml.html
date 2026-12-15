@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="g.css"><style>
+.st{display:flex;gap:0;align-items:stretch}
+.s{flex:1;padding:34px 30px;min-height:380px}
+.s .n{font:600 17px Inter;letter-spacing:.14em;color:#2563EB}.s h2{font:700 34px Inter;margin:6px 0 12px}.s p{font-size:24px;line-height:1.4;color:#44403C}
+.ar{width:46px;display:flex;align-items:center;justify-content:center;font:700 26px Inter;color:#444}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:34px}
+.big div{background:#0A0A0A;color:#fff;border-radius:18px;padding:36px 34px}
+.big b{display:block;font:800 92px/1 Inter;color:#60A5FA}.big span{font-size:24px;display:block;margin-top:10px}
+</style></head><body>
+<div class="kick">Machine learning, trained by us</div>
+<h1>A blockage detector that tells a jolt from a blockage.</h1>
+<div class="st">
+ <div class="card s"><div class="n">1 DATA</div><h2>Our own dataset</h2><p>The real guardian code runs against our rig simulator, with the jolts, bumps and drift we saw on the bench.</p></div><div class="ar">&rarr;</div>
+ <div class="card s"><div class="n">2 TRAIN</div><h2>200 trees</h2><p>Gradient-boosted trees on 13 causal pressure features, 4,000 training runs.</p></div><div class="ar">&rarr;</div>
+ <div class="card s"><div class="n">3 TEST</div><h2>1,000 unseen runs</h2><p>Threshold chosen for at most 1% false-alarm runs, then tested on runs it never saw.</p></div><div class="ar">&rarr;</div>
+ <div class="card s"><div class="n">4 SHIP</div><h2>C on QNX</h2><p>Exported to plain C, verified on 2,700 rows, runs in the QNX guardian every second.</p></div>
+</div>
+<div class="big"><div><b>0.992</b><span>AUC on unseen runs</span></div><div><b>94.9%</b><span>of blockages caught</span></div><div><b>0.5%</b><span>runs with a false alarm</span></div><div><b>31 s</b><span>block to alarm, on QNX</span></div></div>
+<div class="foot">Held-out simulated runs (tools/ml/train.py). 2xSD baseline: 79.8% caught, 11.7% false-alarm runs.</div>
+</body></html>

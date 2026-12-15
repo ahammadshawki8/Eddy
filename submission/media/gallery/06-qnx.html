@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="g.css"><style>
+.row{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;margin-bottom:22px}
+.a{background:#fff;border:2px solid #E7E5E4;border-radius:14px;padding:26px 30px;font-size:29px}
+.b{background:#EAF2FF;border-radius:14px;padding:26px 30px;font:500 26px 'JetBrains Mono';color:#1D4ED8}
+.ar{text-align:center;font:700 26px Inter;color:#444}
+.hd{display:grid;grid-template-columns:1fr 70px 1fr;font:600 18px Inter;letter-spacing:.14em;color:#78716C;margin-bottom:12px}
+.bar{position:absolute;left:80px;right:80px;bottom:60px;background:#0A0A0A;color:#fff;border-radius:18px;padding:24px 36px;font-size:26px}
+</style></head><body>
+<div class="kick">QNX is the heart of Eddy</div>
+<h1>Every safety promise is kept by a QNX mechanism.</h1>
+<div class="hd"><span>EDDY'S PROMISE</span><span></span><span>QNX MECHANISM</span></div>
+<div class="row"><div class="a">Motors obey only the safety logic</div><div class="ar">&rarr;</div><div class="b">MsgSend: guardian to doser only</div></div>
+<div class="row"><div class="a">The network can never move a motor</div><div class="ar">&rarr;</div><div class="b">secpol, enforced at boot</div></div>
+<div class="row"><div class="a">Dosing is never late</div><div class="ar">&rarr;</div><div class="b">SCHED_FIFO + SCHED_SPORADIC</div></div>
+<div class="row"><div class="a">A crash is a hiccup, not an outage</div><div class="ar">&rarr;</div><div class="b">HAM restart + fsync journal</div></div>
+<div class="row"><div class="a">A sensor fault is seen, not missed</div><div class="ar">&rarr;</div><div class="b">resmgr: /dev/eddy/press0, press1</div></div>
+<div class="row"><div class="a">Pressure is read precisely</div><div class="ar">&rarr;</div><div class="b">mmap_device_memory, ClockCycles</div></div>
+<div class="bar">Take QNX away and none of these hold. That is why Eddy is built on QNX 8.0.</div>
+</body></html>
