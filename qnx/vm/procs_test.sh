@@ -48,17 +48,17 @@ sed -n '1,$p' $W > $W.before
 $B/eddyctl cmd '{"c":"occlude","ch":"A","on":true}'
 T0=$(date +%s)
 n=0
-until sed -n '/occlude on/,$p' $W | grep -Eq '"kind":"ALARM","ch":"A","alarms":\[[^]]*(RESIDUAL|THRESHOLD|HARD_LIMIT|SD2)' || [ $n -ge 48 ]; do sleep 5; n=$((n+1)); done
-say "time from block to occlusion alarm: about $(( $(date +%s) - T0 )) s (prime was interrupted twice, so the residual detector waits for the line to settle first)"
-if grep -Eq '"kind":"ALARM","ch":"A","alarms":\[[^]]*(RESIDUAL|THRESHOLD|HARD_LIMIT|SD2)' $W.before; then
+until sed -n '/occlude on/,$p' $W | grep -Eq '"kind":"ALARM","ch":"A","alarms":\[[^]]*(RESIDUAL|THRESHOLD|HARD_LIMIT|SD2|ML)' || [ $n -ge 48 ]; do sleep 5; n=$((n+1)); done
+say "time from block to occlusion alarm: about $(( $(date +%s) - T0 )) s (prime was interrupted twice, so the residual detector waits for the line to settle; the ML detector usually alarms first)"
+if grep -Eq '"kind":"ALARM","ch":"A","alarms":\[[^]]*(RESIDUAL|THRESHOLD|HARD_LIMIT|SD2|ML)' $W.before; then
     say "FAIL occlusion-type alarm before the line was blocked"; FAILED=1
 else
     say "PASS no occlusion alarm while the line was open"
 fi
 sed -n '/occlude on/,$p' $W > $W.after
-if grep -Eq '"kind":"ALARM","ch":"A","alarms":\[[^]]*(RESIDUAL|THRESHOLD|HARD_LIMIT|SD2)' $W.after; then
+if grep -Eq '"kind":"ALARM","ch":"A","alarms":\[[^]]*(RESIDUAL|THRESHOLD|HARD_LIMIT|SD2|ML)' $W.after; then
     say "PASS occlusion alarm on channel A after the block"
-    grep -m1 -E '"kind":"ALARM","ch":"A","alarms":\[[^]]*(RESIDUAL|THRESHOLD|HARD_LIMIT|SD2)' $W.after
+    grep -m1 -E '"kind":"ALARM","ch":"A","alarms":\[[^]]*(RESIDUAL|THRESHOLD|HARD_LIMIT|SD2|ML)' $W.after
 else
     say "FAIL no occlusion alarm after the block"; FAILED=1
 fi
