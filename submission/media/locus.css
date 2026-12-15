@@ -1,0 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
+*{margin:0;box-sizing:border-box}
+body{width:1800px;height:1200px;background:#FAFAF9;font-family:Inter,sans-serif;color:#0A0A0A;padding:76px 80px;position:relative}
+.kick{font:600 22px Inter;letter-spacing:.16em;color:#2563EB;text-transform:uppercase}
+h1{font:800 58px/1.1 Inter;letter-spacing:-.025em;margin:14px 0 44px}
+.mono{font-family:'JetBrains Mono',monospace}

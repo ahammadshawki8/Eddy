@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="locus.css"><style>
+.g{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.c{background:#fff;border:2px solid #E7E5E4;border-radius:20px;padding:30px 34px}
+.c h2{font:700 30px Inter}.c .s{font-size:18px;color:#78716C;margin:6px 0 26px}
+.rate{font:600 19px Inter;color:#57534E;margin:18px 0 8px}
+.row{display:flex;align-items:center;gap:14px;margin:7px 0}
+.lab{width:150px;font-size:18px;color:#44403C}
+.trk{flex:1;height:30px;background:#F4F4F2;border-radius:8px;position:relative;overflow:hidden}
+.fill{height:100%;border-radius:8px}
+.v{width:120px;font:600 19px 'JetBrains Mono';text-align:right}
+.e{background:#2563EB}.k{background:#A8A29E}.t{background:#D6D3D1}
+.none{background:repeating-linear-gradient(45deg,#E7E5E4 0 8px,#F4F4F2 8px 16px)}
+.leg{display:flex;gap:20px;font-size:17px;color:#57534E;margin-top:18px}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.foot{position:absolute;left:80px;bottom:44px;font-size:17px;color:#A8A29E}
+</style></head><body>
+<div class="kick">Results, simulated</div>
+<h1>Blockages caught in seconds, not tens of minutes.</h1>
+<div class="g">
+ <div class="c"><h2>Time to occlusion alarm</h2><div class="s">median of 10 simulated trials, 20 mL syringe (shorter is better)</div>
+  <div id="ta"></div>
+  <div class="leg"><span><i class="e"></i>Eddy (residual)</span><span><i class="k"></i>2xSD baseline</span><span><i class="none"></i>fixed threshold: no alarm</span></div></div>
+ <div class="c"><h2>1,000 held-out episodes</h2><div class="s">randomised lines with bench-like disturbances, about half blocked</div>
+  <div class="rate">Blockages caught</div><div id="cb"></div>
+  <div class="rate">Episodes with a false alarm (lower is better)</div><div id="fa"></div></div>
+</div>
+<div class="foot">Simulator results from the open repository (data/sim_trials.csv, tools/ml/train.py).</div>
+<script>
+function row(p,l,val,pct,cls,txt){p.insertAdjacentHTML('beforeend',`<div class="row"><div class="lab">${l}</div><div class="trk"><div class="fill ${cls}" style="width:${pct}%"></div></div><div class="v">${txt}</div></div>`)}
+const ta=document.getElementById('ta');
+for(const [r,e,k,t] of [['0.25 mL/h',40,60,null],['0.5 mL/h',23,43,null],['1 mL/h',14,38,3720]]){
+ ta.insertAdjacentHTML('beforeend',`<div class="rate">${r}</div>`);
+ row(ta,'Eddy',e,e/60*100*0.8,'e',e+' s'); row(ta,'2xSD',k,k/60*100*0.8,'k',k+' s');
+ t?row(ta,'Threshold',t,100,'t','62 min'):row(ta,'Threshold',0,100,'none','none');}
+const cb=document.getElementById('cb'),fa=document.getElementById('fa');
+for(const [l,c,f,cls] of [['ML (Eddy)',94.9,0.5,'e'],['2xSD',79.8,11.7,'k'],['Threshold 50',55.3,19.8,'t']]){row(cb,l,c,c,cls,c+'%');row(fa,l,f,f/20*100,cls,f+'%');}
+</script></body></html>

@@ -59,6 +59,9 @@ Eddy watches the whole line, not one syringe. Here is what the nurse sees.
 
 **3. Block the line, and Eddy catches it.** A motorised clamp on the rig pinches the tube shut. Pressure starts to rise. Five detectors watch every channel at once, and any one of them can stop the pump. The pump stops, backs the plunger off 0.05 mL so the trapped pressure does not reach the baby as a bolus when the line is cleared, and raises a standard alarm on screen and on the rig's own buzzer. One click silences both for two minutes; a new alarm sounds again at once.
 
+![A gear motor turns a printed cam that pinches the tube shut](https://ahammadshawki8.github.io/panaroma/files/1f71e745-7e20-4f31-897e-4de3e15e0996.gif)
+*A motorised clamp pinches the line, so every blockage test is repeatable and driven from the software.*
+
 **4. Pull the plug, and Eddy remembers.** Every state change is written to a journal with `fsync`. After a crash or a full power cut, both channels come back **PAUSED** with their delivered volume intact, and need one press of Resume. No silent restart at the wrong rate.
 
 **5. Read what happened.** After an alarm, Eddy writes a plain-English incident report from its black-box journal, then checks that every number in the report appears in the journal itself ([sample report](https://github.com/ahammadshawki8/Eddy/blob/main/docs/results/sample_incident_simulated.md)).
@@ -82,8 +85,8 @@ This is one end-to-end run of the full QNX process set on a QNX 8.0 virtual mach
 
 ## How we built it
 
-![Eddy on QNX: bridge, guardian and dosers linked by MsgSend, press_rm resource manager below, with HAM, secpol and the Arduino supervisor](https://ahammadshawki8.github.io/panaroma/files/aba4a0f0-66e3-4657-af5f-1e8276759c8c.png)
-*Small isolated QNX processes with one authority over the motors.*
+![Eddy on QNX in four stages: press_rm senses, the guardian decides, the dosers act, the bridge shows; QNX HAM restarts any process; secpol gives the bridge no right to reach a motor](https://ahammadshawki8.github.io/panaroma/files/a5f20b98-2d41-4b3a-bc4b-2171e5355e70.png)
+*Sense, decide, act, show: small isolated QNX processes with one authority over the motors.*
 
 All control logic lives in one portable C11 core with no OS headers. The same code runs in the QNX processes, in a host simulator and in 227 unit checks. Thin QNX processes wrap it, each with one job and only the rights that job needs.
 
@@ -110,8 +113,8 @@ All control logic lives in one portable C11 core with no OS headers. The same co
 
 The **learned line model** uses recursive least squares while the line primes to learn its compliance and offset. The **ML detector** was trained on thousands of randomised simulator episodes that include the disturbances we saw on our own bench: stepper start-up jolts, pauses and resumes, rate changes, syringe height steps, tube bumps and sensor drift. The data generator runs the real guardian code. The trained model is exported to plain C, and a unit test proves the C port matches Python on 2,700 rows. It runs inside the guardian on QNX once a second.
 
-![Simulated time to occlusion alarm at 0.25, 0.5 and 1 mL/h for Eddy, 2xSD and a fixed threshold](https://ahammadshawki8.github.io/panaroma/files/8b9aae65-d775-4e7c-b811-9f458b43fc15.png)
-*Simulated time to occlusion alarm, median of 10 trials per rate ([open dataset](https://github.com/ahammadshawki8/Eddy/tree/main/data)).*
+![Simulated results: time to occlusion alarm per rate for Eddy, 2xSD and a fixed threshold; and on 1,000 held-out episodes, blockages caught and false alarms for the ML detector, 2xSD and a threshold](https://ahammadshawki8.github.io/panaroma/files/cf3e63e0-3d3d-4054-af0a-44b6adae636f.png)
+*Simulated results from the open repository ([dataset](https://github.com/ahammadshawki8/Eddy/tree/main/data)).*
 
 **Results, all simulated and labelled as such:**
 
@@ -125,14 +128,23 @@ On **1,000 held-out simulated episodes** with bench-like disturbances, the ML de
 
 ### The rig
 
-![CAD render of one pump channel: NEMA17 motor, lead screw, guide rod, printed carriage and syringe end block](https://ahammadshawki8.github.io/panaroma/files/20e59694-ce9d-4502-8478-15e85d10934d.png)
-*One pump channel, generated in Blender from parameters and checked for collisions over its full travel before printing.*
+![Tausif's 3D model of the Eddy rig: the assembled rig and an exploded view with syringe, printed mounts, lead screws, NEMA17 motors, Pi 4, Arduino and drivers](https://ahammadshawki8.github.io/panaroma/files/2c81badf-9069-414b-8fdd-f140807ed6ee.png)
+*Every part modelled in 3D by Tausif before it was printed and wired.*
+
+![The two pumps pushing their syringes](https://ahammadshawki8.github.io/panaroma/files/ce3ee893-0f89-49af-b441-520ca0c66e24.gif)
+*Both pumps running: each stepper turns a lead screw that drives its carriage against the plunger.*
+
+![Close-up of a NEMA17 motor turning the lead screw](https://ahammadshawki8.github.io/panaroma/files/710d95f5-ffd9-430d-a4b6-ce94df50b32a.gif)
+*The drive train up close: NEMA17, coupler, M8 lead screw and printed mounts.*
 
 - **Mechanics.** Each channel: a NEMA17 stepper, an M8 lead screw at 1.25 mm pitch with 1/16 microstepping (about 0.26 microlitres per microstep), a 3D-printed carriage and a retainer that traps the plunger so the syringe cannot siphon. Every printed part is generated by a Blender script and passes a virtual fit check before it is printed.
 - **Sensing.** An HX710B and MPS20N0040D pressure sensor per line, behind an air stub.
 - **Motorised tube clamps.** Two gear motors with printed cams pinch each line on command, so every blockage test is repeatable and driven from the software.
 - **Independent supervisor.** An Arduino watches the guardian's heartbeat pin. If it stops for **300 ms**, the Arduino pulls the stepper drivers' ENABLE line and sounds the buzzer. The drivers are pulled to "off" by default, so an unplugged or resetting supervisor also means motors off.
 - **One alarm sound.** The guardian raises a dedicated alarm line to the Arduino, so the dashboard and the rig buzzer sound together and one Silence mutes both.
+
+![Camera moving along the coloured fluid path and the clamp driver board](https://ahammadshawki8.github.io/panaroma/files/83d39ce7-5b80-4a44-b252-2f41eed52612.gif)
+*The fluid path up close: coloured water through the stopcocks, past the clamp driver.*
 
 ### Safety and privacy by design
 
@@ -203,7 +215,7 @@ qnx, qnx-neutrino, qnx-ham, secpol, c, raspberry-pi, arduino, qemu, node.js, jav
 
 - **Ahammad Shawki:** software: QNX processes, drivers, control core, ML detector, safety case, dashboard and firmware.
 - **Ashfaq:** hardware: parts, mechanics, wiring, fluid path, bench tests and the demo video.
-- **Tausif:** chassis design drawings, 3D printing and poster designs.
+- **Tausif:** 3D design: the full rig modelled in Blender, from the printed parts to the electronics.
 
 Eddy. **Intelligence in Every Infusion.**
 
