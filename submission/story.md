@@ -4,11 +4,13 @@
 
 Two stepper-driven syringe pumps feed one shared line. A Raspberry Pi 4 running QNX 8.0 reads a pressure sensor on each line, predicts how drugs mix in the line before a rate change is applied, runs five blockage detectors at once (including a trained model), and journals every state change so a power cut loses nothing. An independent Arduino cuts motor power if the Pi ever stops answering. It is built from real parts on a real bench, not only in an emulator.
 
+- **Live demo:** [ahammadshawki8.github.io/Eddy](https://ahammadshawki8.github.io/Eddy/) (the real dashboard replaying a recorded session of the Eddy simulator, no install)
 - **Code:** [github.com/ahammadshawki8/Eddy](https://github.com/ahammadshawki8/Eddy) (MIT licence)
 - **Built on:** QNX SDP 8.0, Raspberry Pi 4 B (aarch64le) and QEMU x86_64
 - **Category:** Robotics & Medical, plus Best Use of QNX-specific Technologies
 
 > **Try it in 60 seconds (no QNX, no hardware needed)**
+> 0. Fastest: open the [live demo](https://ahammadshawki8.github.io/Eddy/) and watch a full session play out.
 > 1. `git clone https://github.com/ahammadshawki8/Eddy && cd Eddy`
 > 2. `make && make test` (227 checks, prints ALL PASS)
 > 3. `node dashboard/server.mjs --sim`, then open http://localhost:8080
@@ -55,14 +57,26 @@ Eddy watches the whole line, not one syringe. Here is what the nurse sees.
 
 **1. Set up two drugs on one line.** The dashboard shows both pumps feeding a shared line into the baby, with live pressure for each line, the mix entering the line and the time it takes to reach the baby. The first start of each pump primes the line, and while it primes, Eddy learns how that line behaves.
 
+![Dashboard: both pumps start, prime and learn their lines, then run](https://ahammadshawki8.github.io/panaroma/files/8dc2eb5f-c7e5-484d-8990-d0e36513ec8e.gif)
+*Both pumps start, prime and learn their lines, then run (simulator, sped up).*
+
 **2. Change a rate, and see the consequence first.** When the nurse raises pump B, Eddy's **Interaction Guard** predicts what that does to drug A, which is already in the shared line. If the swing is large, Eddy explains it in plain words and offers **Change in steps**: a staged change that keeps drug A close to its prescribed delivery. Nothing changes until the nurse confirms. In our simulator test, a rate change that would have pushed drug A **+100%** was staged into 11 steps that kept it **within 9%** ([safety-results.json](https://github.com/ahammadshawki8/Eddy/blob/main/dashboard/public/safety-results.json)).
+
+![Interaction Guard dialog: changing pump B affects drug A, +100% peak, staged in 11 steps within 9%](https://ahammadshawki8.github.io/panaroma/files/96e62360-2456-44b1-b013-bbba51d812a4.gif)
+*The Interaction Guard: raising pump B would push drug A +100%; changing in steps keeps it within 9% (simulator).*
 
 **3. Block the line, and Eddy catches it.** A motorised clamp on the rig pinches the tube shut. Pressure starts to rise. Five detectors watch every channel at once, and any one of them can stop the pump. The pump stops, backs the plunger off 0.05 mL so the trapped pressure does not reach the baby as a bolus when the line is cleared, and raises a standard alarm on screen and on the rig's own buzzer. One click silences both for two minutes; a new alarm sounds again at once.
 
-![A gear motor turns a printed cam that pinches the tube shut](https://ahammadshawki8.github.io/panaroma/files/1f71e745-7e20-4f31-897e-4de3e15e0996.gif)
-*A motorised clamp pinches the line, so every blockage test is repeatable and driven from the software.*
+![Dashboard: line A is blocked, the line turns red, pump A alarms with a standard banner](https://ahammadshawki8.github.io/panaroma/files/a22ac37f-7291-4d7f-a21b-bea8123a7f5d.gif)
+*Line A is blocked: pressure climbs, Eddy alarms with a standard red banner and stops pump A (simulator).*
+
+![A gear motor turns a printed cam that pinches the tube shut](https://ahammadshawki8.github.io/panaroma/files/b929f02d-adf4-41a9-93e5-fb49f63feb0c.gif)
+*On the real rig, a motorised cam pinches the line, so every blockage test is repeatable (slowed down).*
 
 **4. Pull the plug, and Eddy remembers.** Every state change is written to a journal with `fsync`. After a crash or a full power cut, both channels come back **PAUSED** with their delivered volume intact, and need one press of Resume. No silent restart at the wrong rate.
+
+![Dashboard after a power cut: state recovered from the journal, both pumps paused, then resumed](https://ahammadshawki8.github.io/panaroma/files/3b2983a5-2e95-4fc6-bc42-35b507132f46.gif)
+*Power cut: Eddy comes back with its state recovered from the journal, both pumps paused, then resumed with one press each (simulator).*
 
 **5. Read what happened.** After an alarm, Eddy writes a plain-English incident report from its black-box journal, then checks that every number in the report appears in the journal itself ([sample report](https://github.com/ahammadshawki8/Eddy/blob/main/docs/results/sample_incident_simulated.md)).
 
@@ -131,11 +145,11 @@ On **1,000 held-out simulated episodes** with bench-like disturbances, the ML de
 ![Tausif's 3D model of the Eddy rig: the assembled rig and an exploded view with syringe, printed mounts, lead screws, NEMA17 motors, Pi 4, Arduino and drivers](https://ahammadshawki8.github.io/panaroma/files/2c81badf-9069-414b-8fdd-f140807ed6ee.png)
 *Every part modelled in 3D by Tausif before it was printed and wired.*
 
-![The two pumps pushing their syringes](https://ahammadshawki8.github.io/panaroma/files/ce3ee893-0f89-49af-b441-520ca0c66e24.gif)
-*Both pumps running: each stepper turns a lead screw that drives its carriage against the plunger.*
+![Both syringes, red and blue, held in their printed carriages](https://ahammadshawki8.github.io/panaroma/files/485b75b0-2f50-4bdb-98c4-af31eb932af3.gif)
+*Both pumps on the real rig: the printed carriages hold the syringes against their plungers (slowed down).*
 
-![Close-up of a NEMA17 motor turning the lead screw](https://ahammadshawki8.github.io/panaroma/files/710d95f5-ffd9-430d-a4b6-ce94df50b32a.gif)
-*The drive train up close: NEMA17, coupler, M8 lead screw and printed mounts.*
+![NEMA17 motors, couplers and lead screws turning](https://ahammadshawki8.github.io/panaroma/files/20657b48-e12a-4138-ac2f-305e8f89c6d3.gif)
+*The drive train: NEMA17 motors turn the M8 lead screws through their couplers (slowed down).*
 
 - **Mechanics.** Each channel: a NEMA17 stepper, an M8 lead screw at 1.25 mm pitch with 1/16 microstepping (about 0.26 microlitres per microstep), a 3D-printed carriage and a retainer that traps the plunger so the syringe cannot siphon. Every printed part is generated by a Blender script and passes a virtual fit check before it is printed.
 - **Sensing.** An HX710B and MPS20N0040D pressure sensor per line, behind an air stub.
@@ -143,8 +157,8 @@ On **1,000 held-out simulated episodes** with bench-like disturbances, the ML de
 - **Independent supervisor.** An Arduino watches the guardian's heartbeat pin. If it stops for **300 ms**, the Arduino pulls the stepper drivers' ENABLE line and sounds the buzzer. The drivers are pulled to "off" by default, so an unplugged or resetting supervisor also means motors off.
 - **One alarm sound.** The guardian raises a dedicated alarm line to the Arduino, so the dashboard and the rig buzzer sound together and one Silence mutes both.
 
-![Camera moving along the coloured fluid path and the clamp driver board](https://ahammadshawki8.github.io/panaroma/files/83d39ce7-5b80-4a44-b252-2f41eed52612.gif)
-*The fluid path up close: coloured water through the stopcocks, past the clamp driver.*
+![The Raspberry Pi 4 running QNX, wired to the drivers and sensors](https://ahammadshawki8.github.io/panaroma/files/4b882d3b-7e2e-44b2-b132-e3d81493d706.gif)
+*The Raspberry Pi 4 running QNX 8.0, wired to the drivers and pressure sensors (slowed down).*
 
 ### Safety and privacy by design
 
@@ -240,4 +254,4 @@ Eddy. **Intelligence in Every Infusion.**
 2. On QNX: with QNX SDP 8.0 at `~/qnx800` and QEMU installed, `. qnx/env.sh && sh qnx/vm/run_qemu.sh` builds a QNX 8 image and prints PASS or FAIL for each unit and fault test. `MODE=demo sh qnx/vm/run_qemu.sh` then `node dashboard/server.mjs --pi 127.0.0.1` drives Eddy running on QNX from the dashboard.
 3. On a Raspberry Pi 4: `docs/pi-setup.md` in the repo.
 
-**Try it out links:** https://github.com/ahammadshawki8/Eddy
+**Try it out links:** https://ahammadshawki8.github.io/Eddy/ (live demo), https://github.com/ahammadshawki8/Eddy (code)
