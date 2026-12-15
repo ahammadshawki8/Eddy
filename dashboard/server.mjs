@@ -8,12 +8,20 @@
 // Browser: http://localhost:8080. Telemetry arrives as Server-Sent Events on /events;
 // commands are POSTed to /cmd and forwarded as one line each. Losing the link never
 // sends a command on anyone's behalf.
+//
+// Tablet / other device on the same Wi-Fi:  node dashboard/server.mjs --lan
+// The server then also listens on the network, but a device other than this laptop must
+// first open the link with the access key printed at start-up (it is kept in
+// dashboard/.lan-key, so a bookmark keeps working). The key is stored as a cookie on that
+// device; without it every page, stream and command is refused, so nobody else on the
+// hotspot can drive the pumps.
 import http from 'node:http';
 import net from 'node:net';
 import { spawn as spawnChild } from 'node:child_process';
-import { homedir } from 'node:os';
+import { homedir, networkInterfaces } from 'node:os';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join, dirname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,7 +29,31 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(HERE, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
-export async function startServer({ port = 8080, spawn, pi, sim, initial } = {}) {
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+export const lanAddresses = () => Object.values(networkInterfaces()).flat()
+  .filter((a) => a && a.family === 'IPv4' && !a.internal).map((a) => a.address);
+const cookieKey = (req) => {
+  const m = /(?:^|;\s*)eddykey=([0-9a-f]+)/.exec(req.headers.cookie ?? '');
+  return m ? m[1] : null;
+};
+const sameKey = (a, b) => !!a && !!b && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+export async function startServer({ port = 8080, spawn, pi, sim, initial, lanKey = null } = {}) {
+  // Who may use the dashboard: this laptop always; with --lan, a device holding the key.
+  const isLocal = (req) => LOOPBACK.has(req.socket.remoteAddress);
+  const authorised = (req) => isLocal(req) || (lanKey && sameKey(cookieKey(req), lanKey));
+  // Commands only from pages this server served: a local origin, or (LAN) this server's
+  // own address. A Host that is not one of our addresses (DNS rebinding) is refused.
+  const ownHost = (host) => {
+    const h = String(host ?? '').replace(/:\d+$/, '');
+    return h === 'localhost' || h === '127.0.0.1' || (lanKey && lanAddresses().includes(h));
+  };
+  const originOk = (req) => {
+    const origin = req.headers.origin;
+    if (!origin) return true;
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+    return !!lanKey && ownHost(req.headers.host) && origin === `http://${req.headers.host}`;
+  };
   const clients = new Set();
   const recentTel = []; // replayed to new browser tabs so traces and the log are not empty
   const recentEvt = [];
@@ -125,6 +157,21 @@ export async function startServer({ port = 8080, spawn, pi, sim, initial } = {})
   if (source) switchTo(source);
 
   const server = http.createServer(async (req, res) => {
+    if (lanKey && req.method === 'GET') {
+      const q = new URL(req.url, 'http://x').searchParams.get('key');
+      if (q && !isLocal(req)) {
+        if (!sameKey(q, lanKey)) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('wrong key'); }
+        res.writeHead(302, {
+          'set-cookie': `eddykey=${lanKey}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${30 * 24 * 3600}`,
+          location: '/',
+        });
+        return res.end();
+      }
+    }
+    if (!authorised(req) || !ownHost(req.headers.host)) {
+      res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' });
+      return res.end('Eddy dashboard: open the link with the access key that the dashboard window printed.');
+    }
     if (req.method === 'GET' && req.url === '/events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
       for (const l of recentEvt) res.write(`data: ${l}\n\n`);
@@ -141,8 +188,7 @@ export async function startServer({ port = 8080, spawn, pi, sim, initial } = {})
       return res.end(JSON.stringify({ source, available: Object.keys(sources).filter((k) => sources[k]), pi: sources.pi?.host ?? null }));
     }
     if (req.url === '/source' && req.method === 'POST') {
-      const origin = req.headers.origin;
-      if (origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) { res.writeHead(403); return res.end(); }
+      if (!originOk(req)) { res.writeHead(403); return res.end(); }
       if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) { res.writeHead(415); return res.end(); }
       let body = '';
       req.on('data', (c) => { body += c; if (body.length > 1024) req.destroy(); });
@@ -164,8 +210,7 @@ export async function startServer({ port = 8080, spawn, pi, sim, initial } = {})
     if (req.method === 'POST' && req.url === '/cmd') {
       // Commands only from this dashboard: JSON content type (forces a CORS preflight
       // that we never approve) and, when the browser sends one, a local Origin.
-      const origin = req.headers.origin;
-      if (origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      if (!originOk(req)) {
         res.writeHead(403, { 'content-type': 'application/json' });
         return res.end('{"error":"commands are accepted only from the local dashboard"}');
       }
@@ -210,7 +255,7 @@ export async function startServer({ port = 8080, spawn, pi, sim, initial } = {})
     res.end();
   });
 
-  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
+  await new Promise((resolve) => server.listen(port, lanKey ? '0.0.0.0' : '127.0.0.1', resolve));
   return {
     port: server.address().port,
     close: async () => {
@@ -268,6 +313,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error('usage: node dashboard/server.mjs [--sim [--speed X]] [--pi <ip>]  (build the simulator with make, or give --pi)');
     process.exit(2);
   }
+  if (args.includes('--lan')) {
+    const keyFile = join(HERE, '.lan-key');
+    if (!existsSync(keyFile)) writeFileSync(keyFile, randomBytes(8).toString('hex') + '\n');
+    opts.lanKey = readFileSync(keyFile, 'utf8').trim();
+  }
   const srv = await startServer(opts);
   console.log(`Eddy dashboard on http://localhost:${srv.port} (${opts.initial === 'sim' ? 'simulator' : 'live pump'}; switch on the page)`);
+  if (opts.lanKey) {
+    console.log('Other devices on the same Wi-Fi (open once; the device then remembers the key):');
+    for (const a of lanAddresses()) console.log(`  http://${a}:${srv.port}/?key=${opts.lanKey}`);
+  }
 }
