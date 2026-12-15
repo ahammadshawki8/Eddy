@@ -4,13 +4,18 @@
  * both channels at 10 Hz, from the HX710B chips on the Pi or from simrig.
  *
  *   press_rm -sim
- *   press_rm [-k counts_per_mmhg] [-ka n] [-kb n]   (-ka/-kb: one channel's scale;
+ *   press_rm [-k counts_per_mmhg] [-ka n] [-kb n] [-dummyb]   (-ka/-kb: one channel's scale;
  *                                      hardware: zeroes itself over the first second,
  *                                      so start it with the lines open to air)
+ *
+ * -dummyb: demo stand-in for a broken sensor B. Channel B's pins are left alone and
+ * B reports a steady synthetic pressure (about 0 mmHg with a small slow wobble), so
+ * pump B can run. B's line is then NOT monitored: a blockage on B is not detected.
  *
  * If press_rm dies, the guardian stops getting fresh samples and raises
  * SENSOR_FAULT within 500 ms; HAM restarts press_rm. */
 #include <errno.h>
+#include <math.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +33,7 @@
 #include "ipc.h"
 
 static int use_sim;
+static int dummy_b; /* -dummyb: synthetic channel B, see the header */
 static int sim_coid = -1;
 static hx_cal_t cal[2];
 static press_sample_t latest[2];
@@ -44,6 +50,18 @@ static int read_hw(int ch, float *mmhg) {
     }
     *mmhg = hx_to_mmhg(&cal[ch], hx710b_decode(raw));
     return 0;
+}
+
+/* Stand-in for sensor B: a line at rest, around 0 mmHg like sensor A when idle:
+ * slow wobbles of 0.25 and 0.12 mmHg, a small ripple and a little noise. Its 10 s
+ * means stay well inside the SD2 band and far below the blockage limit, so no
+ * detector fires on it. */
+static float dummy_mmhg(void) {
+    static unsigned seed = 12345u;
+    double t = now_ms() / 1000.0;
+    seed = seed * 1103515245u + 12345u;
+    double noise = ((seed >> 16) & 0x7fff) / 32767.0 - 0.5; /* -0.5 .. 0.5 */
+    return (float)(0.25 * sin(2 * M_PI * t / 37.0) + 0.12 * sin(2 * M_PI * t / 11.3) + 0.05 * sin(2 * M_PI * t / 3.7) + 0.12 * noise);
 }
 
 static int read_sim(int ch, press_sample_t *s) {
@@ -71,6 +89,9 @@ static void *sampler(void *arg) {
             press_sample_t s = {0, 0.0f, 0};
             if (use_sim) {
                 if (read_sim(ch, &s) != 0) s.valid = 0;
+            } else if (ch == 1 && dummy_b) {
+                s.valid = 1;
+                s.mmhg = dummy_mmhg();
             } else {
                 float p;
                 s.valid = read_hw(ch, &p) == 0;
@@ -102,6 +123,10 @@ static int io_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb) {
 
 static void zero_hw(void) {
     for (int ch = 0; ch < 2; ch++) {
+        if (ch == 1 && dummy_b) {
+            log_line("press_rm", "channel B: STAND-IN signal (-dummyb), sensor B not read, line B not monitored");
+            continue;
+        }
         int clk = ch ? PIN_HX_B_CLK : PIN_HX_A_CLK, data = ch ? PIN_HX_B_DATA : PIN_HX_A_DATA;
         gpio_mode(clk, 1);
         gpio_clr(clk);
@@ -128,6 +153,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-k") && i + 1 < argc) k = atof(argv[++i]);
         else if (!strcmp(argv[i], "-ka") && i + 1 < argc) kch[0] = atof(argv[++i]);
         else if (!strcmp(argv[i], "-kb") && i + 1 < argc) kch[1] = atof(argv[++i]);
+        else if (!strcmp(argv[i], "-dummyb")) dummy_b = 1;
     }
     for (int c = 0; c < 2; c++) cal[c].counts_per_mmhg = kch[c] != 0 ? kch[c] : k;
     if (!use_sim) {

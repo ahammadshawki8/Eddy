@@ -155,6 +155,7 @@ export async function startServer({ port = 8080, spawn, pi, sim, initial, lanKey
     }
   };
   if (source) switchTo(source);
+  let resetting = false;
 
   const server = http.createServer(async (req, res) => {
     if (lanKey && req.method === 'GET') {
@@ -205,6 +206,20 @@ export async function startServer({ port = 8080, spawn, pi, sim, initial, lanKey
           res.end(JSON.stringify({ ok: false, error: e.message }));
         }
       });
+      return;
+    }
+    if (req.method === 'POST' && req.url === '/reset-live') {
+      // Live pump only: stop Eddy on the Pi, set its journal aside, start it fresh.
+      if (!originOk(req)) { res.writeHead(403); return res.end(); }
+      if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) { res.writeHead(415); return res.end(); }
+      const done = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+      if (source !== 'pi' || !sources.pi?.reset) return done(409, { ok: false, error: 'Reset works only on the live pump.' });
+      if (resetting) return done(409, { ok: false, error: 'A reset is already running.' });
+      resetting = true;
+      broadcast(JSON.stringify({ t: 'reset', phase: 'start' }));
+      sources.pi.reset().then(
+        (msg) => { resetting = false; broadcast(JSON.stringify({ t: 'reset', phase: 'done', ok: true, detail: msg })); done(200, { ok: true, detail: msg }); },
+        (e) => { resetting = false; broadcast(JSON.stringify({ t: 'reset', phase: 'done', ok: false, detail: e.message })); done(500, { ok: false, error: e.message }); });
       return;
     }
     if (req.method === 'POST' && req.url === '/cmd') {
@@ -284,21 +299,28 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   // Live pump: upload tools/pi/eddy-start.sh and run it (it does nothing if Eddy already runs).
   // It starts Eddy with the calibration the test panel saved on the Pi (calib.env).
-  const startEddyOnPi = (host) => new Promise((resolve, reject) => {
-    const script = readFileSync(join(HERE, '..', 'tools', 'pi', 'eddy-start.sh'));
+  // Reset: also upload tools/pi/eddy-reset.sh, which stops Eddy, keeps the journal as a
+  // dated backup and starts fresh (full syringes, alarms cleared, line models relearned).
+  const piScript = (name) => readFileSync(join(HERE, '..', 'tools', 'pi', name)).toString('utf8').replace(/\r\n/g, '\n');
+  const startEddyOnPi = (host) => sshRun(host, 'cd eddy && cat > eddy-start.sh && chmod +x eddy-start.sh && sudo -n ./eddy-start.sh', piScript('eddy-start.sh'));
+  const resetEddyOnPi = async (host) => {
+    await sshRun(host, 'cd eddy && cat > eddy-start.sh && chmod +x eddy-start.sh', piScript('eddy-start.sh'));
+    return sshRun(host, 'cd eddy && cat > eddy-reset.sh && chmod +x eddy-reset.sh && sudo -n ./eddy-reset.sh', piScript('eddy-reset.sh'));
+  };
+  const sshRun = (host, remote, input) => new Promise((resolve, reject) => {
     const ssh = spawnChild('ssh', ['-i', join(homedir(), '.ssh', 'eddy_pi'), '-o', 'MACs=hmac-sha2-256', '-c', 'aes128-ctr',
       '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', '-o', 'LogLevel=ERROR', '-o', `HostKeyAlias=${process.env.EDDY_HOST_KEY_ALIAS ?? '10.173.41.229'}`,
-      `qnxuser@${host}`, 'cd eddy && cat > eddy-start.sh && chmod +x eddy-start.sh && sudo -n ./eddy-start.sh'], { windowsHide: true });
+      `qnxuser@${host}`, remote], { windowsHide: true });
     let out = '';
     ssh.stdout.on('data', (d) => { out += d; });
     ssh.stderr.on('data', (d) => { out += d; });
     ssh.on('error', (e) => reject(new Error(`ssh: ${e.message}`)));
     ssh.on('close', (code) => {
-      const msg = out.trim().split('\n').pop() || `ssh exited ${code}`;
-      console.log(`[pi] ${msg}`);
+      const msg = out.trim().split('\n').pop() || (code === 0 ? 'done' : `ssh exited ${code}`);
+      if (out.trim()) console.log(`[pi] ${msg}`);
       code === 0 ? resolve(msg) : reject(new Error(msg));
     });
-    ssh.stdin.end(script.toString('utf8').replace(/\r\n/g, '\n')); // a CRLF shell script will not run on the Pi
+    ssh.stdin.end(input); // line endings already LF: a CRLF shell script will not run on the Pi
   });
   const lastPi = join(HERE, '..', 'tools', 'testpanel', '.last-pi');
   const piHost = get('--pi') ?? (existsSync(lastPi) ? readFileSync(lastPi, 'utf8').trim() : null);
@@ -306,7 +328,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     // the Pi's address changes with the phone hotspot: read the test panel's latest find at each switch
     const fixed = get('--pi');
     const hostNow = () => fixed ?? (existsSync(lastPi) ? readFileSync(lastPi, 'utf8').trim() : piHost);
-    opts.pi = { get host() { return hostNow(); }, port: Number(get('--pi-port') ?? 7070), start: () => startEddyOnPi(hostNow()) };
+    opts.pi = { get host() { return hostNow(); }, port: Number(get('--pi-port') ?? 7070), start: () => startEddyOnPi(hostNow()), reset: () => resetEddyOnPi(hostNow()) };
   }
   opts.initial = args.includes('--sim') ? 'sim' : get('--pi') ? 'pi' : opts.sim ? 'sim' : 'pi';
   if (!opts.sim && !opts.pi) {

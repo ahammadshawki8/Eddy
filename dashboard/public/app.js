@@ -173,6 +173,7 @@ es.onmessage = (e) => {
   else if (m.t === 'ig') showIg(m);
   else if (m.t === 'link') onLink(m.up);
   else if (m.t === 'source') onSource(m);
+  else if (m.t === 'reset') onReset(m);
   else if (m.t === 'startup') toast(m.ok ? `Pump: ${m.detail.replace(/^eddy: /, '')}` : `Could not start the pump software: ${m.detail}`);
   else if (m.t === 'err') toast(friendlyError(m.detail));
 };
@@ -215,14 +216,71 @@ function onLink(up) {
   renderAlarm();
 }
 
+// ---- Reset & restart (live pump) ----
+// Remembers each pump's syringe size, has the server reset Eddy on the Pi (journal set
+// aside, fresh start), then fits each pump with a full syringe of that size again.
+let resetSizes = null, refitArmed = false, refitSent = {};
+$('#reset-live').addEventListener('click', async () => {
+  if (!state.tel || state.tel.sim) return;
+  if (state.tel.ch.some((c) => c.state === 'RUNNING' || c.state === 'PRIMING')) {
+    toast('Pause both pumps first, then reset.');
+    return;
+  }
+  if (!confirm('Reset the live pump?\n\nThis stops the pump software on the Pi, clears delivered volumes, alarms and the learned line models, refits full syringes of the current sizes and starts again. The first start of each pump then primes for 3 minutes.\n\nThe old record is kept on the Pi as a backup.')) return;
+  resetSizes = Object.fromEntries(state.tel.ch.map((c) => [c.id, c.syringe]));
+  const btn = $('#reset-live');
+  btn.disabled = true;
+  $('span', btn).textContent = 'Resetting…';
+  try {
+    const r = await fetch('/reset-live', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || `reset failed (${r.status})`);
+  } catch (e) {
+    resetSizes = null;
+    toast(`Reset failed: ${e.message}`);
+  } finally {
+    btn.disabled = false;
+    $('span', btn).textContent = 'Reset & restart';
+  }
+});
+function onReset(m) {
+  if (m.phase === 'start') { toast('Resetting the live pump…'); return; }
+  if (!m.ok) { toast(`Reset failed: ${m.detail}`); return; }
+  toast('Live pump reset: fresh start, full syringes.');
+  refitArmed = true;
+  refitSent = {};
+  state.occluded = { A: false, B: false };
+  document.querySelectorAll('[data-occlude]').forEach((b) => { b.classList.remove('on'); $('span', b).textContent = `Block ${b.dataset.occlude}`; });
+}
+// After a reset the fresh guardian reports IDLE pumps with 20 mL syringes: refit the
+// sizes that were in use, once each, as soon as the new telemetry arrives.
+function refitAfterReset(t) {
+  if (!resetSizes || !refitArmed || t.sim) return;
+  let pending = false;
+  t.ch.forEach((c) => {
+    const want = resetSizes[c.id];
+    if (!want || c.syringe === want) return;
+    pending = true;
+    const now = Date.now();
+    // one try a second, only on the fresh (idle, nothing delivered) channel
+    if (c.state === 'IDLE' && c.delivered === 0 && !(refitSent[c.id] > now - 1000)) {
+      refitSent[c.id] = now;
+      send({ c: 'syringe', ch: c.id, ml: want });
+    }
+  });
+  if (!pending) { resetSizes = null; refitArmed = false; }
+}
+
 function onTel(t) {
   state.tel = t;
+  refitAfterReset(t);
   state.sim = t.sim;
   state.lastTelAt = Date.now();
   $('#sim-badge').hidden = !t.sim;
   // the clamp tiles work on the real rig too (guardian -> clamp process); the rest are simulator-only
   $('#simpanel').hidden = false;
   document.querySelectorAll('#simpanel .sim-only').forEach((el) => { el.hidden = !t.sim; });
+  document.querySelectorAll('#simpanel .live-only').forEach((el) => { el.hidden = t.sim; });
   $('#tools-title').textContent = t.sim ? 'Demo controls' : 'Blockage test';
   $('#tools-hint').textContent = t.sim ? 'simulator' : 'real tube clamps on the rig';
   $('#clock').textContent = clock(t.ts);

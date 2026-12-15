@@ -8,11 +8,14 @@ export LD_LIBRARY_PATH=$EDDY
 mkdir -p logs
 KA=20000 KB=20000 TCA=700 TOA=700 TCB=700 TOB=700 THR=50
 [ -f calib.env ] && . ./calib.env
+# demo stand-in for a broken sensor B: present while the file dummy-b exists (rm it to undo)
+DUMMYB=""
+[ -f dummy-b ] && DUMMYB="-dummyb"
 if pidin arg | grep -q '[.]/guardian'; then echo "eddy: already running"; exit 0; fi
 # the bench tools own the same pins: stop them first
 for p in bench jog; do slay -f -Q -s SIGTERM $p >/dev/null 2>&1; done
 sleep 1
-./press_rm -ka "$KA" -kb "$KB" >> logs/eddy.log 2>&1 &
+./press_rm -ka "$KA" -kb "$KB" $DUMMYB >> logs/eddy.log 2>&1 &
 sleep 2
 ./doser -c A >> logs/eddy.log 2>&1 &
 ./doser -c B >> logs/eddy.log 2>&1 &

@@ -3,6 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Tablets in landscape (e.g. iPad 9th gen, 1080 pt): lay the page out at laptop width and scale
+    // it to the screen, so the full three-column monitor shows instead of the compact
+    // single column. Portrait and phones keep the responsive layout.
+    (function () {
+      var DESK = 1700, meta = document.querySelector('meta[name="viewport"]');
+      function fit() {
+        var touch = matchMedia("(pointer: coarse)").matches;
+        var big = Math.max(screen.width, screen.height) >= 1000;
+        var landscape = matchMedia("(orientation: landscape)").matches;
+        var long = Math.max(screen.width, screen.height);
+        var want = touch && big && landscape && long < DESK
+          ? "width=" + DESK + ", initial-scale=" + (long / DESK).toFixed(4)
+          : "width=device-width, initial-scale=1";
+        if (meta.getAttribute("content") !== want) meta.setAttribute("content", want);
+      }
+      fit();
+      addEventListener("orientationchange", function () { setTimeout(fit, 50); });
+      addEventListener("resize", fit);
+    })();
+  </script>
   <title>Eddy monitor</title>
   <link rel="icon" href="avatar/idle.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -110,6 +131,7 @@
             <button type="button" class="tile sim-only" id="mains"><svg class="ic"><use href="#i-bolt"/></svg><span>Cut mains</span></button>
             <button type="button" class="tile sim-only" id="reboot"><svg class="ic"><use href="#i-reboot"/></svg><span>Pull plug</span></button>
             <button type="button" class="tile sim-only" id="speed"><svg class="ic"><use href="#i-speed"/></svg><span>Speed <b id="speed-val">1x</b></span></button>
+            <button type="button" class="tile live-only" id="reset-live" hidden title="Stop the pump software, clear delivered volumes, alarms and learned lines, refit full syringes and start again"><svg class="ic"><use href="#i-reboot"/></svg><span>Reset &amp; restart</span></button>
           </div>
         </section>
       </aside>
