@@ -9,3 +9,8 @@ Eddy-shopping-list-*.pdf
 .env.*
 tausifSisterQuestion.txt
 dashboard/.lan-key
+
+# video production notes (local only)
+hardwareDemoScript.md
+.playwright-mcp/
+.pytest_cache/
