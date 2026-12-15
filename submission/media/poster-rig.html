@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap');
+*{margin:0;box-sizing:border-box}
+body{width:1920px;height:1080px;background:#fff;font-family:Inter,sans-serif;color:#0B1A40;display:flex;padding:70px 80px;gap:70px}
+.left{width:640px;display:flex;flex-direction:column;justify-content:center}
+.kick{font:600 22px Inter;letter-spacing:.18em;color:#0EA5E9;text-transform:uppercase}
+h1{font:700 60px/1.08 'Space Grotesk';margin:18px 0 26px}
+h1 span{background:linear-gradient(90deg,#0EA5E9,#2563EB);-webkit-background-clip:text;color:transparent}
+.sub{font-size:24px;line-height:1.45;color:#475569;margin-bottom:38px}
+ol{list-style:none;padding:0;display:grid;gap:16px}
+li{display:flex;gap:16px;align-items:center;font-size:23px}
+li b{display:inline-flex;width:40px;height:40px;border-radius:50%;background:#2563EB;color:#fff;align-items:center;justify-content:center;font:700 20px 'Space Grotesk';flex:none}
+.right{flex:1;position:relative;border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(37,99,235,.18)}
+.right img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:saturate(1.05) contrast(1.04)}
+.dot{position:absolute;width:48px;height:48px;border-radius:50%;background:#2563EB;color:#fff;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font:700 22px 'Space Grotesk';transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.foot{position:absolute;left:80px;bottom:34px;font-size:18px;color:#94A3B8}
+</style></head><body>
+<div class="left">
+ <div class="kick">The real rig</div>
+ <h1>Two pumps, one line.<br><span>One QNX brain.</span></h1>
+ <div class="sub">Built from real parts on a real bench, running QNX 8.0 on a Raspberry Pi 4.</div>
+ <ol>
+  <li><b>1</b>Printed syringe pumps A and B, stepper driven</li>
+  <li><b>2</b>Shared line, with a pressure sensor per line</li>
+  <li><b>3</b>Raspberry Pi 4 on QNX 8.0 and the motor drivers</li>
+  <li><b>4</b>Motorised tube clamps for blockage tests</li>
+  <li><b>5</b>Line outlet</li>
+  <li><b>6</b>Live dashboard on an iPad</li>
+ </ol>
+</div>
+<div class="right" id="r"><img src="poster-rig-photo.jpg"></div>
+<div class="foot">Research prototype, not a medical device. Water and food colouring only.</div>
+<script>
+// photo 1280x960 pixel positions -> container percentages (object-fit cover computed)
+const pts=[[1,598,690],[2,590,505],[3,560,375],[4,430,390],[5,580,170],[6,845,665],[4,745,385]];
+const r=document.getElementById('r'),W=r.clientWidth,H=r.clientHeight,s=Math.max(W/1280,H/960),ox=(W-1280*s)/2,oy=(H-960*s)/2;
+for(const [n,x,y] of pts){const d=document.createElement('div');d.className='dot';d.textContent=n;d.style.left=(x*s+ox)+'px';d.style.top=(y*s+oy)+'px';r.appendChild(d);}
+</script></body></html>

@@ -1,0 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap');
+*{margin:0;box-sizing:border-box}
+body{width:1920px;height:1080px;background:#fff;font-family:Inter,sans-serif;color:#0B1A40;padding:80px 100px;position:relative}
+.kick{font:600 22px Inter;letter-spacing:.18em;color:#0EA5E9;text-transform:uppercase}
+h1{font:700 60px/1.1 'Space Grotesk';margin:16px 0 50px}
+h1 span{background:linear-gradient(90deg,#0EA5E9,#2563EB);-webkit-background-clip:text;color:transparent}
+.foot{position:absolute;left:100px;bottom:40px;font-size:18px;color:#94A3B8}

@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="poster.css"><style>
+.row{display:flex;align-items:center;gap:26px}
+.b{border-radius:22px;padding:26px 28px;background:#F0F7FF;border:2px solid #BFDBFE;width:330px}
+.b h3{font:700 32px 'Space Grotesk'}
+.b p{font-size:19px;color:#475569;margin-top:8px;line-height:1.35}
+.b.g{background:#2563EB;border-color:#2563EB;color:#fff;width:420px}.b.g p{color:#DBEAFE}
+.a{font:600 18px Inter;color:#2563EB;text-align:center;width:120px}
+.a:after{content:'';display:block;height:4px;background:#2563EB;margin-top:8px;border-radius:2px}
+.bar{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.bar div{border-radius:20px;padding:24px 28px;font-size:21px;line-height:1.4;background:#0B1A40;color:#fff}
+.bar b{color:#38BDF8;font-family:'Space Grotesk';font-size:25px;display:block;margin-bottom:6px}
+.down{margin:22px 0 0 735px;width:420px;text-align:center;font:600 18px Inter;color:#2563EB}
+.pr{margin-left:735px;margin-top:14px}
+</style></head><body>
+<div class="kick">How it runs on QNX 8.0</div>
+<h1>Small isolated processes, <span>one authority over the motors.</span></h1>
+<div class="row">
+ <div class="b"><h3>bridge</h3><p>Dashboard link, TCP 7070<br>SCHED_SPORADIC</p></div>
+ <div class="a">MsgSend</div>
+ <div class="b g"><h3>guardian</h3><p>10 ms timer pulse, SCHED_FIFO 35<br>5 detectors, ML, Interaction Guard<br>fsync journal, heartbeat</p></div>
+ <div class="a">MsgSend</div>
+ <div class="b"><h3>doser A, B</h3><p>SCHED_FIFO 40<br>STEP and DIR to the drivers</p></div>
+</div>
+<div class="down">read() &#8595;</div>
+<div class="b pr" style="width:420px"><h3>press_rm</h3><p>Resource manager: /dev/eddy/press0, press1<br>HX710B over mapped GPIO</p></div>
+<div class="bar">
+ <div><b>HAM</b>restarts any process that dies; the guardian restores from its journal</div>
+ <div><b>secpol</b>the network-facing bridge has no right to reach a doser</div>
+ <div><b>Arduino</b>cuts motor power if the guardian's heartbeat stops for 300 ms</div>
+</div>
+</body></html>
