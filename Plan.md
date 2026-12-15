@@ -280,7 +280,7 @@ Sunday bench (10:00 to 17:00):
 
 **Shawki**
 - [x] `/dev/press0..1` resource manager (from the Tier 0 reader, secpol_resmgr_attach)
-- [ ] doser process (SCHED_FIFO, timer pulses, calibrated steps/mL)
+- [x] doser process (SCHED_FIFO, timer pulses, calibrated steps/mL)
 - [x] guardian with the fixed-threshold detector and STOP authority
 - [x] Gear-motor clamp control for automated trials
 - [ ] One occlusion alarm demonstrated end to end
@@ -330,10 +330,10 @@ Sunday bench (10:00 to 17:00):
 
 ### Tier 5: submission (15 Dec, submit by 22:00 Dhaka)
 **Shawki**
-- [ ] Finalize the README: thumbnail, pitch, disclaimer, QNX feature table, build instructions, measured results, prior-art section, dataset link
+- [x] Finalize the README: thumbnail, pitch, disclaimer, QNX feature table, build instructions, measured results, prior-art section, dataset link (rig sweep numbers still to add if measured)
 - [ ] Write and finalize the Devpost story (`Desktop/template/devpostStoryRule.md`), thumbnail, screenshots, category and bonus-prize selections
 - [ ] Check that the QNX logo on the thumbnail is allowed; remove it if unsure
-- [ ] Final review of the whole project against sections 0 and 6 (no emojis, no em dashes, only measured or cited numbers, disclaimer present)
+- [x] Final review of the whole project against sections 0 and 6 (no emojis, no em dashes, only measured or cited numbers, disclaimer present)
 - [ ] Submit on Devpost; confirm the submission page shows correctly
 
 **Ashfaq**
@@ -364,9 +364,9 @@ Never cut: C1, C2, C3 sweep at 0.5 and 1 mL/h, C5, C6, the real-hardware demo.
 
 ## 13. Submission checklist
 
-- [ ] Public repo with an open-source licence
-- [ ] Build instructions: QNX version, target, toolchain
-- [ ] README with the QNX feature -> file -> function table
+- [x] Public repo with an open-source licence
+- [x] Build instructions: QNX version, target, toolchain
+- [x] README with the QNX feature -> file -> function table
 - [ ] YouTube video under 3 minutes showing the project running on the target
 - [ ] Devpost description naming the files and functions that prove QNX use
 - [ ] Category: Robotics & Medical; bonus: Best use of QNX-specific tech
@@ -391,10 +391,8 @@ Never cut: C1, C2, C3 sweep at 0.5 and 1 mL/h, C5, C6, the real-hardware demo.
 
 | File | Use |
 |---|---|
-| `eddy-deep-dive.md` | Full v2 spec (day-one test details, mechanics notes) |
 | `reports/Eddy idea validation.md` | Validation report with all sources |
 | `research_notes/Eddy idea validation/` | Source notes |
-| `brainstorm-report.md` | Original brainstorm and hackathon rules |
 | `avatar-desing-board.png`, `thumbnail.png` | Brand assets |
 | `Desktop/template/devpostStoryRule.md` | Devpost story rules |
 
@@ -402,9 +400,9 @@ Never cut: C1, C2, C3 sweep at 0.5 and 1 mL/h, C5, C6, the real-hardware demo.
 
 ## 16. Current status
 
-Software head start mostly done on branch `feat/software` (10 Dec): portable C control core with 60+ host tests (rig simulator, doser, RLS line model, detectors, Interaction Guard, journal, guardian), host simulator, one-screen dashboard with the Eddy avatar, trial runner + charts, live safety case (7 of 7 simulator checks pass; 3 need the rig or QNX), Arduino supervisor (compiles), incident narrative tool. QNX processes (resource manager, dosers, guardian, bridge, HAM, secpol, IFS) are blocked on installing the QNX SDP; the HX710B bench tool is written but not yet compiled. Simulated sweep: Eddy alarm median 40 / 23 / 14 s at 0.25 / 0.5 / 1 mL/h, 2xSD 60 / 43 / 38 s, fixed threshold none / none / 62 min (simulated, not bench data).
+Software complete and verified (15 Dec): host core 12 test programs (227 checks) pass; QNX builds for aarch64le and x86_64 with -Werror; QNX VM unit and fault tests pass; safety case 7 of 7 simulator checks; dashboard, narrative and chart tests pass; Arduino supervisor compiles. Eddy runs on the real Pi rig (HX710B sensors, A4988 steppers, clamps, Arduino supervisor, shared alarm line). Not done: custom IFS, secpol enforced on the Pi image, rig occlusion sweep and dye runs (README shows simulator and VM numbers only, labelled).
 
-How to run: `make test`; `make hostsim`; `node dashboard/server.mjs --sim` then http://localhost:8080; `node safety/run_safety.mjs --sim`; `node tools/trials/run_trials.mjs --sim --rate 1 --n 10 --out data/sim_trials.csv`; `python tools/analysis/plot_trials.py data/sim_trials.csv docs/results`.
+How to run: see the README (Build and run, Tests) and `docs/pi-setup.md`.
 
 ## 17. Progress log
 
@@ -433,3 +431,4 @@ How to run: `make test`; `make hostsim`; `node dashboard/server.mjs --sim` then 
 | 10 Dec 2026 | Shawki | Security policy: recorded with secpolgenerate (--secpol=open) while Eddy ran with one type per process, then bridge_t lost channel_connect:doser_t. Enforced boot (--secpol=secure): Eddy runs, bridge_t -> doser refused (Operation not permitted), guardian_t -> doser allowed. Dashboard connected end to end to Eddy on the QNX VM (MODE=demo, bridge on localhost:7070); README rewritten with the QNX evidence table |
 | 12 Dec 2026 | Shawki | Purchase substitutions, none change the printed parts: (1) blue metal-gear dual-shaft TT motor (BDTronics, 3 to 6 V, 110 RPM, 1:90) instead of a second yellow TT; the cam is test-fitted on its shaft (screw or superglue if loose, needle file if tight); clamp motors run from a separate 5 to 6 V supply with grounds joined; half-turn time measured per motor for `clamp -t` (about 0.27 s for the blue one). (2) SR360 (60 V, 3 A) Schottky diodes instead of SR260 (60 V, 2 A): same role, more margin, but thicker leads (about 1.2 mm) that do not fit a breadboard, so solder wires to them. (3) 1% carbon-film resistors instead of 5% (same 220 R, 1 k, 10 k values; 5 colour bands, read or measure before fitting). (4) No hookup wire or heat-shrink: wiring uses the cart's jumper wires plus owned jumpers; insulation tape instead of heat-shrink; doubled jumpers for 12 V and ground; connections taped or hot-glued against vibration. Aquarium tubing bought is 4 mm: use it only for the sensor air stubs and short soft sections at the clamps (run parallel to the motor shaft); use the medical extension lines for the drug, carrier and shared lines, because the software assumes 0.5 mL per own line and 1.0 mL shared (`src/qnx/guardian_proc.c`), only 8 cm of 4 mm tube |
 | 12 Dec 2026 | Shawki | Rods cut at 197 mm (lead screws, design 202) and 233 mm (guide rods, design 227). No recut and no reprint: lead screw goes 10 mm into the coupler (design 12.5) so its end is flush with the lock nut (plain nut, which takes the load, fully on the thread); guide rods centred, about 5 mm past the outer nuts. The fit check now models the as-cut rods and passes; printed STLs unchanged; README assembly steps updated |
+| 15 Dec 2026 | Shawki | Final pass for submission: all suites re-run and passing (host, QNX aarch64le/x86_64, QEMU fault tests, safety case, dashboard, narrative, charts, Arduino); ML pipeline re-run from scratch; hxdiag added to the QNX build (sensor-test needs it); removed superseded docs (brainstorm, v2 spec, agent plan, session instructions, drawing notes) and the unused CNN experiment; README rewritten in full; Pi guide made general; live-pump Reset & restart, iPad layout and the sensor-B stand-in (-dummyb, documented as unmonitored) committed |
