@@ -2,7 +2,7 @@
 
 **Eddy is an open-source, two-channel syringe-pump safety system on QNX 8.0 that sees what one drug's rate change does to another on a shared newborn IV line, catches blockages sooner, and comes back safely after a crash or a power cut.**
 
-Two stepper-driven syringe pumps feed one shared line. A Raspberry Pi 4 running QNX 8.0 reads a pressure sensor on each line, predicts how drugs mix in the line before a rate change is applied, runs five blockage detectors at once (including a trained model), and journals every state change so a power cut loses nothing. An independent Arduino cuts motor power if the Pi ever stops answering. It is built from real parts on a real bench, not only in an emulator.
+Two stepper-driven syringe pumps feed one shared line. A Raspberry Pi 4 running QNX 8.0 reads a pressure sensor on each line, predicts how drugs mix in the line before a rate change is applied, runs five blockage detectors at once (including a trained model), and journals every state change so a power cut loses nothing. An independent Arduino cuts motor power if the Pi ever stops answering. It is not a simulation dressed up as a product: **we built the two-pump rig, wired it, brought every subsystem up on the bench and ran Eddy on it under QNX**, and we **trained our own machine-learning blockage detector** that runs inside the QNX control loop.
 
 - **Live demo:** [ahammadshawki8.github.io/Eddy](https://ahammadshawki8.github.io/Eddy/) (the real dashboard replaying a recorded session of the Eddy simulator, no install)
 - **Code:** [github.com/ahammadshawki8/Eddy](https://github.com/ahammadshawki8/Eddy) (MIT licence)
@@ -84,7 +84,33 @@ Eddy watches the whole line, not one syringe. Here is what the nurse sees.
 
 The avatar, Eddy, explains what is happening, but alarms stay standard: red and yellow priority colours, tones and text. Eddy may explain an alarm after it fires. It never softens, delays or hides one.
 
-## A real run
+## Proven on the real rig
+
+Most pump projects in this hackathon stop at an emulator. We built the hardware, and we tested it piece by piece before we trusted it as a whole.
+
+**Every subsystem has its own bench test, run on the Pi under QNX.** We wrote a QNX tool for each part of the rig, so a fault is found where it lives, not guessed at from the dashboard:
+
+| Subsystem | QNX bench tool | What it proves on the real rig |
+|---|---|---|
+| Pressure sensors | `hxdiag`, `hxbench` | Each HX710B answers, and every frame's clock timing is checked in nanoseconds |
+| Syringe drive | `jog` | Both NEMA17 channels drive their carriages, with a live Arduino heartbeat |
+| Tube clamps | `bench clamp` | Each cam closes and opens its line; half-turn time measured per motor (about 0.27 s for the metal-gear clamp) |
+| Arduino supervisor | `bench hbloss` | The heartbeat is frozen on purpose: the Arduino must cut both stepper drivers and sound the buzzer |
+| Alarm line | `bench alarm` | The Pi raises the alarm line and the rig buzzer answers |
+
+**Calibration lives on the Pi.** A bench test panel runs those tools over SSH and saves the real numbers (sensor counts per mmHg, clamp close and open times, the blockage limit) to the Pi, and the pump software starts with them. The blockage limit on our rig is calibrated to 50 mmHg.
+
+**Then the whole system, end to end.** With the calibration loaded, the dashboard's **Live pump** switch starts Eddy on the Pi. Both pumps prime and run; pressing **Block A** drives the real clamp shut, the pressure on line A climbs, Eddy stops pump A and the alarm sounds on the dashboard and on the rig's own buzzer together. One click silences both; unblock, resume, and the rig is dosing again. We ran this loop on the bench from a laptop and from an iPad over Wi-Fi.
+
+**The real rig made the software better.** Hardware found problems no simulator would have shown us, and each one became a fix and a test:
+- The stepper's start-up jolt looked like a blockage 5 to 35 s after every resume. That jolt is now part of the ML training data, and the residual detector waits 40 s after any start.
+- An unplugged pressure sensor read as a perfect zero. Eddy now rejects all-zero and all-one frames and pulls the data line up, so a missing sensor raises a fault instead of a fake reading.
+- The as-cut lead screws were 5 mm shorter than designed. We re-ran the virtual fit check on the as-built lengths instead of reprinting, and it passes.
+
+![Both syringes, red and blue, held in their printed carriages](https://ahammadshawki8.github.io/panaroma/files/485b75b0-2f50-4bdb-98c4-af31eb932af3.gif)
+*The real rig running: both printed pumps with their syringes (slowed down).*
+
+## A real run on QNX
 
 This is one end-to-end run of the full QNX process set on a QNX 8.0 virtual machine, from our automated fault test ([`qnx/vm/procs_test.sh`](https://github.com/ahammadshawki8/Eddy/blob/main/qnx/vm/procs_test.sh)). The rig is simulated; the operating system, the processes, the message passing and the timing are real.
 
@@ -98,6 +124,22 @@ This is one end-to-end run of the full QNX process set on a QNX 8.0 virtual mach
 - **With the security policy enforced**, a process running as the bridge's type tries to open a doser channel and gets **"Operation not permitted"**. The guardian's type connects.
 
 ## How we built it
+
+### QNX is the heart of Eddy
+
+Eddy is not an app that happens to run on QNX. Every safety promise it makes is kept by a QNX mechanism, and we can point to the line of code for each one:
+
+| Eddy's promise | The QNX mechanism that keeps it |
+|---|---|
+| The motors obey only the safety logic | Message passing: only the guardian can `MsgSend` to a doser |
+| The network can never move a motor | secpol: the bridge's type has no right to connect to a doser, enforced at boot |
+| Dosing is never late because of the dashboard | `SCHED_FIFO` for dosing, `SCHED_SPORADIC` budget for the network bridge |
+| A crash is a hiccup, not an outage | HAM restarts the process; the guardian restores from its journal |
+| A sensor fault is seen, not missed | `press_rm` resource manager; no fresh sample in 500 ms means SENSOR_FAULT |
+| Pressure is read precisely | Direct GPIO via `mmap_device_memory`, `InterruptDisable`, `ClockCycles` timing |
+| The control loop keeps time | A 10 ms QNX timer pulse drives every decision |
+
+Take QNX away and none of these hold. That is why we built Eddy on it.
 
 ![Eddy on QNX in four stages: press_rm senses, the guardian decides, the dosers act, the bridge shows; QNX HAM restarts any process; secpol gives the bridge no right to reach a motor](https://ahammadshawki8.github.io/panaroma/files/a5f20b98-2d41-4b3a-bc4b-2171e5355e70.png)
 *Sense, decide, act, show: small isolated QNX processes with one authority over the motors.*
@@ -125,7 +167,17 @@ All control logic lives in one portable C11 core with no OS headers. The same co
 | Residual | Measured pressure drifting from what the learned line model expects |
 | ML | Gradient-boosted trees over 13 pressure-trend features, alarm after 5 s of high confidence |
 
-The **learned line model** uses recursive least squares while the line primes to learn its compliance and offset. The **ML detector** was trained on thousands of randomised simulator episodes that include the disturbances we saw on our own bench: stepper start-up jolts, pauses and resumes, rate changes, syringe height steps, tube bumps and sensor drift. The data generator runs the real guardian code. The trained model is exported to plain C, and a unit test proves the C port matches Python on 2,700 rows. It runs inside the guardian on QNX once a second.
+The **learned line model** uses recursive least squares while the line primes to learn its compliance and offset.
+
+### A blockage detector we trained ourselves
+
+Classic detectors force a trade: fast ones cry wolf, quiet ones are slow. Our own rig showed us exactly why: a stepper's start-up jolt looks like the first seconds of a blockage. So we trained a model to tell them apart.
+
+- **Our own dataset.** A generator (`tools/ml/gen_dataset.c`) runs the real guardian code against our rig simulator with randomised line physics and every disturbance we saw on the bench: start-up jolts, pauses and resumes, rate changes, syringe height steps, tube bumps and slow sensor drift. About half of the episodes contain a full or partial blockage at a random moment, sometimes right after a resume, the case that fooled the classic detectors.
+- **Training.** 4,000 episodes: 3,200 to fit a gradient-boosted tree model (200 trees, 13 causal pressure-trend features), 800 to choose the alarm threshold so that at most 1% of episodes raise a false alarm.
+- **An honest test.** 1,000 episodes the model never saw. **AUC 0.992. 94.9% of blockages caught, median 44 s, a false alarm in 0.5% of episodes.** The 2xSD baseline caught 79.8% with false alarms in 11.7%; a fixed threshold caught 55.3% with 19.8%.
+- **Shipped as C, running on QNX.** The trained model is exported to plain C with no runtime dependencies, and a unit test proves the C port matches Python on 2,700 rows. It runs inside the guardian on QNX once a second. In our QNX fault test it caught the blocked line about 31 s after the block.
+- **It can only add safety.** The model is one of five detectors. The hard limit, the calibrated threshold, 2xSD and the residual detector keep running underneath; the model cannot cancel their alarms.
 
 ![Simulated results: time to occlusion alarm per rate for Eddy, 2xSD and a fixed threshold; and on 1,000 held-out episodes, blockages caught and false alarms for the ML detector, 2xSD and a threshold](https://ahammadshawki8.github.io/panaroma/files/cf3e63e0-3d3d-4054-af0a-44b6adae636f.png)
 *Simulated results from the open repository ([dataset](https://github.com/ahammadshawki8/Eddy/tree/main/data)).*
@@ -138,15 +190,11 @@ The **learned line model** uses recursive least squares while the line primes to
 | 0.5 mL/h | 23 s | 43 s | no alarm in the trial window |
 | 1 mL/h | 14 s | 38 s | 62 min |
 
-On **1,000 held-out simulated episodes** with bench-like disturbances, the ML detector caught **94.9%** of blockages with a median of **44 s**, with a false alarm in **0.5%** of episodes. The 2xSD baseline caught 79.8% with a median of 148 s and false alarms in 11.7% of episodes.
 
 ### The rig
 
 ![Tausif's 3D model of the Eddy rig: the assembled rig and an exploded view with syringe, printed mounts, lead screws, NEMA17 motors, Pi 4, Arduino and drivers](https://ahammadshawki8.github.io/panaroma/files/2c81badf-9069-414b-8fdd-f140807ed6ee.png)
 *Every part modelled in 3D by Tausif before it was printed and wired.*
-
-![Both syringes, red and blue, held in their printed carriages](https://ahammadshawki8.github.io/panaroma/files/485b75b0-2f50-4bdb-98c4-af31eb932af3.gif)
-*Both pumps on the real rig: the printed carriages hold the syringes against their plungers (slowed down).*
 
 ![NEMA17 motors, couplers and lead screws turning](https://ahammadshawki8.github.io/panaroma/files/20657b48-e12a-4138-ac2f-305e8f89c6d3.gif)
 *The drive train: NEMA17 motors turn the M8 lead screws through their couplers (slowed down).*
@@ -178,7 +226,8 @@ On **1,000 held-out simulated episodes** with bench-like disturbances, the ML de
 - **A real two-channel rig on QNX 8.0:** printed pumps, pressure sensors, motorised clamps and an independent Arduino, all driven by QNX processes on a Raspberry Pi 4.
 - **227 unit checks** on the control core, also run on QNX 8 itself, plus fault-injection tests that kill processes, cut power and enforce the security policy inside a QNX VM.
 - **Seven QNX-specific technologies used for real jobs:** message passing, a resource manager, timer pulses, FIFO and sporadic scheduling, HAM, secpol, and direct GPIO with interrupt control.
-- **A trained detector shipped as C** and verified row for row against its Python original.
+- **A hardware rig that works:** two printed pumps, two pressure sensors, motorised clamps and an Arduino watchdog, each brought up with its own QNX bench tool, then run end to end from the dashboard.
+- **Our own trained ML detector:** 4,000 training episodes, AUC 0.992 and 94.9% of blockages caught on 1,000 unseen episodes with 0.5% false-alarm episodes, shipped as C and running inside the QNX control loop.
 - **Everything open:** code, printed parts, wiring guides, dataset and the safety case, under MIT.
 
 ## What we learned
@@ -197,14 +246,24 @@ On **1,000 held-out simulated episodes** with bench-like disturbances, the ML de
 
 ## Why Eddy deserves Best Robotics & Medical and Best Use of QNX
 
-- **Technological implementation:** seven QNX technologies doing real jobs on a real Pi, proven by fault tests on a QNX 8 VM and 227 checks that also run on QNX.
-- **Design:** a bedside dashboard where alarms stay standard and the avatar only explains, backed by an Arduino that cuts the motors on its own.
+- **Technological implementation:** a real two-pump rig, tested subsystem by subsystem and end to end, driven by seven QNX technologies doing real jobs, proven by fault injection on a QNX 8 VM and 227 checks that also run on QNX.
+- **Design:** a bedside dashboard where alarms stay standard and the avatar only explains, a trained detector that can only add alarms, and an Arduino that cuts the motors on its own.
 - **Potential impact:** it targets a shared-line dosing error that, per a 2026 study, no commercial product compensates, in newborn units where admissions nearly doubled in six years.
 - **Quality of the idea:** it treats the pumps on one line as one system, and puts that system on an RTOS built for safety.
 
-## What makes Eddy different
+## Above and beyond
 
-Most pump projects we found run one channel, in an emulator only. Eddy runs **two real pumps on one shared line**, on a **real Raspberry Pi with real sensors and motors**, survives **process crashes and full power loss**, and proves its safety claims with **fault injection, HAM and an enforced security policy**. It is not a dashboard around one model call: the model is one of five detectors, compiled to C, inside a hard real-time loop.
+We reviewed more than 10 public QNX 8 infusion-pump projects from this hackathon. They share one playbook: a resource manager, a kill-the-driver demo, one occlusion detector and a watchdog, run in an emulator. Eddy goes further on every axis:
+
+| | Typical QNX pump entry | Eddy |
+|---|---|---|
+| Hardware | Simulated sensors in QEMU | A real two-pump rig, tested piece by piece and end to end |
+| Channels | One infusion | Two pumps on one shared line, with the Interaction Guard |
+| Blockage detection | One threshold | Five detectors, including our own trained ML model, compiled to C |
+| Recovery | Restart a killed driver | HAM restarts, plus a journal that survives full power loss and restores PAUSED |
+| Security | No security policy | secpol: the network-facing process cannot reach a motor, proven by test |
+| Independent safety | Software watchdog | An Arduino that cuts motor power in hardware |
+| Evidence | A demo | 227 unit checks, QNX fault tests and a live safety case |
 
 ## Research and sources
 
